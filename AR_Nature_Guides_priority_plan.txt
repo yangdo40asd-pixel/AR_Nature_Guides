@@ -1,0 +1,64 @@
+AR_Nature_Guides Priority Plan
+
+1. First Priority: Essential Core Features (Required for App Operation)
+1.1 Unity Sentis package installation and integration
+- Estimated time: 30 minutes
+- Details: Install com.unity.sentis from Package Manager.
+
+1.2 Import ONNX model into Unity project
+- Estimated time: 10 minutes
+- Details: Copy the model into the Assets folder.
+
+1.3 Install AR Foundation package and configure camera
+- Estimated time: 1 hour
+- Details: Add AR Camera prefab and configure permissions.
+
+1.4 Deliver real-time camera frames into the Sentis model input
+- Estimated time: 3 hours
+- Details: Convert Texture2D to Tensor and run inference.
+
+1.5 Parse inference results (bounding boxes, classes)
+- Estimated time: 2 hours
+- Details: Interpret YOLO output tensors.
+
+1.6 Display bounding boxes and plant names as AR overlays
+- Estimated time: 2 hours
+- Details: Convert screen coordinates to AR world coordinates and display UI.
+
+1.7 Link plant recognition to the information card screen
+- Estimated time: 2 hours
+- Details: Switch to Screen 2 when touched.
+
+2. Second Priority: Support Features (User Experience Improvement)
+2.1 Implement plant information card UI
+- Estimated time: 2 hours
+- Details: Image gallery and text information display.
+
+2.2 Integrate Gemini API for natural-language explanations
+- Estimated time: 2 hours
+- Details: REST API call and response parsing.
+
+2.3 Add text-to-speech (TTS)
+- Estimated time: 1 hour
+- Details: Android TTS integration.
+
+2.4 Implement exploration history screen
+- Estimated time: 2 hours
+- Details: Store and view recognition history in local DB.
+
+2.5 Add confidence display and animation
+- Estimated time: 1 hour
+- Details: Bounding box pulsing effect and similar UI motion.
+
+3. Third Priority: Polishing and Finalization (Presentation Prep)
+3.1 Real-device test (Android build)
+- Estimated time: 2 hours
+- Details: Create APK and test on an actual smartphone.
+
+3.2 Performance optimization (reduce frame drops)
+- Estimated time: 2 hours
+- Details: Adjust inference interval and texture compression.
+
+3.3 Bug fixes and UI detail refinement
+- Estimated time: 2 hours
+- Details: Fix issues found during testing.

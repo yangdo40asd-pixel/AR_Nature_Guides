@@ -1,0 +1,5 @@
+C:/Users/admin_25/AR_Nature_Guides/.utmp/RelWithDebInfo/321n4z3f/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/Users/admin_25/AR_Nature_Guides/.utmp/RelWithDebInfo/321n4z3f/arm64-v8a/CMakeFiles/rebuild_cache.dir
+C:/Users/admin_25/AR_Nature_Guides/.utmp/RelWithDebInfo/321n4z3f/arm64-v8a/GameActivity/CMakeFiles/game.dir
+C:/Users/admin_25/AR_Nature_Guides/.utmp/RelWithDebInfo/321n4z3f/arm64-v8a/GameActivity/CMakeFiles/edit_cache.dir
+C:/Users/admin_25/AR_Nature_Guides/.utmp/RelWithDebInfo/321n4z3f/arm64-v8a/GameActivity/CMakeFiles/rebuild_cache.dir

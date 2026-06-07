@@ -1,0 +1,54 @@
+AR_Nature_Guides Development Master Plan
+
+1. Project Basic Information
+- Project name: AR_Nature_Guides
+- Development goal: Build a friendly mobile educational app for elementary school students (grades 3-6) that identifies flowers in real time when the user points a smartphone camera at flowers in a school flowerbed or forest, then shows them in AR and provides natural-language explanations via the Gemini API.
+- Core development principle: "One instruction, one action." Move forward slowly, giving one code block or one button click at a time.
+
+2. Development Priority and Detailed Steps
+The core of the app is "the camera recognizing plants" first, then layering the pretty UI from Figma on top.
+
+Step 1: Mobile platform foundation
+Goal: Convert Unity, which is tuned for desktop, into a smartphone target (Android or iOS).
+Process:
+1. Open [Build Settings] in Unity and switch the target to Android (or iOS).
+2. Lock screen rotation to portrait and configure basic camera permission requests.
+
+Step 2: AR camera setup
+Goal: Show the real world through the smartphone camera in Unity instead of a black screen.
+Process:
+- Install AR Foundation and ARCore (for Android) from the Unity Package Manager.
+- Remove the regular camera and place AR-specific objects in the scene: AR Session, AR Camera.
+
+Step 3: AI brain integration (YOLOv8 + Sentis)
+Goal: Analyze images from the AR camera and extract data like "there is a tulip at (x, y) with 94% confidence."
+Process:
+- Drag the prepared YOLOv8n model file (.onnx) into the Unity project folder.
+- Install Unity Sentis from the Package Manager.
+- Prepare the inference-only C# script and paste it into the designated place.
+
+Step 4: AR UI overlay
+Goal: Display the Figma-designed "soft bounding box" and "tulip speech bubble" as AR overlays above the detected flower position.
+Process:
+- Export UI elements from Figma as PNGs and import them into Unity.
+- Set the Unity Canvas to World Space so the UI smoothly follows the coordinates returned by AI.
+
+Step 5: Gemini API integration
+Goal: Generate child-friendly text like "This flower is a tulip. It is the herald of spring!" when a tulip is recognized.
+Process:
+- Obtain a Gemini API key and register it in Unity.
+- Send a prompt such as "Explain tulips in one friendly sentence for elementary school students" whenever a flower is detected.
+
+Step 6: General encyclopedia and record UI
+Goal: Build a bottom slide-up popup (plant information) and a separate exploration history screen.
+Process:
+- Use Unity UGUI to match the Figma layout exactly, including buttons, text, and animations.
+- Connect a simple save script (PlayerPrefs) to store discovery counts on the smartphone.
+
+Step 7: Final assembly and device testing
+Goal: Build the app into an actual APK and install it on a smartphone.
+Process:
+1. Check for build errors and install the app on the phone.
+2. Test with real flowers outdoors and fix bugs.
+
+This is the full plan. Use this as the guide to understand where the project currently stands at any time.
