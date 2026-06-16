@@ -16,6 +16,10 @@ public class GeminiManager : MonoBehaviour
 
     [Header("피그마 상세 정보 UI 컴포넌트 레퍼런스")]
     [SerializeField] private GameObject plantInfoCardPanel;
+    [SerializeField] private GameObject statusFeedbackPanel;
+    [SerializeField] private GameObject voiceSearchPanel;
+
+    [Space(10)]
     [SerializeField] private TextMeshProUGUI plantNameText;
     [SerializeField] private TextMeshProUGUI scientificNameText; // 피그마 학명 칸
     [SerializeField] private TextMeshProUGUI bloomSeasonText;    // 피그마 개화시기 칸
@@ -30,18 +34,36 @@ public class GeminiManager : MonoBehaviour
 
     public void RequestPlantInfo(string plantName, string userQuestion)
     {
+        // [보안 및 키 검증]
         if (string.IsNullOrEmpty(apiKey) || apiKey.StartsWith("YOUR_"))
         {
             Debug.LogError("Gemini API Key가 올바르게 설정되지 않았습니다.");
             return;
         }
 
+        // ★ [마일스톤 3.2] 네트워크 연결 상태 하드웨어 검사
+        if (Application.internetReachability == NetworkReachability.NotReachable)
+        {
+            Debug.LogWarning("[네트워크 경고] 기기가 인터넷에 연결되어 있지 않습니다. 로컬 더미 모드로 전환합니다.");
+
+            if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
+            if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(false);
+
+            TriggerOfflineFallback(plantName);
+            return;
+        }
+
+        // 인터넷이 정상 연결되어 있을 때만 로딩 창 활성화 및 통신 코루틴 가동
+        if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
+        if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
+
         StartCoroutine(SendGeminiPost(plantName, userQuestion));
     }
 
+    // ★ [누락되었던 핵심 통신 코루틴 복구 및 보완]
     private IEnumerator SendGeminiPost(string plantName, string userQuestion)
     {
-        // 구글 서버가 데이터를 조각조각 잘라서 주도록 JSON 포맷 출력을 강제하는 프롬프트
+        // 구글 서버가 데이터를 구조화된 JSON 포맷으로 출력하도록 강제하는 시스템 프롬프트
         string systemInstruction = "너는 초등학교 선생님이야. 아이들에게 식물을 설명하고 있어. " +
                                    "반드시 아래의 지정된 JSON 구조로만 답변해야 해. 마크다운 기호(```json)나 다른 부연 설명은 절대 포함하지 말고 순수 JSON 문자열만 출력해.\n\n" +
                                    "{\n" +
@@ -75,6 +97,9 @@ public class GeminiManager : MonoBehaviour
             Debug.Log("Gemini API 서버로 분석 요청 전송 중...");
             yield return request.SendWebRequest();
 
+            // 서버 통신 완료 시 응답 결과에 상관없이 로딩 피드백 창 비활성화
+            if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(false);
+
             if (request.result == UnityWebRequest.Result.Success)
             {
                 ParseAndDisplayResponse(plantName, request.downloadHandler.text);
@@ -83,18 +108,26 @@ public class GeminiManager : MonoBehaviour
             {
                 Debug.LogError($"Gemini API 통신 실패: {request.error}\n응답내용: {request.downloadHandler.text}");
 
-                // 통신 실패 시 피그마 레이아웃 정상 가동 여부를 테스트하기 위한 더미 JSON 데이터 주입
-                string dummyJsonData = "{\n" +
-                                       "  \"scientificName\": \"Tulipa gesneriana (백합과)\",\n" +
-                                       "  \"bloomSeason\": \"4월 ~ 5월 (봄철)\",\n" +
-                                       "  \"description\": \"컵 모양의 꽃잎이 특징이며, 빨강, 노랑, 분홍 등 다양한 색상이 있어요.\",\n" +
-                                       "  \"ecologyInfo\": \"중앙아시아가 원산지이며, 햇빛을 좋아하고 배수가 잘 되는 토양에서 잘 자라요.\"\n" +
-                                       "}";
-
-                string dummyResponseJson = $"{{\"candidates\":[{{\"content\":{{\"parts\":[{{\"text\":\"{dummyJsonData.Replace("\"", "\\\"").Replace("\n", "")}\"}}]}}}}]}}";
-                ParseAndDisplayResponse(plantName, dummyResponseJson);
+                // 통신 실패(타임아웃, 서버 다운 등) 시에도 앱 크래시를 방지하기 위해 오프라인 샌드박스로 안전하게 우회
+                TriggerOfflineFallback(plantName);
             }
         }
+    }
+
+    // ★ [마일스톤 3.2] 오프라인 환경 방어용 샌드박스 함수
+    private void TriggerOfflineFallback(string plantName)
+    {
+        string dummyJsonData = "{\n" +
+                               "  \"scientificName\": \"오프라인 모드 (백합과 소속 식물)\",\n" +
+                               "  \"bloomSeason\": \"정보 불비 (인터넷 연결이 필요합니다)\",\n" +
+                               "  \"description\": \"현재 기기가 오프라인 상태입니다. 기기의 네트워크 설정을 확인해 주세요.\",\n" +
+                               "  \"ecologyInfo\": \"인터넷에 연결되면 생성형 AI 선생님의 맞춤형 생태 정보 설명을 들을 수 있습니다.\"\n" +
+                               "}";
+
+        string dummyResponseJson = $"{{\"candidates\":[{{\"content\":{{\"parts\":[{{\"text\":\"{dummyJsonData.Replace("\"", "\\\"").Replace("\n", "")}\"}}]}}}}]}}";
+
+        // 파싱 엔진으로 안전하게 우회 바인딩하여 앱 튕김 방지
+        ParseAndDisplayResponse(plantName, dummyResponseJson);
     }
 
     private void ParseAndDisplayResponse(string plantName, string jsonResponse)

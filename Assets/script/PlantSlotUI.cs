@@ -8,27 +8,44 @@ public class PlantSlotUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI discoveredDateText;
     [SerializeField] private TextMeshProUGUI descriptionText;
 
+    [Header("시각 피드백 설정을 위한 캔버스 그룹")]
+    [SerializeField] private CanvasGroup canvasGroup; // 슬롯 전체의 투명도를 제어할 컴포넌트
+
     /// <summary>
-    /// 로컬 DB에서 읽어온 데이터를 UI 요소에 매핑하는 함수
+    /// 로컬 DB 장부 기록 여부에 따라 해금/잠금 레이아웃을 다르게 매핑하는 함수 (매개변수 3개 규격)
     /// </summary>
-    public void Setup(PlantSaveEntry entry, TMP_FontAsset customFont)
+    public void Setup(string defaultName, PlantSaveEntry entry, TMP_FontAsset customFont)
     {
-        if (plantNameText != null)
-        {
-            plantNameText.text = entry.plantName;
-            if (customFont != null) plantNameText.font = customFont;
-        }
+        // 폰트 에셋 일괄 적용
+        ApplyFont(customFont);
 
-        if (discoveredDateText != null)
+        if (entry != null)
         {
-            discoveredDateText.text = entry.discoveredDate;
-            if (customFont != null) discoveredDateText.font = customFont;
-        }
+            // [해금 상태]: 발견된 식물 데이터 바인딩
+            if (plantNameText != null) plantNameText.text = entry.plantName;
+            if (discoveredDateText != null) discoveredDateText.text = $"{entry.discoveredDate} 발견 ({entry.discoveryCount}회)";
+            if (descriptionText != null) descriptionText.text = entry.description;
 
-        if (descriptionText != null)
-        {
-            descriptionText.text = entry.description;
-            if (customFont != null) descriptionText.font = customFont;
+            // 슬롯의 불을 켬 (투명도 100%)
+            if (canvasGroup != null) canvasGroup.alpha = 1.0f;
         }
+        else
+        {
+            // [잠금 상태]: 미발견 레이아웃 출력
+            if (plantNameText != null) plantNameText.text = defaultName;
+            if (discoveredDateText != null) discoveredDateText.text = "미발견 고유 기록";
+            if (descriptionText != null) descriptionText.text = "카메라 탐험을 통해 이 식물의 도장을 깨보세요!";
+
+            // 슬롯을 어둡게 처리 (투명도 40%)하여 잠금 상태임을 직관적으로 명시
+            if (canvasGroup != null) canvasGroup.alpha = 0.4f;
+        }
+    }
+
+    private void ApplyFont(TMP_FontAsset font)
+    {
+        if (font == null) return;
+        if (plantNameText != null) plantNameText.font = font;
+        if (discoveredDateText != null) discoveredDateText.font = font;
+        if (descriptionText != null) descriptionText.font = font;
     }
 }
