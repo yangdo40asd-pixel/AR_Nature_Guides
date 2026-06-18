@@ -7,6 +7,7 @@ public class TTSManager : MonoBehaviour
     public static TTSManager Instance => _instance;
 
     private AndroidJavaObject ttsObject;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "CS0414")]
     private bool isInitialized = false;
 
     private void Awake()

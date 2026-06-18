@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using YOLOParsing;
 using TMPro; // TextMeshPro 제어를 위한 네임스페이스 추가
+using UnityEngine.XR.ARFoundation; // ARRaycast용
 
 public class YOLOVisualizer : MonoBehaviour
 {
@@ -9,25 +10,80 @@ public class YOLOVisualizer : MonoBehaviour
     [SerializeField] private string[] plantLabels = new string[] { "진달래", "개나리", "튤립" };
 
     [Header("UI 렌더링 설정")]
-    [SerializeField] private Canvas arUiCanvas;        // 행동 1에서 만든 Canvas 연결용
-    [SerializeField] private GameObject boxPrefab;     // 화면에 띄울 테두리/말풍선 프리팹
+    [SerializeField] private Canvas arUiCanvas;
+    [SerializeField] private GameObject boxPrefab;
+    [SerializeField] private ARRaycastManager arRaycastManager;
 
     private List<GameObject> m_ActiveInstantiatedUI = new List<GameObject>();
+    private List<ARRaycastHit> raycastHits = new List<ARRaycastHit>();
+
+    private void Awake()
+    {
+        // ARRaycastManager를 자동으로 찾아줌 (하이어라키에 추가만 하면 됨)
+        if (arRaycastManager == null)
+            arRaycastManager = FindAnyObjectByType<ARRaycastManager>(FindObjectsInactive.Include);
+
+        // AR_UI_Canvas가 arUiCanvas 슬롯에 할당되어 있다면:
+        // - AR_UI_Canvas를 AR 오버레이(박스, 말풍선) 전용으로 사용하세요.
+        // - Inspector에서 AR_UI_Canvas의 Render Mode를 "World Space"로 수동 설정하세요.
+        //
+        // ★ 중요: 만약 AR_UI_Canvas에 메인 UI(버튼, Btn_Capture_Main 등)가 들어있다면
+        // 절대 World Space로 두지 마세요. "Screen Space - Overlay"로 유지해야 화면에 보입니다.
+        //
+        // AR 박스들은 코드가 hitPose 위치에 직접 World Space로 생성하므로
+        // 메인 UI Canvas는 Screen Space Overlay로 두는 게 맞습니다.
+        if (arUiCanvas != null)
+        {
+            Debug.Log($"[YOLOVisualizer] arUiCanvas 할당됨: {arUiCanvas.name}, Render Mode: {arUiCanvas.renderMode}");
+            if (arUiCanvas.renderMode == RenderMode.WorldSpace)
+            {
+                Debug.LogWarning("[YOLOVisualizer] AR_UI_Canvas가 World Space입니다. 메인 UI가 이 Canvas에 있다면 Inspector에서 'Screen Space - Overlay'로 바꾸세요.");
+            }
+        }
+    }
+
+    private void Start()
+    {
+        if (arRaycastManager == null)
+        {
+            Debug.LogError("[YOLOVisualizer] ARRaycastManager를 찾을 수 없습니다. XR Origin에 ARRaycastManager를 추가했는지 확인하세요.");
+        }
+        if (boxPrefab == null)
+        {
+            Debug.LogError("[YOLOVisualizer] boxPrefab이 비어있습니다. Inspector에서 YOLO_Box_Instance 프리팹을 드래그해서 연결해주세요. (Btn_Capture_Main 버튼 오브젝트가 아니라, YOLOVisualizer 스크립트가 붙은 오브젝트의 Inspector에서 설정하는 거예요)");
+        }
+    }
 
     /// <summary>
-    /// 파싱된 객체 데이터를 기기 해상도에 맞춰 화면에 AR UI로 정밀 매핑
+    /// YOLO 결과를 실제 AR 공간에 배치 (World Space)
     /// </summary>
     public void UpdateARVisuals(List<BoundingBoxPrediction> predictions)
     {
-        // 1. 정확성 확보: 잔상 방지를 위해 이전 프레임에 생성된 UI 객체들을 즉시 안전하게 제거
         ClearActiveUI();
 
-        if (predictions == null || predictions.Count == 0 || arUiCanvas == null)
+        if (predictions == null || predictions.Count == 0 || arRaycastManager == null)
         {
+            PlantContext.Clear();
             return;
         }
 
-        // 현재 스마트폰 화면 해상도와 YOLO 입력 해상도(640x640) 간의 스케일 비율 계산
+        // 현재 감지된 식물 업데이트 (struct라 null 불가)
+        if (predictions.Count > 0)
+        {
+            BoundingBoxPrediction best = predictions[0];
+            for (int i = 1; i < predictions.Count; i++)
+            {
+                if (predictions[i].confidence > best.confidence)
+                    best = predictions[i];
+            }
+
+            if (best.classIndex >= 0 && best.classIndex < plantLabels.Length)
+            {
+                PlantContext.SetCurrentPlant(plantLabels[best.classIndex], best.confidence);
+            }
+        }
+
+        // 화면 해상도 기준 스케일 (YOLO 640x640 → 화면)
         float scaleX = (float)Screen.width / 640f;
         float scaleY = (float)Screen.height / 640f;
 
@@ -35,43 +91,45 @@ public class YOLOVisualizer : MonoBehaviour
         {
             if (pred.classIndex >= plantLabels.Length || pred.classIndex < 0) continue;
 
-            // 2. 좌표계 정밀 변환
-            float x = pred.rect.x * scaleX;
-            float y = (640f - (pred.rect.y + pred.rect.height)) * scaleY;
-            float width = pred.rect.width * scaleX;
-            float height = pred.rect.height * scaleY;
-
             string plantName = plantLabels[pred.classIndex];
-            Debug.Log($"[YOLOVisualizer] 정밀 변환 좌표 매핑 완료 -> 식물: {plantName}, X: {x}, Y: {y}, W: {width}, H: {height}");
 
-            // 3. UI 프리팹 동적 생성 및 배치
-            if (boxPrefab != null)
+            // 검출 박스 중심의 화면 좌표 계산
+            float centerX = (pred.rect.x + pred.rect.width * 0.5f) * scaleX;
+            float centerY = (640f - (pred.rect.y + pred.rect.height * 0.5f)) * scaleY; // Y축 반전 보정
+            Vector2 screenPos = new Vector2(centerX, centerY);
+
+            // ARRaycast로 실제 공간 위치 얻기 (AR 적용의 핵심)
+            if (arRaycastManager.Raycast(screenPos, raycastHits, UnityEngine.XR.ARSubsystems.TrackableType.PlaneWithinPolygon))
             {
-                GameObject uiInstance = Instantiate(boxPrefab, arUiCanvas.transform);
-                RectTransform rectTransform = uiInstance.GetComponent<RectTransform>();
-
-                if (rectTransform != null)
+                if (raycastHits.Count > 0)
                 {
-                    rectTransform.anchoredPosition = new Vector2(x, y);
-                    rectTransform.sizeDelta = new Vector2(width, height);
+                    Pose hitPose = raycastHits[0].pose;
+
+                    // 검출 박스 크기를 대략적인 3D 크기로 변환 (간단한 추정)
+                    float boxWidth = pred.rect.width * scaleX * 0.0015f;
+                    float boxHeight = pred.rect.height * scaleY * 0.0015f;
+
+                    GameObject uiInstance = Instantiate(boxPrefab, hitPose.position + Vector3.up * 0.1f, Quaternion.identity);
+                    uiInstance.transform.rotation = Quaternion.LookRotation(uiInstance.transform.position - Camera.main.transform.position);
+                    uiInstance.transform.localScale = new Vector3(boxWidth, boxHeight, 1f);
+
+                    TextMeshProUGUI[] textComponents = uiInstance.GetComponentsInChildren<TextMeshProUGUI>();
+                    if (textComponents.Length >= 2)
+                    {
+                        textComponents[0].text = $"🙂 {plantName}";
+                        textComponents[1].text = $"{(pred.confidence * 100f):F0}%";
+                    }
+                    if (textComponents.Length >= 3)
+                    {
+                        textComponents[2].text = $"↑ 우와, {plantName}이다! 조금만 더 가까이 가볼까?";
+                    }
+
+                    m_ActiveInstantiatedUI.Add(uiInstance);
                 }
-
-                // 4. 가변 데이터(식물 이름, 신뢰도 등) 동적 바인딩
-                TextMeshProUGUI[] textComponents = uiInstance.GetComponentsInChildren<TextMeshProUGUI>();
-
-                // 프리팹 내 텍스트 순서에 맞게 데이터 주입 (0: 이름, 1: 확률, 2: 말풍선 대사)
-                if (textComponents.Length >= 2)
-                {
-                    textComponents[0].text = $"🙂 {plantName}";
-                    textComponents[1].text = $"{(pred.confidence * 100f):F0}%";
-                }
-
-                if (textComponents.Length >= 3)
-                {
-                    textComponents[2].text = $"↑ 우와, {plantName}이다! 조금만 더 가까이 가볼까?";
-                }
-
-                m_ActiveInstantiatedUI.Add(uiInstance);
+            }
+            else
+            {
+                Debug.LogWarning("[AR] Raycast 실패 (list empty) → 화면에 표시 안 함 (평면 인식 기다리세요)");
             }
         }
     }

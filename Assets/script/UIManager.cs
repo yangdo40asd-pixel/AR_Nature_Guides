@@ -54,13 +54,37 @@ public class UIManager : MonoBehaviour
             case AppState.Listening:
                 if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
                 if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
-                if (statusMessageText != null) statusMessageText.text = "주변 식물에 대해 자유롭게 질문해 보세요...\n<color=#FF5555>● 녹음 중</color>";
+
+                string listeningMessage = "주변 식물에 대해 자유롭게 질문해 보세요...\n<color=#FF5555>● 녹음 중</color>";
+
+                // 현재 인식된 식물이 있으면 더 구체적으로 안내
+                if (PlantContext.HasCurrentPlant)
+                {
+                    listeningMessage = $"<color=#55FF55>{PlantContext.CurrentPlantName}</color> 에 대해 질문해 보세요!\n" +
+                                       "<color=#FF5555>● 녹음 중</color>";
+                }
+                else
+                {
+                    listeningMessage = "먼저 카메라로 식물을 비춰서 인식시켜 주세요!\n" +
+                                       "그 다음에 질문하면 더 정확하게 답해줄 수 있어요.\n" +
+                                       "<color=#FF5555>● 녹음 중</color>";
+                }
+
+                if (statusMessageText != null) statusMessageText.text = listeningMessage;
                 break;
 
             case AppState.Processing:
                 if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
                 if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
-                if (statusMessageText != null) statusMessageText.text = "AI 선생님이 답변을 준비하고 있습니다.\n잠시만 기다려 주세요...";
+
+                string processingMessage = "AI 선생님이 답변을 준비하고 있습니다.\n잠시만 기다려 주세요...";
+
+                if (PlantContext.HasCurrentPlant)
+                {
+                    processingMessage = $"{PlantContext.CurrentPlantName}에 대해 AI 선생님이 생각 중이에요...\n잠시만 기다려 주세요...";
+                }
+
+                if (statusMessageText != null) statusMessageText.text = processingMessage;
                 break;
         }
     }
@@ -78,6 +102,9 @@ public class UIManager : MonoBehaviour
             Debug.Log("[UIManager] 홈 탭 전환 완료: 도감 패널 비활성화");
         }
 
+        // 홈으로 돌아오면 음성 컨텍스트 초기화
+        PlantContext.Clear();
+
         SetUIState(AppState.Idle);
     }
 
@@ -87,6 +114,9 @@ public class UIManager : MonoBehaviour
         {
             plantDictionaryPanel.SetActive(true);
             Debug.Log("[UIManager] 도감 탭 전환 완료: 도감 패널 활성화");
+
+            // 도감을 열면 현재 음성 질문 컨텍스트는 초기화 (새로운 탐험을 위해)
+            PlantContext.Clear();
 
             PlantDictionaryUI dictUI = plantDictionaryPanel.GetComponent<PlantDictionaryUI>();
             if (dictUI != null) dictUI.RefreshDictionary();

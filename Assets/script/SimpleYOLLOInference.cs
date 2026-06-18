@@ -54,10 +54,9 @@ public class SimpleYOLLOInference : MonoBehaviour
         try
         {
             TextureTransform transform = new TextureTransform()
-                .SetTensorLayout(TensorLayout.NCHW)
-                .SetDimensions(640, 640, 3);
+                .SetTensorLayout(TensorLayout.NCHW);
 
-            using Tensor inputTensor = TextureConverter.ToTensor(cameraTexture, transform);
+            using Tensor<float> inputTensor = TextureConverter.ToTensor(cameraTexture, transform);
 
             m_Worker.Schedule(inputTensor);
 

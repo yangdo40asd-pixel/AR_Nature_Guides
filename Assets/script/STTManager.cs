@@ -95,6 +95,17 @@ public class STTManager : MonoBehaviour
         isListening = true;
         lastRecognizedText = "";
 
+        // 현재 어떤 식물에 대해 질문하는지 확인 (중요!)
+        if (!PlantContext.HasCurrentPlant)
+        {
+            Debug.LogWarning("[STT] ⚠️ 현재 PlantContext에 인식된 식물이 없습니다. " +
+                             "카메라로 식물을 먼저 비춰서 인식시킨 후 음성 질문을 하는 것을 추천합니다.");
+        }
+        else
+        {
+            Debug.Log($"[STT] 현재 인식된 식물: {PlantContext.CurrentPlantName} 에 대해 질문합니다.");
+        }
+
         // 어떤 플랫폼이든 즉시 UI 상태를 '녹음 중'으로 전이
         if (UIManager.Instance != null)
         {
@@ -123,12 +134,41 @@ public class STTManager : MonoBehaviour
 
     /// <summary>
     /// 에디터 환경에서 UI 흐름 검증을 위한 가상 지연 코루틴 (안드로이드 네이티브 콜백 OnNativeResults 모방)
+    /// 
+    /// 개선점:
+    /// - PlantContext에 현재 인식된 식물이 있으면 그 식물을 사용
+    /// - 다양한 아이 질문 샘플을 사용 (항상 같은 문장만 나오지 않게)
+    /// - 실제 STT 흐름과 비슷하게 테스트 가능하도록 만듦
     /// </summary>
     private System.Collections.IEnumerator EditorTestRoutine()
     {
         yield return new WaitForSeconds(2f);
-        Debug.LogWarning("[에디터 시뮬레이션] 2초 경과. 가상 음성 결과 전달 및 AI 분석 실행.");
-        OnNativeResults("튤립에 대해 설명해줘", true);
+
+        // 에디터에서는 식물이 인식되지 않은 상태를 가정할 수 있으므로, 테스트를 위해 기본 식물 설정
+        if (!PlantContext.HasCurrentPlant)
+        {
+            PlantContext.SetCurrentPlant("튤립", 0.85f); // 에디터 테스트용 기본값
+        }
+
+        string plant = PlantContext.CurrentPlantName;
+
+        // 에디터 테스트용 다양한 질문 샘플 (아이들이 실제로 할 법한 질문들)
+        string[] sampleQuestions = new string[]
+        {
+            "이 꽃은 언제 피어?",
+            "특징이 뭐야?",
+            "이 식물에 대해 설명해줘",
+            "어디서 많이 볼 수 있어?",
+            "이름이 뭐야?"
+        };
+
+        // 매번 다른 질문을 사용하기 위해 간단한 랜덤 선택 (테스트 편의)
+        string question = sampleQuestions[UnityEngine.Random.Range(0, sampleQuestions.Length)];
+
+        string simulatedText = question;
+
+        Debug.LogWarning($"[에디터 시뮬레이션] 2초 경과. 가상 음성 결과 전달 → 식물: {plant}, 질문: {simulatedText}");
+        OnNativeResults(simulatedText, true);
     }
 
     /// <summary>
@@ -162,6 +202,15 @@ public class STTManager : MonoBehaviour
         if (isFinal)
         {
             isListening = false;
+
+            // 너무 짧거나 빈 결과는 무시
+            if (string.IsNullOrWhiteSpace(text) || text.Length < 2)
+            {
+                Debug.LogWarning("[STT] 인식 결과가 너무 짧습니다. 다시 시도해 주세요.");
+                if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Idle);
+                return;
+            }
+
             Debug.Log($"[STT 최종 확정 문장]: {text}");
 
             // [UI 연동 추가]: 상태를 'AI 분석 중'으로 변경
@@ -169,7 +218,14 @@ public class STTManager : MonoBehaviour
 
             if (GeminiManager.Instance != null)
             {
-                GeminiManager.Instance.RequestPlantInfo("진달래", text);
+                // PlantContext에서 현재 YOLO가 인식한 식물 이름을 가져온다.
+                // (YOLOVisualizer에서 가장 신뢰도 높은 식물로 업데이트해 둠)
+                string plantName = PlantContext.HasCurrentPlant 
+                    ? PlantContext.CurrentPlantName 
+                    : "알 수 없는 식물";
+
+                Debug.Log($"[STT] Gemini 호출 → 식물: {plantName}, 질문: {text}");
+                GeminiManager.Instance.RequestPlantInfo(plantName, text);
             }
         }
     }

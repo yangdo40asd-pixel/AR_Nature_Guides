@@ -81,6 +81,9 @@ public class GeminiManager : MonoBehaviour
         if (plantInfoCardPanel != null) plantInfoCardPanel.SetActive(false);
         if (plantDictionaryPanel != null) plantDictionaryPanel.SetActive(true);  // [교정] 도감 패널 본체 복원
         if (bottomNavigationPanel != null) bottomNavigationPanel.SetActive(true); // 네비게이션 바 재활성화
+
+        // 정보 패널을 닫으면 현재 식물 컨텍스트도 초기화해서 다음에 새 식물을 인식하게 함
+        PlantContext.Clear();
     }
 
     public void RequestPlantInfo(string plantName, string userQuestion)
@@ -89,6 +92,14 @@ public class GeminiManager : MonoBehaviour
         {
             Debug.LogError("Gemini API Key가 올바르게 설정되지 않았습니다.");
             return;
+        }
+
+        // 식물이 인식되지 않은 상태에서 질문이 왔을 때 안내
+        if (plantName == "알 수 없는 식물" || string.IsNullOrEmpty(plantName))
+        {
+            Debug.LogWarning("[Gemini] 현재 인식된 식물이 없습니다. 음성 질문 전에 카메라로 식물을 인식시켜 주세요.");
+            // 그래도 시도하되, plantName을 "식물"로 대체
+            plantName = "이 식물";
         }
 
         if (Application.internetReachability == NetworkReachability.NotReachable)
@@ -111,12 +122,14 @@ public class GeminiManager : MonoBehaviour
     private IEnumerator SendGeminiPost(string plantName, string userQuestion)
     {
         // 프로토콜 확장을 통해 4대 계절 정보를 함께 요청하는 프롬프트 명령
-        string systemInstruction = "너는 초등학교 선생님이야. 아이들에게 식물을 설명하고 있어. " +
+        // [개선] 아이의 구체적인 질문에 답하도록 지시를 강화
+        string systemInstruction = "너는 초등학교 선생님이야. 아이들에게 식물을 친근하게 설명하고 있어. " +
+                                   "아이가 음성으로 물어본 질문을 잘 보고, 그 질문에 맞춰서 답변을 구성해줘. " +
                                    "반드시 아래의 지정된 JSON 구조로만 답변해야 해. 마크다운 기호(```json)나 다른 부연 설명은 절대 포함하지 말고 순수 JSON 문자열만 출력해.\n\n" +
                                    "{\n" +
                                    "  \"scientificName\": \"학명과 과명 입력 (예: Tulipa gesneriana (백합과))\",\n" +
                                    "  \"bloomSeason\": \"개화 시기 입력 (예: 4월 ~ 5월 (봄철))\",\n" +
-                                   "  \"description\": \"식물의 특징 설명 (2줄 이내, 경어체)\",\n" +
+                                   "  \"description\": \"식물의 특징 설명 (2줄 이내, 경어체). 아이 질문에 답하는 내용을 포함해.\",\n" +
                                    "  \"ecologyInfo\": \"원산지 및 생태 정보 설명 (2줄 이내, 경어체)\",\n" +
                                    "  \"springInfo\": \"봄철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
                                    "  \"summerInfo\": \"여름철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
@@ -124,7 +137,17 @@ public class GeminiManager : MonoBehaviour
                                    "  \"winterInfo\": \"겨울철 변화나 상태 설명 (1줄 이내, 경어체)\"\n" +
                                    "}";
 
-        string fullPrompt = $"{systemInstruction}\n\n[대상 식물]: {plantName}";
+        // 사용자가 음성으로 한 질문을 프롬프트에 포함시킨다.
+        // 아이의 질문에 먼저 답변하도록 지시를 강화
+        string questionPart = "";
+        if (!string.IsNullOrWhiteSpace(userQuestion))
+        {
+            questionPart = $"\n\n[아이의 질문]: {userQuestion}\n" +
+                           "위 질문에 우선적으로 답변해 주고, 그 답변을 description 필드에 자연스럽게 포함시켜. " +
+                           "질문과 관련된 계절 정보도 springInfo~winterInfo에 최대한 맞춰서 채워.";
+        }
+
+        string fullPrompt = $"{systemInstruction}\n\n[대상 식물]: {plantName}{questionPart}";
 
         GeminiRequest requestData = new GeminiRequest();
         requestData.contents = new Content[] {
@@ -152,7 +175,7 @@ public class GeminiManager : MonoBehaviour
 
             if (request.result == UnityWebRequest.Result.Success)
             {
-                ParseAndDisplayResponse(plantName, request.downloadHandler.text);
+                ParseAndDisplayResponse(plantName, request.downloadHandler.text, userQuestion);
             }
             else
             {
@@ -177,10 +200,10 @@ public class GeminiManager : MonoBehaviour
 
         string dummyResponseJson = $"{{\"candidates\":[{{\"content\":{{\"parts\":[{{\"text\":\"{dummyJsonData.Replace("\"", "\\\"").Replace("\n", "")}\"}}]}}}}]}}";
 
-        ParseAndDisplayResponse(plantName, dummyResponseJson);
+        ParseAndDisplayResponse(plantName, dummyResponseJson, "");  // 오프라인은 질문 반영 어려움 (더미 데이터)
     }
 
-    private void ParseAndDisplayResponse(string plantName, string jsonResponse)
+    private void ParseAndDisplayResponse(string plantName, string jsonResponse, string userQuestion = "")
     {
         try
         {
@@ -236,12 +259,53 @@ public class GeminiManager : MonoBehaviour
                 }
 
                 if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Idle);
+
+                // Gemini 응답이 성공적으로 왔으면 TTS로 읽어준다.
+                // 질문 내용에 따라 더 적합한 설명을 우선으로 읽어준다.
+                if (TTSManager.Instance != null)
+                {
+                    string spokenText = CreateSpokenText(plantName, parsedData, userQuestion);
+
+                    TTSManager.Instance.Speak(spokenText);
+                    Debug.Log($"[Gemini] TTS 재생 요청: {spokenText}");
+                }
             }
         }
         catch (Exception ex)
         {
             Debug.LogError($"피그마 프로토콜 파싱 에러: {ex.Message}\n원본 수신 데이터: {jsonResponse}");
         }
+    }
+
+    /// <summary>
+    /// 사용자의 질문에 따라 자연스럽고 적절한 TTS 음성 문장을 만들어준다.
+    /// </summary>
+    private string CreateSpokenText(string plantName, PlantParsedData data, string userQuestion)
+    {
+        string question = userQuestion?.ToLower() ?? "";
+
+        string baseIntro = $"{plantName}에 대해 알려줄게. ";
+
+        if (question.Contains("피어") || question.Contains("언제") || question.Contains("계절"))
+        {
+            return baseIntro + data.bloomSeason + ". " + data.description;
+        }
+        else if (question.Contains("특징") || question.Contains("어때") || question.Contains("모양"))
+        {
+            return baseIntro + data.description + ". " + data.ecologyInfo;
+        }
+        else if (question.Contains("어디") || question.Contains("생태") || question.Contains("사는"))
+        {
+            return baseIntro + data.ecologyInfo + ". " + data.bloomSeason;
+        }
+
+        // 기본
+        string spoken = baseIntro + data.description + " " + data.ecologyInfo;
+
+        if (spoken.Length > 200)
+            spoken = spoken.Substring(0, 197) + "...";
+
+        return spoken;
     }
 
     #region 데이터 구조체 규격 정의
