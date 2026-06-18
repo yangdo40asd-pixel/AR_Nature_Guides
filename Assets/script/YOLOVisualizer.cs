@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using YOLOParsing;
+using TMPro; // TextMeshPro 제어를 위한 네임스페이스 추가
 
 public class YOLOVisualizer : MonoBehaviour
 {
@@ -9,7 +10,7 @@ public class YOLOVisualizer : MonoBehaviour
 
     [Header("UI 렌더링 설정")]
     [SerializeField] private Canvas arUiCanvas;        // 행동 1에서 만든 Canvas 연결용
-    [SerializeField] private GameObject boxPrefab;     // 화면에 띄울 테두리/말풍선 프리팹 (다음 단계 생성)
+    [SerializeField] private GameObject boxPrefab;     // 화면에 띄울 테두리/말풍선 프리팹
 
     private List<GameObject> m_ActiveInstantiatedUI = new List<GameObject>();
 
@@ -35,17 +36,15 @@ public class YOLOVisualizer : MonoBehaviour
             if (pred.classIndex >= plantLabels.Length || pred.classIndex < 0) continue;
 
             // 2. 좌표계 정밀 변환
-            // YOLOv8 좌표를 유니티 Screen Space Overlay Canvas 좌표계 구조로 재계산
             float x = pred.rect.x * scaleX;
-            float y = (640f - (pred.rect.y + pred.rect.height)) * scaleY; // Y축 반전 예외 처리 보완
+            float y = (640f - (pred.rect.y + pred.rect.height)) * scaleY;
             float width = pred.rect.width * scaleX;
             float height = pred.rect.height * scaleY;
 
-            // 디버깅을 위한 데이터 무결성 검증 로그
             string plantName = plantLabels[pred.classIndex];
             Debug.Log($"[YOLOVisualizer] 정밀 변환 좌표 매핑 완료 -> 식물: {plantName}, X: {x}, Y: {y}, W: {width}, H: {height}");
 
-            // 3. UI 프리팹 동적 생성 및 배치 (박스 프리팹 연동 후 활성화 예정)
+            // 3. UI 프리팹 동적 생성 및 배치
             if (boxPrefab != null)
             {
                 GameObject uiInstance = Instantiate(boxPrefab, arUiCanvas.transform);
@@ -55,6 +54,21 @@ public class YOLOVisualizer : MonoBehaviour
                 {
                     rectTransform.anchoredPosition = new Vector2(x, y);
                     rectTransform.sizeDelta = new Vector2(width, height);
+                }
+
+                // 4. 가변 데이터(식물 이름, 신뢰도 등) 동적 바인딩
+                TextMeshProUGUI[] textComponents = uiInstance.GetComponentsInChildren<TextMeshProUGUI>();
+
+                // 프리팹 내 텍스트 순서에 맞게 데이터 주입 (0: 이름, 1: 확률, 2: 말풍선 대사)
+                if (textComponents.Length >= 2)
+                {
+                    textComponents[0].text = $"🙂 {plantName}";
+                    textComponents[1].text = $"{(pred.confidence * 100f):F0}%";
+                }
+
+                if (textComponents.Length >= 3)
+                {
+                    textComponents[2].text = $"↑ 우와, {plantName}이다! 조금만 더 가까이 가볼까?";
                 }
 
                 m_ActiveInstantiatedUI.Add(uiInstance);

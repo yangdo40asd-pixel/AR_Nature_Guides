@@ -38,6 +38,11 @@ ExportedObj/
 *.suo
 *.tmp
 *.user
+
+# Unity IL2CPP and Android Build caches
+/.utmp/
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
+/*_BurstDebugInformation_DoNotShip/
 *.userprefs
 *.pidb
 *.booproj

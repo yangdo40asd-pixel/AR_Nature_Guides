@@ -25,7 +25,7 @@ public class GalleryManager : MonoBehaviour
         Debug.Log("[Gallery] 유니티 에디터 환경에서는 앨범을 열 수 없습니다.");
 #elif UNITY_ANDROID
         // NativeGallery API를 사용하여 스마트폰 이미지 선택 창 호출
-        NativeGallery.Permission permission = NativeGallery.GetImageFromGallery((path) =>
+        NativeGallery.GetImageFromGallery((path) =>
         {
             if (path != null)
             {
@@ -52,14 +52,14 @@ public class GalleryManager : MonoBehaviour
             }
         }, "분석할 식물 사진 선택", "image/*");
 
-        Debug.Log($"[Gallery] 안드로이드 권한 요청 및 실행 상태: {permission}");
+        Debug.Log("[Gallery] 안드로이드 갤러리 피커 호출 실행");
 #endif
     }
 
     private void SendImageToAI(Texture2D texture)
     {
         // 씬 내에 가동 중인 SimpleYOLLOInference 컴포넌트 탐색 (L이 두 개 들어간 스펠링 적용)
-        SimpleYOLLOInference yoloEngine = FindObjectOfType<SimpleYOLLOInference>();
+        SimpleYOLLOInference yoloEngine = FindAnyObjectByType<SimpleYOLLOInference>();
 
         if (yoloEngine != null)
         {

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class UIManager : MonoBehaviour
@@ -7,15 +8,21 @@ public class UIManager : MonoBehaviour
     public static UIManager Instance => _instance;
 
     [Header("제어할 UI 패널 및 버튼")]
-    [SerializeField] private GameObject voiceSearchPanel;       // 음성 질문 시작 버튼이 있는 패널
-    [SerializeField] private GameObject statusFeedbackPanel;    // 상태 피드백 패널
-    [SerializeField] private TextMeshProUGUI statusMessageText; // 상태 메시지 출력 텍스트
+    [SerializeField] private GameObject voiceSearchPanel;
+    [SerializeField] private GameObject statusFeedbackPanel;
+    [SerializeField] private TextMeshProUGUI statusMessageText;
+
+    [Header("메인 조작 버튼 (자동 전환 방지용)")]
+    [SerializeField] private Button btnCaptureMain;
+
+    [Header("메인 네비게이션 패널 레퍼런스")]
+    [SerializeField] private GameObject plantDictionaryPanel;
 
     public enum AppState
     {
-        Idle,           // 기본 대기 상태 (YOLO 탐지 중)
-        Listening,      // 음성 녹음 중 (STT 가동)
-        Processing      // AI 응답 대기 중 (Gemini 통신 중)
+        Idle,
+        Listening,
+        Processing
     }
 
     private void Awake()
@@ -24,11 +31,19 @@ public class UIManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    /// <summary>
-    /// 앱의 현재 상태에 따라 UI 컴포넌트들을 유기적으로 전환하는 메인 인터페이스
-    /// </summary>
+    private void Start()
+    {
+        if (btnCaptureMain != null)
+        {
+            btnCaptureMain.onClick.RemoveAllListeners();
+            btnCaptureMain.onClick.AddListener(OnCaptureButtonClicked);
+        }
+    }
+
     public void SetUIState(AppState state)
     {
+        if (statusMessageText != null) statusMessageText.text = string.Empty;
+
         switch (state)
         {
             case AppState.Idle:
@@ -37,18 +52,44 @@ public class UIManager : MonoBehaviour
                 break;
 
             case AppState.Listening:
-                // 음성 인식 시작 시, 기존 버튼 패널을 숨기고 상태 패널을 활성화
                 if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
                 if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
                 if (statusMessageText != null) statusMessageText.text = "주변 식물에 대해 자유롭게 질문해 보세요...\n<color=#FF5555>● 녹음 중</color>";
                 break;
 
             case AppState.Processing:
-                // 음성 인식 종료 후 Gemini 통신 시작 시 메시지 변경
                 if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
                 if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
                 if (statusMessageText != null) statusMessageText.text = "AI 선생님이 답변을 준비하고 있습니다.\n잠시만 기다려 주세요...";
                 break;
+        }
+    }
+
+    private void OnCaptureButtonClicked()
+    {
+        Debug.Log("[UIManager] 카메라 캡처 버튼 클릭됨. (인스펙터 자동 전환 무력화 상태)");
+    }
+
+    public void ChangeTabToHome()
+    {
+        if (plantDictionaryPanel != null)
+        {
+            plantDictionaryPanel.SetActive(false);
+            Debug.Log("[UIManager] 홈 탭 전환 완료: 도감 패널 비활성화");
+        }
+
+        SetUIState(AppState.Idle);
+    }
+
+    public void ChangeTabToDictionary()
+    {
+        if (plantDictionaryPanel != null)
+        {
+            plantDictionaryPanel.SetActive(true);
+            Debug.Log("[UIManager] 도감 탭 전환 완료: 도감 패널 활성화");
+
+            PlantDictionaryUI dictUI = plantDictionaryPanel.GetComponent<PlantDictionaryUI>();
+            if (dictUI != null) dictUI.RefreshDictionary();
         }
     }
 }

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
+using UnityEngine.Android;
 
 public class ARFrameProvider : MonoBehaviour
 {
@@ -11,6 +12,16 @@ public class ARFrameProvider : MonoBehaviour
     [SerializeField] private SimpleYOLLOInference yoloInference;
 
     private Texture2D m_CameraTexture;
+
+    void Start()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!Permission.HasUserAuthorizedPermission(Permission.Camera))
+        {
+            Permission.RequestUserPermission(Permission.Camera);
+        }
+#endif
+    }
 
     void OnEnable()
     {

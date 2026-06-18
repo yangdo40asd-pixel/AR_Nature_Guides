@@ -50,7 +50,7 @@ public class PlantSlotUI : MonoBehaviour
         // ================== [코드 강제 제한 방어 로직 추가] ==================
         if (discoveredDateText != null)
         {
-            discoveredDateText.enableWordWrapping = false; // 1. 어떤 순간에도 자동 줄바꿈 원천 차단 (No Wrap)
+            discoveredDateText.textWrappingMode = TextWrappingModes.NoWrap; // 1. 어떤 순간에도 자동 줄바꿈 원천 차단 (No Wrap)
             discoveredDateText.enableAutoSizing = true;     // 2. 글자가 박스보다 크면 자동으로 폰트 크기 축소 활성화
             discoveredDateText.fontSizeMin = 18;           // 3. 축소될 최소 폰트 크기 제한 지정
             discoveredDateText.fontSizeMax = 30;           // 4. 최대 폰트 크기 고정
