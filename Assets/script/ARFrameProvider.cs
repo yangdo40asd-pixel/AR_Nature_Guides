@@ -47,6 +47,12 @@ public class ARFrameProvider : MonoBehaviour
     {
         if (yoloInference == null || cameraManager == null) return;
 
+        // 갤러리 이미지 확인 중일 때는 라이브 카메라 프레임 추론을 중단하여 결과 덮어쓰기 방지
+        if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
+        {
+            return;
+        }
+
         // AR 하드웨어로부터 최신 CPU 이미지 획득 시도
         if (!cameraManager.TryAcquireLatestCpuImage(out XRCpuImage image))
         {

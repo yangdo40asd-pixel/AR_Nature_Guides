@@ -37,24 +37,48 @@ public class GalleryManager : MonoBehaviour
 #if UNITY_EDITOR
         Debug.Log("[Gallery] 유니티 에디터 환경에서는 앨범을 열 수 없습니다.");
 #elif UNITY_ANDROID
-        // NativeGallery API를 사용하여 스마트폰 이미지 선택 창 호출
+        Debug.Log("[Gallery] 안드로이드 갤러리 피커 호출 실행 시작...");
+        
+        // 올바른 API로 안드로이드 13+ 권한 명시적 체크 (1.9.3 버전은 bool 반환)
+        bool isPermissionGranted = NativeGallery.CheckPermission(NativeGallery.PermissionType.Read, NativeGallery.MediaType.Image);
+        
+        if (!isPermissionGranted)
+        {
+            Debug.Log("[Gallery] 사용자에게 갤러리 접근 권한을 요청합니다.");
+            // 비동기로 권한 요청 후 콜백에서 갤러리 열기
+            NativeGallery.RequestPermissionAsync((perm) => 
+            {
+                if (perm == NativeGallery.Permission.Granted)
+                {
+                    ExecuteGalleryPicker();
+                }
+                else
+                {
+                    Debug.LogWarning($"[Gallery] 갤러리 권한 요청 거부됨: {perm}");
+                }
+            }, NativeGallery.PermissionType.Read, NativeGallery.MediaType.Image);
+        }
+        else
+        {
+            // 이미 권한이 있는 경우 바로 실행
+            ExecuteGalleryPicker();
+        }
+#endif
+    }
+
+    private void ExecuteGalleryPicker()
+    {
         NativeGallery.GetImageFromGallery((path) =>
         {
             if (path != null)
             {
                 Debug.Log($"[Gallery] 이미지 경로 수신 완료: {path}");
-                
-                // 선택한 이미지 경로로부터 Texture2D 로드 (모바일 메모리 최적화를 위해 최대 해상도 1024 제한)
                 Texture2D pickedTexture = NativeGallery.LoadImageAtPath(path, 1024);
                 
                 if (pickedTexture != null)
                 {
                     Debug.Log($"[Gallery] 텍스처 변환 성공: {pickedTexture.width}x{pickedTexture.height}");
-                    
-                    // 화면에 선택한 사진을 배경으로 띄우기
                     DisplayGalleryImageOnScreen(pickedTexture);
-
-                    // 추출된 이미지를 비전 AI 파이프라인으로 전달
                     SendImageToAI(pickedTexture);
                 }
                 else
@@ -67,9 +91,6 @@ public class GalleryManager : MonoBehaviour
                 Debug.Log("[Gallery] 이미지 선택이 취소되었습니다.");
             }
         }, "분석할 식물 사진 선택", "image/*");
-
-        Debug.Log("[Gallery] 안드로이드 갤러리 피커 호출 실행");
-#endif
     }
 
     private void DisplayGalleryImageOnScreen(Texture2D texture)
