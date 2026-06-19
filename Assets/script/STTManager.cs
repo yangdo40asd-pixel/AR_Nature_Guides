@@ -68,6 +68,8 @@ public class STTManager : MonoBehaviour
                     recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extra.LANGUAGE_MODEL", "language_model_free_form");
                     recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extra.LANGUAGE", "ko-KR");
                     recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extra.PARTIAL_RESULTS", true); // 실시간 인식 켜기
+                    recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extras.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS", 3000); // 말이 완전히 끝난 후 대기 시간 (3초)
+                    recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extras.SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS", 3000); // 멈칫할 때 대기 시간 (3초)
                 }
                 Debug.Log("안드로이드 순정 STT 시스템 초기화 완료.");
             }));
@@ -91,6 +93,9 @@ public class STTManager : MonoBehaviour
             Debug.LogWarning("[STTManager] 컴포넌트 또는 게임오브젝트가 비활성화되어 있어 음성 인식을 시작할 수 없습니다.");
             return;
         }
+
+        // 음성 질문이 들어가는 시점의 식물 이미지 프레임 캡처
+        PlantContext.CaptureCurrentFrame();
 
         isListening = true;
         lastRecognizedText = "";
@@ -126,8 +131,8 @@ public class STTManager : MonoBehaviour
             Debug.Log("안드로이드 네이티브 STT 수신 시작");
         }));
 #else
-        // [에디터 테스트 가상 분기]: 실기기가 아닐 때 2초 후 가상 결과 전달 및 AI 분석 실행
-        Debug.LogWarning("[플랫폼_시뮬레이터] 가상 음성 인식을 시작합니다. (2초 대기)");
+        // [에디터 테스트 가상 분기]: 실기기가 아닐 때 3초 후 가상 결과 전달 및 AI 분석 실행
+        Debug.LogWarning("[플랫폼_시뮬레이터] 가상 음성 인식을 시작합니다. (3초 대기)");
         StartCoroutine(EditorTestRoutine());
 #endif
     }
@@ -142,7 +147,7 @@ public class STTManager : MonoBehaviour
     /// </summary>
     private System.Collections.IEnumerator EditorTestRoutine()
     {
-        yield return new WaitForSeconds(2f);
+        yield return new WaitForSeconds(3f);
 
         // 에디터에서는 식물이 인식되지 않은 상태를 가정할 수 있으므로, 테스트를 위해 기본 식물 설정
         if (!PlantContext.HasCurrentPlant)

@@ -51,6 +51,9 @@ public class SimpleYOLLOInference : MonoBehaviour
     {
         if (cameraTexture == null || m_Worker == null) return;
 
+        // 최신 입력 텍스트 레퍼런스 캐싱
+        PlantContext.LastTextureReference = cameraTexture;
+
         try
         {
             TextureTransform transform = new TextureTransform()

@@ -17,6 +17,11 @@ public class YOLOVisualizer : MonoBehaviour
     private List<GameObject> m_ActiveInstantiatedUI = new List<GameObject>();
     private List<ARRaycastHit> raycastHits = new List<ARRaycastHit>();
 
+    private GameObject plantStatusBubble;
+    private GameObject bottomNoticePanel;
+    private GameObject plantDictionaryPanel;
+    private GameObject plantInfoCardPanel;
+
     private void Awake()
     {
         // ARRaycastManager를 자동으로 찾아줌 (하이어라키에 추가만 하면 됨)
@@ -38,6 +43,28 @@ public class YOLOVisualizer : MonoBehaviour
             if (arUiCanvas.renderMode == RenderMode.WorldSpace)
             {
                 Debug.LogWarning("[YOLOVisualizer] AR_UI_Canvas가 World Space입니다. 메인 UI가 이 Canvas에 있다면 Inspector에서 'Screen Space - Overlay'로 바꾸세요.");
+            }
+
+            // 2D UI 형태의 관련 패널들을 자식 객체에서 검색 (동적 바인딩)
+            Transform[] children = arUiCanvas.GetComponentsInChildren<Transform>(true);
+            foreach (Transform child in children)
+            {
+                if (child.name == "Plant_Status_Bubble")
+                {
+                    plantStatusBubble = child.gameObject;
+                }
+                else if (child.name == "Bottom_Notice_Panel")
+                {
+                    bottomNoticePanel = child.gameObject;
+                }
+                else if (child.name == "Plant_Dictionary_Panel")
+                {
+                    plantDictionaryPanel = child.gameObject;
+                }
+                else if (child.name == "Plant_Info_Card_Panel")
+                {
+                    plantInfoCardPanel = child.gameObject;
+                }
             }
         }
     }
@@ -64,6 +91,27 @@ public class YOLOVisualizer : MonoBehaviour
         if (predictions == null || predictions.Count == 0 || arRaycastManager == null)
         {
             PlantContext.Clear();
+            if (plantStatusBubble != null) plantStatusBubble.SetActive(false);
+
+            if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
+            {
+                if (bottomNoticePanel != null)
+                {
+                    bottomNoticePanel.SetActive(true);
+                    TextMeshProUGUI[] tmps = bottomNoticePanel.GetComponentsInChildren<TextMeshProUGUI>(true);
+                    foreach (var tmp in tmps)
+                    {
+                        if (tmp.name == "Text_NoticeMessage")
+                        {
+                            tmp.text = "앨범에서 사진을 불러왔어요! 아래 음성 버튼을 눌러 질문해 보세요.";
+                        }
+                    }
+                }
+            }
+            else
+            {
+                if (bottomNoticePanel != null) bottomNoticePanel.SetActive(false);
+            }
             return;
         }
 
@@ -79,7 +127,53 @@ public class YOLOVisualizer : MonoBehaviour
 
             if (best.classIndex >= 0 && best.classIndex < plantLabels.Length)
             {
-                PlantContext.SetCurrentPlant(plantLabels[best.classIndex], best.confidence);
+                string plantName = plantLabels[best.classIndex];
+                float confidence = best.confidence;
+                PlantContext.SetCurrentPlant(plantName, confidence);
+
+                // 도감 패널이나 상세 카드 패널이 켜져있지 않을 때(즉, 메인 카메라 탐험 화면일 때)만 안내 UI 활성화
+                bool isOverlayViewable = (plantDictionaryPanel == null || !plantDictionaryPanel.activeSelf) &&
+                                         (plantInfoCardPanel == null || !plantInfoCardPanel.activeSelf);
+
+                if (isOverlayViewable)
+                {
+                    // UI 활성화 및 실시간 데이터 업데이트
+                    if (plantStatusBubble != null)
+                    {
+                        plantStatusBubble.SetActive(true);
+                        TextMeshProUGUI[] tmps = plantStatusBubble.GetComponentsInChildren<TextMeshProUGUI>(true);
+                        foreach (var tmp in tmps)
+                        {
+                            if (tmp.name == "Text_PlantName")
+                            {
+                                tmp.text = plantName;
+                            }
+                            else if (tmp.name == "Text_MatchRate")
+                            {
+                                tmp.text = $"{(confidence * 100f):F0}%";
+                            }
+                        }
+                    }
+
+                    if (bottomNoticePanel != null)
+                    {
+                        bottomNoticePanel.SetActive(true);
+                        TextMeshProUGUI[] tmps = bottomNoticePanel.GetComponentsInChildren<TextMeshProUGUI>(true);
+                        foreach (var tmp in tmps)
+                        {
+                            if (tmp.name == "Text_NoticeMessage")
+                            {
+                                tmp.text = $"{plantName}을(를) 발견했어요! 아래 음성 버튼을 눌러 질문해 보세요.";
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    // 다른 패널이 켜져 있는 동안에는 강제로 비활성화
+                    if (plantStatusBubble != null) plantStatusBubble.SetActive(false);
+                    if (bottomNoticePanel != null) bottomNoticePanel.SetActive(false);
+                }
             }
         }
 
@@ -152,5 +246,7 @@ public class YOLOVisualizer : MonoBehaviour
     private void OnDisable()
     {
         ClearActiveUI();
+        if (plantStatusBubble != null) plantStatusBubble.SetActive(false);
+        if (bottomNoticePanel != null) bottomNoticePanel.SetActive(false);
     }
 }

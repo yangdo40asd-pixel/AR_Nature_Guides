@@ -3,6 +3,19 @@ using UnityEngine.UI;
 
 public class GalleryManager : MonoBehaviour
 {
+    private static GalleryManager _instance;
+    public static GalleryManager Instance => _instance;
+
+    private RawImage previewImageInstance;
+
+    public bool IsViewingGallery => previewImageInstance != null;
+
+    private void Awake()
+    {
+        if (_instance == null) _instance = this;
+        else Destroy(gameObject);
+    }
+
     private void Start()
     {
         // 버튼 컴포넌트를 가져와 클릭 이벤트 연결
@@ -38,6 +51,9 @@ public class GalleryManager : MonoBehaviour
                 {
                     Debug.Log($"[Gallery] 텍스처 변환 성공: {pickedTexture.width}x{pickedTexture.height}");
                     
+                    // 화면에 선택한 사진을 배경으로 띄우기
+                    DisplayGalleryImageOnScreen(pickedTexture);
+
                     // 추출된 이미지를 비전 AI 파이프라인으로 전달
                     SendImageToAI(pickedTexture);
                 }
@@ -56,6 +72,48 @@ public class GalleryManager : MonoBehaviour
 #endif
     }
 
+    private void DisplayGalleryImageOnScreen(Texture2D texture)
+    {
+        // 씬 내의 Canvas를 탐색
+        Canvas canvas = FindAnyObjectByType<Canvas>();
+        if (canvas != null)
+        {
+            ClearGalleryPreview();
+
+            // 갤러리 이미지를 화면 전체 배경으로 표시할 RawImage 게임오브젝트 동적 생성
+            GameObject go = new GameObject("GalleryPreviewImage", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            go.transform.SetParent(canvas.transform, false);
+
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.sizeDelta = Vector2.zero;
+            rect.anchoredPosition = Vector2.zero;
+
+            previewImageInstance = go.GetComponent<RawImage>();
+            previewImageInstance.texture = texture;
+            previewImageInstance.raycastTarget = false; // 다른 UI 조작이 가능하도록 클릭(레이캐스트) 통과
+
+            // 다른 UI 버튼/안내창들의 아래에 위치하게 정렬 순서를 가장 아래(배경 레이어)로 조정
+            go.transform.SetAsFirstSibling();
+
+            Debug.Log("[Gallery] 선택된 앨범 사진을 화면 배경으로 로드했습니다.");
+        }
+    }
+
+    /// <summary>
+    /// 화면에 표시 중인 갤러리 텍스처 프리뷰 객체를 제거하고 라이브 카메라 화면으로 환원
+    /// </summary>
+    public void ClearGalleryPreview()
+    {
+        if (previewImageInstance != null)
+        {
+            Destroy(previewImageInstance.gameObject);
+            previewImageInstance = null;
+            Debug.Log("[Gallery] 화면의 갤러리 이미지 프리뷰를 제거했습니다.");
+        }
+    }
+
     private void SendImageToAI(Texture2D texture)
     {
         // 씬 내에 가동 중인 SimpleYOLLOInference 컴포넌트 탐색 (L이 두 개 들어간 스펠링 적용)
@@ -72,5 +130,10 @@ public class GalleryManager : MonoBehaviour
         {
             Debug.LogError("[Gallery] 씬 내에서 SimpleYOLLOInference 컴포넌트를 찾을 수 없습니다.");
         }
+    }
+
+    private void OnDestroy()
+    {
+        ClearGalleryPreview();
     }
 }

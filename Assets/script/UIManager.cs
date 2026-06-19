@@ -38,6 +38,23 @@ public class UIManager : MonoBehaviour
             btnCaptureMain.onClick.RemoveAllListeners();
             btnCaptureMain.onClick.AddListener(OnCaptureButtonClicked);
         }
+
+        // Btn_Refresh 버튼을 동적으로 찾아 클릭 이벤트 바인딩
+        GameObject refreshObj = GameObject.Find("Btn_Refresh");
+        if (refreshObj != null)
+        {
+            Button btnRefresh = refreshObj.GetComponent<Button>();
+            if (btnRefresh != null)
+            {
+                btnRefresh.onClick.RemoveAllListeners();
+                btnRefresh.onClick.AddListener(() =>
+                {
+                    Debug.Log("[UIManager] 새로고침 버튼 클릭됨 -> 컨텍스트 초기화 및 갤러리 이미지 제거");
+                    PlantContext.Clear(true);
+                    SetUIState(AppState.Idle);
+                });
+            }
+        }
     }
 
     public void SetUIState(AppState state)
@@ -102,8 +119,8 @@ public class UIManager : MonoBehaviour
             Debug.Log("[UIManager] 홈 탭 전환 완료: 도감 패널 비활성화");
         }
 
-        // 홈으로 돌아오면 음성 컨텍스트 초기화
-        PlantContext.Clear();
+        // 홈으로 돌아오면 음성 컨텍스트 및 갤러리 이미지 초기화
+        PlantContext.Clear(true);
 
         SetUIState(AppState.Idle);
     }
@@ -115,8 +132,8 @@ public class UIManager : MonoBehaviour
             plantDictionaryPanel.SetActive(true);
             Debug.Log("[UIManager] 도감 탭 전환 완료: 도감 패널 활성화");
 
-            // 도감을 열면 현재 음성 질문 컨텍스트는 초기화 (새로운 탐험을 위해)
-            PlantContext.Clear();
+            // 도감을 열면 현재 음성 질문 컨텍스트 및 갤러리 이미지 초기화
+            PlantContext.Clear(true);
 
             PlantDictionaryUI dictUI = plantDictionaryPanel.GetComponent<PlantDictionaryUI>();
             if (dictUI != null) dictUI.RefreshDictionary();
