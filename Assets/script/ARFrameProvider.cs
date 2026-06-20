@@ -5,6 +5,8 @@ using UnityEngine.Android;
 
 public class ARFrameProvider : MonoBehaviour
 {
+    public static ARFrameProvider Instance { get; private set; }
+
     [Header("AR Components")]
     [SerializeField] private ARCameraManager cameraManager;
 
@@ -12,6 +14,13 @@ public class ARFrameProvider : MonoBehaviour
     [SerializeField] private SimpleYOLLOInference yoloInference;
 
     private Texture2D m_CameraTexture;
+    private bool m_IsCameraFrozen = false;
+
+    private void Awake()
+    {
+        if (Instance == null) Instance = this;
+        else Destroy(this); // gameObject 전체가 파괴되지 않도록 수정
+    }
 
     void Start()
     {
@@ -41,14 +50,14 @@ public class ARFrameProvider : MonoBehaviour
     }
 
     /// <summary>
-    /// 매 프레임 카메라 이미지를 취득하여 Texture2D로 변환 후 YOLO 추론으로 전달
+    /// 매 프레임 카메라 이미지를 취득하여 Texture2D로 변환. 추론은 여기서 하지 않음.
     /// </summary>
     private void OnCameraFrameReceived(ARCameraFrameEventArgs args)
     {
         if (yoloInference == null || cameraManager == null) return;
 
-        // 갤러리 이미지 확인 중일 때는 라이브 카메라 프레임 추론을 중단하여 결과 덮어쓰기 방지
-        if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
+        // 갤러리 이미지 확인 중이거나 캡처되어 화면이 정지된 상태라면 프레임 업데이트 중단
+        if ((GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery) || m_IsCameraFrozen)
         {
             return;
         }
@@ -82,8 +91,7 @@ public class ARFrameProvider : MonoBehaviour
             image.Convert(conversionParams, rawTextureData);
             m_CameraTexture.Apply();
 
-            // 데이터 정합성이 확보된 Texture2D를 Inference Engine 추론 메서드로 패스
-            yoloInference.ExecuteInference(m_CameraTexture);
+            // 여기서 ExecuteInference를 호출하던 코드를 제거함 (연속 추론 방지)
         }
         catch (System.Exception e)
         {
@@ -96,11 +104,56 @@ public class ARFrameProvider : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 사용자가 촬영 버튼을 눌렀을 때 호출. 현재 카메라 텍스처를 캡처하여 추론하고 화면을 정지함.
+    /// </summary>
+    public void CaptureCurrentFrame()
+    {
+        if (m_CameraTexture == null || yoloInference == null)
+        {
+            Debug.LogWarning("[ARFrameProvider] 카메라 텍스처가 아직 준비되지 않았거나 추론 엔진이 없습니다.");
+            return;
+        }
+
+        Debug.Log("[ARFrameProvider] 수동 촬영 실행: 현재 프레임을 캡처하고 추론을 시작합니다.");
+
+        // 카메라 업데이트 정지 (찰칵 효과)
+        m_IsCameraFrozen = true;
+
+        // 캡처한 이미지를 화면에 갤러리 프리뷰처럼 띄워서 정지 화면 구현
+        if (GalleryManager.Instance != null)
+        {
+            // 복사본을 만들어 원본 텍스처 덮어쓰기 방지
+            Texture2D capturedPhoto = new Texture2D(m_CameraTexture.width, m_CameraTexture.height, TextureFormat.RGBA32, false);
+            Graphics.CopyTexture(m_CameraTexture, capturedPhoto);
+            
+            GalleryManager.Instance.DisplayImagePreview(capturedPhoto);
+        }
+
+        // 1회 추론 실행
+        yoloInference.ExecuteInference(m_CameraTexture);
+    }
+
+    /// <summary>
+    /// 새로고침 버튼 등을 눌렀을 때 호출. 정지된 화면을 해제하고 다시 라이브 AR 카메라로 복귀.
+    /// </summary>
+    public void ResumeCamera()
+    {
+        Debug.Log("[ARFrameProvider] 카메라 업데이트 재개");
+        m_IsCameraFrozen = false;
+        
+        if (GalleryManager.Instance != null)
+        {
+            GalleryManager.Instance.ClearGalleryPreview();
+        }
+    }
+
     private void OnDestroy()
     {
         if (m_CameraTexture != null)
         {
             Destroy(m_CameraTexture);
+            m_CameraTexture = null;
         }
     }
 }

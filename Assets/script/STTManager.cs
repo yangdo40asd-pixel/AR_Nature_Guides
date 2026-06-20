@@ -25,6 +25,9 @@ public class STTManager : MonoBehaviour
     private void Start()
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
+        // 유니티 빌드 시스템이 마이크 권한을 매니페스트에 자동 추가하도록 강제하는 더미 코드
+        _ = UnityEngine.Microphone.devices;
+
         // 앱 실행 시 안드로이드 런타임 마이크 권한 요청 (권한이 없을 경우 팝업 호출)
         if (!Permission.HasUserAuthorizedPermission(Permission.Microphone))
         {
@@ -62,15 +65,14 @@ public class STTManager : MonoBehaviour
                 speechRecognizer.Call("setRecognitionListener", listenerProxy);
 
                 // 인텐트 설정 (자연어 음성 인식 및 한국어 지정)
-                using (AndroidJavaClass intentClass = new AndroidJavaClass("android.content.Intent"))
-                {
-                    recognizerIntent = new AndroidJavaObject("android.content.Intent", intentClass.GetStatic<string>("ACTION_RECOGNIZE_SPEECH"));
-                    recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extra.LANGUAGE_MODEL", "language_model_free_form");
-                    recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extra.LANGUAGE", "ko-KR");
-                    recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extra.PARTIAL_RESULTS", true); // 실시간 인식 켜기
-                    recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extras.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS", 3000); // 말이 완전히 끝난 후 대기 시간 (3초)
-                    recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extras.SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS", 3000); // 멈칫할 때 대기 시간 (3초)
-                }
+                // 인텐트 설정 (자연어 음성 인식 및 한국어 지정)
+                recognizerIntent = new AndroidJavaObject("android.content.Intent", "android.speech.action.RECOGNIZE_SPEECH");
+                recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extra.LANGUAGE_MODEL", "free_form");
+                recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extra.LANGUAGE", "ko-KR");
+                recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extra.PARTIAL_RESULTS", true); // 실시간 인식 켜기
+                recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extras.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS", 3000); // 말이 완전히 끝난 후 대기 시간 (3초)
+                recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extras.SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS", 3000); // 멈칫할 때 대기 시간 (3초)
+                
                 Debug.Log("안드로이드 순정 STT 시스템 초기화 완료.");
             }));
         }
@@ -118,17 +120,46 @@ public class STTManager : MonoBehaviour
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
+        // 실제 녹음 시작 전 마이크 권한 재검증
+        if (!Permission.HasUserAuthorizedPermission(Permission.Microphone))
+        {
+            isListening = false;
+            Debug.LogError("[STT] 마이크 권한이 없어 녹음을 시작할 수 없습니다.");
+            if (UIManager.Instance != null) 
+            {
+                UIManager.Instance.UpdateListeningText("<color=#FF0000>마이크 권한이 거부되었습니다.\n스마트폰 설정에서 마이크 권한을 허용해주세요.</color>");
+                // 3초 후 Idle 상태로 복귀하는 코루틴 호출 (UIManager 내부 구조에 따라 즉시 복귀할 수도 있음)
+            }
+            return;
+        }
+
         if (speechRecognizer == null)
         {
             isListening = false;
-            if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Idle);
+            if (UIManager.Instance != null) UIManager.Instance.UpdateListeningText("<color=#FF0000>기기에서 음성 인식 엔진을 찾을 수 없습니다.\nGoogle 앱이 설치되어 있는지 확인해주세요.</color>");
             return;
         }
 
         mainActivity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
         {
-            speechRecognizer.Call("startListening", recognizerIntent);
-            Debug.Log("안드로이드 네이티브 STT 수신 시작");
+            try
+            {
+                speechRecognizer.Call("startListening", recognizerIntent);
+                Debug.Log("안드로이드 네이티브 STT 수신 시작");
+            }
+            catch (Exception e)
+            {
+                string errorMsg = e.Message;
+                Debug.LogError($"[STT] 녹음 시작 실패: {errorMsg}");
+                _mainThreadActions.Enqueue(() =>
+                {
+                    isListening = false;
+                    if (UIManager.Instance != null) 
+                    {
+                        UIManager.Instance.UpdateListeningText($"<color=#FF0000>마이크 초기화 실패:\n{errorMsg}</color>");
+                    }
+                });
+            }
         }));
 #else
         // [에디터 테스트 가상 분기]: 실기기가 아닐 때 3초 후 가상 결과 전달 및 AI 분석 실행
@@ -147,8 +178,6 @@ public class STTManager : MonoBehaviour
     /// </summary>
     private System.Collections.IEnumerator EditorTestRoutine()
     {
-        yield return new WaitForSeconds(3f);
-
         // 에디터에서는 식물이 인식되지 않은 상태를 가정할 수 있으므로, 테스트를 위해 기본 식물 설정
         if (!PlantContext.HasCurrentPlant)
         {
@@ -158,22 +187,32 @@ public class STTManager : MonoBehaviour
         string plant = PlantContext.CurrentPlantName;
 
         // 에디터 테스트용 다양한 질문 샘플 (아이들이 실제로 할 법한 질문들)
-        string[] sampleQuestions = new string[]
+        string[] testQuestions = new string[]
         {
-            "이 꽃은 언제 피어?",
-            "특징이 뭐야?",
-            "이 식물에 대해 설명해줘",
-            "어디서 많이 볼 수 있어?",
-            "이름이 뭐야?"
+            $"{plant}은(는) 언제 꽃이 펴?",
+            $"이 {plant}은(는) 물을 얼마나 자주 줘야 해?",
+            $"{plant}의 꽃말이 뭐야?",
+            $"이 식물은 햇빛을 좋아해?",
+            $"{plant}은(는) 열매를 맺어?",
+            $"이거 독이 있는 식물이야?",
+            $"{plant} 이름의 뜻이 뭐야?"
         };
 
-        // 매번 다른 질문을 사용하기 위해 간단한 랜덤 선택 (테스트 편의)
-        string question = sampleQuestions[UnityEngine.Random.Range(0, sampleQuestions.Length)];
+        string selectedQuestion = testQuestions[UnityEngine.Random.Range(0, testQuestions.Length)];
+        
+        // 3초 동안 타이핑되듯 부분 결과 시뮬레이션
+        float duration = 3f;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            int charCount = Mathf.FloorToInt((elapsed / duration) * selectedQuestion.Length);
+            string partial = selectedQuestion.Substring(0, charCount);
+            OnNativeResults(partial, false);
+            yield return null;
+        }
 
-        string simulatedText = question;
-
-        Debug.LogWarning($"[에디터 시뮬레이션] 2초 경과. 가상 음성 결과 전달 → 식물: {plant}, 질문: {simulatedText}");
-        OnNativeResults(simulatedText, true);
+        OnNativeResults(selectedQuestion, true);
     }
 
     /// <summary>
@@ -201,37 +240,104 @@ public class STTManager : MonoBehaviour
 #endif
     }
 
+    // 유니티 메인 스레드에서 실행하기 위한 큐
+    private readonly System.Collections.Concurrent.ConcurrentQueue<Action> _mainThreadActions = new System.Collections.Concurrent.ConcurrentQueue<Action>();
+
+    private void Update()
+    {
+        while (_mainThreadActions.TryDequeue(out var action))
+        {
+            action?.Invoke();
+        }
+    }
+
     public void OnNativeResults(string text, bool isFinal)
     {
-        lastRecognizedText = text;
-        if (isFinal)
+        _mainThreadActions.Enqueue(() => 
+        {
+            // 안드로이드가 마지막에 빈칸을 보낼 경우를 대비해, 빈칸이 아닐 때만 덮어씀
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                lastRecognizedText = text;
+            }
+            
+            // 부분 인식 결과 화면에 실시간 표시
+            if (!isFinal && UIManager.Instance != null && !string.IsNullOrWhiteSpace(text))
+            {
+                UIManager.Instance.UpdateListeningText(text);
+            }
+
+            if (isFinal)
+            {
+                isListening = false;
+
+                // 방금 들어온 값이 비어있어도, 기존에 안전하게 보관해둔 문장이 있으면 그걸 최종으로 사용!
+                string finalText = string.IsNullOrWhiteSpace(text) ? lastRecognizedText : text;
+
+                // 너무 짧거나 빈 결과는 무시
+                if (string.IsNullOrWhiteSpace(finalText) || finalText.Length < 2)
+                {
+                    Debug.LogWarning("[STT] 인식 결과가 너무 짧습니다. 다시 시도해 주세요.");
+                    if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Idle);
+                    return;
+                }
+
+                Debug.Log($"[STT 최종 확정 문장]: {finalText}");
+
+                // [UI 연동 추가]: 상태를 'AI 분석 중'으로 변경
+                if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Processing);
+
+                if (GeminiManager.Instance != null)
+                {
+                    // PlantContext에서 현재 YOLO가 인식한 식물 이름을 가져온다.
+                    string plantName = PlantContext.HasCurrentPlant 
+                        ? PlantContext.CurrentPlantName 
+                        : "알 수 없는 식물";
+
+                    Debug.Log($"[STT] Gemini 호출 → 식물: {plantName}, 질문: {finalText}");
+                    GeminiManager.Instance.RequestPlantInfo(plantName, finalText);
+                }
+            }
+        });
+    }
+
+    public void OnNativeError(int error)
+    {
+        _mainThreadActions.Enqueue(() =>
         {
             isListening = false;
 
-            // 너무 짧거나 빈 결과는 무시
-            if (string.IsNullOrWhiteSpace(text) || text.Length < 2)
+            // 무슨 에러(error) 코드가 뜨든 상관없이, 이미 수집된 텍스트가 2글자 이상 있다면 자폭하지 않고 강제 성공 처리!
+            if (!string.IsNullOrWhiteSpace(lastRecognizedText) && lastRecognizedText.Length >= 2)
             {
-                Debug.LogWarning("[STT] 인식 결과가 너무 짧습니다. 다시 시도해 주세요.");
-                if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Idle);
+                Debug.LogWarning($"[STT 강제 복구] 안드로이드 STT 에러({error}) 무시. 수집된 문장으로 제미나이 강제 호출: {lastRecognizedText}");
+                
+                if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Processing);
+
+                if (GeminiManager.Instance != null)
+                {
+                    string plantName = PlantContext.HasCurrentPlant ? PlantContext.CurrentPlantName : "알 수 없는 식물";
+                    Debug.Log($"[STT] Gemini 호출 → 식물: {plantName}, 질문: {lastRecognizedText}");
+                    GeminiManager.Instance.RequestPlantInfo(plantName, lastRecognizedText);
+                }
                 return;
             }
 
-            Debug.Log($"[STT 최종 확정 문장]: {text}");
-
-            // [UI 연동 추가]: 상태를 'AI 분석 중'으로 변경
-            if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Processing);
-
-            if (GeminiManager.Instance != null)
+            Debug.LogError($"안드로이드 STT 자체 에러 발생 (코드: {error})");
+            if (UIManager.Instance != null) 
             {
-                // PlantContext에서 현재 YOLO가 인식한 식물 이름을 가져온다.
-                // (YOLOVisualizer에서 가장 신뢰도 높은 식물로 업데이트해 둠)
-                string plantName = PlantContext.HasCurrentPlant 
-                    ? PlantContext.CurrentPlantName 
-                    : "알 수 없는 식물";
-
-                Debug.Log($"[STT] Gemini 호출 → 식물: {plantName}, 질문: {text}");
-                GeminiManager.Instance.RequestPlantInfo(plantName, text);
+                UIManager.Instance.UpdateListeningText($"<color=#FF0000>음성 인식 종료 (코드: {error})\n다시 시도해 주세요.</color>");
+                StartCoroutine(WaitAndResetUI(3f));
             }
+        });
+    }
+
+    private System.Collections.IEnumerator WaitAndResetUI(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.SetUIState(UIManager.AppState.Idle);
         }
     }
 
@@ -269,8 +375,7 @@ public class RecognitionListenerProxy : AndroidJavaProxy
 
     public void onError(int error)
     {
-        manager.isListening = false;
-        Debug.LogError($"안드로이드 STT 자체 에러 발생 (코드: {error})");
+        manager.OnNativeError(error);
     }
 
     public void onResults(AndroidJavaObject results)

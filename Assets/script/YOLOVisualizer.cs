@@ -7,7 +7,7 @@ using UnityEngine.XR.ARFoundation; // ARRaycast용
 public class YOLOVisualizer : MonoBehaviour
 {
     [Header("식물 라벨 데이터베이스")]
-    [SerializeField] private string[] plantLabels = new string[] { "진달래", "개나리", "튤립" };
+    [SerializeField] private string[] plantLabels = new string[] { "데이지", "민들레", "장미", "해바라기", "튤립" };
 
     [Header("UI 렌더링 설정")]
     [SerializeField] private Canvas arUiCanvas;
@@ -21,6 +21,8 @@ public class YOLOVisualizer : MonoBehaviour
     private GameObject bottomNoticePanel;
     private GameObject plantDictionaryPanel;
     private GameObject plantInfoCardPanel;
+    
+    private string lastSpokenPlantName = ""; // 자동 TTS 중복 발화 방지용
 
     private void Awake()
     {
@@ -90,7 +92,16 @@ public class YOLOVisualizer : MonoBehaviour
 
         if (predictions == null || predictions.Count == 0 || arRaycastManager == null)
         {
-            PlantContext.Clear();
+            // [핵심 버그 수정] 갤러리 모드에서는 YOLO가 식물을 못 찾았어도 카메라 텍스처를 지우면 안 됨! 제미나이가 보아야 함.
+            if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
+            {
+                PlantContext.SetCurrentPlant("알 수 없는 식물", 0f);
+            }
+            else
+            {
+                PlantContext.Clear();
+            }
+            
             if (plantStatusBubble != null) plantStatusBubble.SetActive(false);
 
             if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
@@ -129,6 +140,14 @@ public class YOLOVisualizer : MonoBehaviour
             {
                 string plantName = plantLabels[best.classIndex];
                 float confidence = best.confidence;
+                
+                // [자동 TTS] 이전에 말한 식물과 다른 새 식물이 인식되었을 때만 한 번 발화
+                if (plantName != lastSpokenPlantName && TTSManager.Instance != null)
+                {
+                    lastSpokenPlantName = plantName;
+                    TTSManager.Instance.Speak($"{plantName}를 발견했어요!");
+                }
+                
                 PlantContext.SetCurrentPlant(plantName, confidence);
 
                 // 도감 패널이나 상세 카드 패널이 켜져있지 않을 때(즉, 메인 카메라 탐험 화면일 때)만 안내 UI 활성화
@@ -186,6 +205,12 @@ public class YOLOVisualizer : MonoBehaviour
             if (pred.classIndex >= plantLabels.Length || pred.classIndex < 0) continue;
 
             string plantName = plantLabels[pred.classIndex];
+
+            // 갤러리 이미지 열람 중이면 AR 공간 평면이 없으므로 AR Raycast 및 3D UI 생성을 생략합니다.
+            if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
+            {
+                continue;
+            }
 
             // 검출 박스 중심의 화면 좌표 계산
             float centerX = (pred.rect.x + pred.rect.width * 0.5f) * scaleX;

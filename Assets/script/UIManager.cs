@@ -51,6 +51,12 @@ public class UIManager : MonoBehaviour
                 {
                     Debug.Log("[UIManager] 새로고침 버튼 클릭됨 -> 컨텍스트 초기화 및 갤러리 이미지 제거");
                     PlantContext.Clear(true);
+                    
+                    if (ARFrameProvider.Instance != null)
+                    {
+                        ARFrameProvider.Instance.ResumeCamera();
+                    }
+                    
                     SetUIState(AppState.Idle);
                 });
             }
@@ -71,19 +77,22 @@ public class UIManager : MonoBehaviour
             case AppState.Listening:
                 if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
                 if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
+                
+                // 음성 질문 시작 시 바텀 노티스 패널 강제 숨김
+                GameObject bottomNotice = GameObject.Find("Bottom_Notice_Panel");
+                if (bottomNotice != null) bottomNotice.SetActive(false);
 
                 string listeningMessage = "주변 식물에 대해 자유롭게 질문해 보세요...\n<color=#FF5555>● 녹음 중</color>";
 
                 // 현재 인식된 식물이 있으면 더 구체적으로 안내
-                if (PlantContext.HasCurrentPlant)
+                if (PlantContext.HasCurrentPlant && PlantContext.CurrentPlantName != "알 수 없는 식물")
                 {
                     listeningMessage = $"<color=#55FF55>{PlantContext.CurrentPlantName}</color> 에 대해 질문해 보세요!\n" +
                                        "<color=#FF5555>● 녹음 중</color>";
                 }
                 else
                 {
-                    listeningMessage = "먼저 카메라로 식물을 비춰서 인식시켜 주세요!\n" +
-                                       "그 다음에 질문하면 더 정확하게 답해줄 수 있어요.\n" +
+                    listeningMessage = "주변 식물이나 사진에 대해 무엇이든 질문해 보세요!\n" +
                                        "<color=#FF5555>● 녹음 중</color>";
                 }
 
@@ -96,7 +105,7 @@ public class UIManager : MonoBehaviour
 
                 string processingMessage = "AI 선생님이 답변을 준비하고 있습니다.\n잠시만 기다려 주세요...";
 
-                if (PlantContext.HasCurrentPlant)
+                if (PlantContext.HasCurrentPlant && PlantContext.CurrentPlantName != "알 수 없는 식물")
                 {
                     processingMessage = $"{PlantContext.CurrentPlantName}에 대해 AI 선생님이 생각 중이에요...\n잠시만 기다려 주세요...";
                 }
@@ -108,7 +117,15 @@ public class UIManager : MonoBehaviour
 
     private void OnCaptureButtonClicked()
     {
-        Debug.Log("[UIManager] 카메라 캡처 버튼 클릭됨. (인스펙터 자동 전환 무력화 상태)");
+        Debug.Log("[UIManager] 카메라 캡처 버튼 클릭됨.");
+        
+        if (ARFrameProvider.Instance != null)
+        {
+            ARFrameProvider.Instance.CaptureCurrentFrame();
+        }
+
+        // 캡처 후 음성 버튼이 무조건 나타나게 보장
+        SetUIState(AppState.Idle);
     }
 
     public void ChangeTabToHome()
@@ -137,6 +154,16 @@ public class UIManager : MonoBehaviour
 
             PlantDictionaryUI dictUI = plantDictionaryPanel.GetComponent<PlantDictionaryUI>();
             if (dictUI != null) dictUI.RefreshDictionary();
+        }
+    }
+
+    public void UpdateListeningText(string partialText)
+    {
+        if (statusMessageText != null)
+        {
+            statusMessageText.text = "주변 식물이나 사진에 대해 무엇이든 질문해 보세요!\n" +
+                                     "<color=#FF5555>● 녹음 중...</color>\n\n" +
+                                     $"<color=#FFFF00>\"{partialText}\"</color>";
         }
     }
 }

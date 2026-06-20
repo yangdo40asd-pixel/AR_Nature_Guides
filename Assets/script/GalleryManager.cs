@@ -73,12 +73,13 @@ public class GalleryManager : MonoBehaviour
             if (path != null)
             {
                 Debug.Log($"[Gallery] 이미지 경로 수신 완료: {path}");
-                Texture2D pickedTexture = NativeGallery.LoadImageAtPath(path, 1024);
+                // Sentis (YOLO)가 텐서로 변환할 수 있도록 읽기/쓰기 가능 상태(false)로 텍스처 로드
+                Texture2D pickedTexture = NativeGallery.LoadImageAtPath(path, 1024, false);
                 
                 if (pickedTexture != null)
                 {
                     Debug.Log($"[Gallery] 텍스처 변환 성공: {pickedTexture.width}x{pickedTexture.height}");
-                    DisplayGalleryImageOnScreen(pickedTexture);
+                    DisplayImagePreview(pickedTexture);
                     SendImageToAI(pickedTexture);
                 }
                 else
@@ -93,7 +94,7 @@ public class GalleryManager : MonoBehaviour
         }, "분석할 식물 사진 선택", "image/*");
     }
 
-    private void DisplayGalleryImageOnScreen(Texture2D texture)
+    public void DisplayImagePreview(Texture2D texture)
     {
         // 씬 내의 Canvas를 탐색
         Canvas canvas = FindAnyObjectByType<Canvas>();
@@ -101,8 +102,8 @@ public class GalleryManager : MonoBehaviour
         {
             ClearGalleryPreview();
 
-            // 갤러리 이미지를 화면 전체 배경으로 표시할 RawImage 게임오브젝트 동적 생성
-            GameObject go = new GameObject("GalleryPreviewImage", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            // 갤러리 이미지를 화면 전체 비율에 맞게 표시하되 찌그러지지 않도록 AspectRatioFitter 추가 (원본 상태 롤백)
+            GameObject go = new GameObject("GalleryPreviewImage", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage), typeof(AspectRatioFitter));
             go.transform.SetParent(canvas.transform, false);
 
             RectTransform rect = go.GetComponent<RectTransform>();
@@ -111,12 +112,21 @@ public class GalleryManager : MonoBehaviour
             rect.sizeDelta = Vector2.zero;
             rect.anchoredPosition = Vector2.zero;
 
+            AspectRatioFitter fitter = go.GetComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fitter.aspectRatio = (float)texture.width / texture.height;
+
             previewImageInstance = go.GetComponent<RawImage>();
             previewImageInstance.texture = texture;
             previewImageInstance.raycastTarget = false; // 다른 UI 조작이 가능하도록 클릭(레이캐스트) 통과
 
             // 다른 UI 버튼/안내창들의 아래에 위치하게 정렬 순서를 가장 아래(배경 레이어)로 조정
             go.transform.SetAsFirstSibling();
+
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.SetUIState(UIManager.AppState.Idle);
+            }
 
             Debug.Log("[Gallery] 선택된 앨범 사진을 화면 배경으로 로드했습니다.");
         }

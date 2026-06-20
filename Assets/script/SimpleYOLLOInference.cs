@@ -57,6 +57,7 @@ public class SimpleYOLLOInference : MonoBehaviour
         try
         {
             TextureTransform transform = new TextureTransform()
+                .SetDimensions(640, 640) // YOLOv8 입력 규격에 맞게 무조건 640x640으로 리사이징
                 .SetTensorLayout(TensorLayout.NCHW);
 
             using Tensor<float> inputTensor = TextureConverter.ToTensor(cameraTexture, transform);
@@ -75,11 +76,27 @@ public class SimpleYOLLOInference : MonoBehaviour
                 {
                     visualizer.UpdateARVisuals(results);
                 }
+
+                // [디버그 피드백 추가] 갤러리 이미지 분석 결과 UI 출력
+                if (UIManager.Instance != null && GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
+                {
+                    if (results.Count == 0)
+                        UIManager.Instance.UpdateListeningText("<color=#FFFF00>YOLO 분석 완료:\n화면에서 식물을 찾지 못했습니다.</color>");
+                    else
+                        UIManager.Instance.UpdateListeningText($"<color=#00FF00>YOLO 분석 완료:\n{results.Count}개의 식물을 찾았습니다!</color>");
+                }
             }
         }
         catch (System.Exception e)
         {
-            Debug.LogError($"[SimpleYOLLOInference] 통합 파이프라인 구동 중 오류 발생: {e.Message}");
+            string errorMsg = e.Message;
+            Debug.LogError($"[SimpleYOLLOInference] 통합 파이프라인 구동 중 오류 발생: {errorMsg}");
+            
+            // [에러 피드백 추가] 오류 시 UI에 직접 에러 문구 표시
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.UpdateListeningText($"<color=#FF0000>YOLO 분석 에러:\n{errorMsg}</color>");
+            }
         }
     }
 
