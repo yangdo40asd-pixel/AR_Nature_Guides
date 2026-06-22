@@ -126,16 +126,40 @@ public class YOLOVisualizer : MonoBehaviour
             return;
         }
 
-        // 현재 감지된 식물 업데이트 (struct라 null 불가)
+        BoundingBoxPrediction best = default;
+        bool hasBest = false;
         if (predictions.Count > 0)
         {
-            BoundingBoxPrediction best = predictions[0];
+            best = predictions[0];
             for (int i = 1; i < predictions.Count; i++)
             {
                 if (predictions[i].confidence > best.confidence)
                     best = predictions[i];
             }
+            hasBest = true;
+        }
 
+        // 화면 해상도 기준 스케일 (YOLO 640x640 → 화면)
+        float scaleX = (float)Screen.width / 640f;
+        float scaleY = (float)Screen.height / 640f;
+
+        if (hasBest && arRaycastManager != null &&
+            !(GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery))
+        {
+            float bestCenterX = (best.rect.x + best.rect.width * 0.5f) * scaleX;
+            float bestCenterY = (640f - (best.rect.y + best.rect.height * 0.5f)) * scaleY;
+            Vector2 bestScreenPos = new Vector2(bestCenterX, bestCenterY);
+
+            if (arRaycastManager.Raycast(bestScreenPos, raycastHits, UnityEngine.XR.ARSubsystems.TrackableType.PlaneWithinPolygon) &&
+                raycastHits.Count > 0)
+            {
+                PlantContext.SetARPlacementPose(raycastHits[0].pose);
+            }
+        }
+
+        // 현재 감지된 식물 업데이트 (struct라 null 불가)
+        if (hasBest)
+        {
             if (best.classIndex >= 0 && best.classIndex < plantLabels.Length)
             {
                 string plantName = plantLabels[best.classIndex];
@@ -148,7 +172,7 @@ public class YOLOVisualizer : MonoBehaviour
                     TTSManager.Instance.Speak($"{plantName}를 발견했어요!");
                 }
                 
-                PlantContext.SetCurrentPlant(plantName, confidence);
+                PlantContext.SetCurrentPlant(plantName, confidence, best.rect);
 
                 // 도감 패널이나 상세 카드 패널이 켜져있지 않을 때(즉, 메인 카메라 탐험 화면일 때)만 안내 UI 활성화
                 bool isOverlayViewable = (plantDictionaryPanel == null || !plantDictionaryPanel.activeSelf) &&
@@ -195,10 +219,6 @@ public class YOLOVisualizer : MonoBehaviour
                 }
             }
         }
-
-        // 화면 해상도 기준 스케일 (YOLO 640x640 → 화면)
-        float scaleX = (float)Screen.width / 640f;
-        float scaleY = (float)Screen.height / 640f;
 
         foreach (var pred in predictions)
         {

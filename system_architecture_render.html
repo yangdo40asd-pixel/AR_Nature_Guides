@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AR Nature Guides — System Architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f4f7fb;
+    color: #1e293b;
+  }
+  .wrap { width: 1920px; height: 1080px; padding: 22px 28px 16px; display: grid; grid-template-rows: auto 1fr auto; gap: 12px; }
+  header { text-align: center; }
+  header h1 { font-size: 30px; color: #0f3d5c; font-weight: 800; }
+  header p { font-size: 13px; color: #475569; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 360px 1fr 520px; gap: 14px; min-height: 0; }
+  .panel {
+    background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px;
+    padding: 12px 14px; overflow: hidden; box-shadow: 0 4px 14px rgba(15,61,92,.06);
+  }
+  .panel h2 {
+    font-size: 15px; color: #0f766e; border-bottom: 2px solid #99f6e4;
+    padding-bottom: 6px; margin-bottom: 10px; font-weight: 800;
+  }
+  .stack h3 { font-size: 12px; color: #334155; margin: 8px 0 4px; font-weight: 700; }
+  .tag {
+    display: inline-block; font-size: 10.5px; padding: 3px 7px; margin: 2px 3px 2px 0;
+    border-radius: 999px; background: #e0f2fe; color: #075985; border: 1px solid #bae6fd;
+  }
+  .tag.green { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+  .tag.purple { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+  .tag.orange { background: #ffedd5; color: #9a3412; border-color: #fed7aa; }
+  .tag.gray { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+
+  .arch { display: grid; grid-template-rows: auto auto 1fr; gap: 10px; height: 100%; }
+  .layer {
+    border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; background: #f8fafc;
+  }
+  .layer-title { font-size: 11px; font-weight: 800; color: #0f3d5c; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px; }
+  .boxes { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+  .box {
+    background: #fff; border: 1.5px solid #94a3b8; border-radius: 8px;
+    padding: 6px 8px; min-width: 118px; font-size: 10.5px; line-height: 1.35;
+  }
+  .box strong { display: block; font-size: 11px; color: #0f172a; }
+  .box.api { border-color: #60a5fa; background: #eff6ff; }
+  .box.data { border-color: #34d399; background: #ecfdf5; }
+  .box.ar { border-color: #a78bfa; background: #f5f3ff; }
+  .box.ui { border-color: #f59e0b; background: #fffbeb; }
+  .arrow-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 10px; color: #64748b; }
+  .arrow { color: #0f766e; font-weight: 700; font-size: 16px; }
+
+  .flow-col { display: flex; flex-direction: column; gap: 6px; }
+  .flow-item {
+    display: flex; align-items: center; gap: 8px; font-size: 10.5px;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px;
+  }
+  .num { width: 18px; height: 18px; border-radius: 50%; background: #0f766e; color: #fff; font-size: 10px; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+
+  .hierarchy {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 10.5px; line-height: 1.45; background: #1e293b; color: #e2e8f0;
+    border-radius: 8px; padding: 10px 12px; height: calc(100% - 28px); overflow: hidden;
+  }
+  .hierarchy .titlebar {
+    background: #334155; margin: -10px -12px 8px; padding: 6px 10px;
+    font-family: "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; color: #f8fafc;
+  }
+  .folder { color: #fbbf24; }
+  .comp { color: #7dd3fc; }
+  .prefab { color: #c4b5fd; }
+  .script { color: #86efac; }
+  .inactive { color: #94a3b8; }
+
+  .legend { display:flex; gap:14px; font-size:10px; color:#64748b; justify-content:center; }
+  footer { font-size: 10px; color: #64748b; display:flex; justify-content:space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>AR Nature Guides — System Architecture</h1>
+    <p>SampleScene.unity · Unity 6 · Android AR Education App · 1920 × 1080</p>
+  </header>
+
+  <div class="grid">
+    <!-- TECH STACK -->
+    <section class="panel stack">
+      <h2>Technology Stack</h2>
+      <h3>Core Platform</h3>
+      <span class="tag green">Unity 6</span>
+      <span class="tag green">C# / URP 17.4</span>
+      <span class="tag green">Android Target</span>
+      <span class="tag green">TextMeshPro + uGUI</span>
+
+      <h3>AR / XR</h3>
+      <span class="tag purple">AR Foundation 6.4</span>
+      <span class="tag purple">ARCore 6.4</span>
+      <span class="tag purple">XR Origin</span>
+      <span class="tag purple">ARCameraManager</span>
+      <span class="tag purple">ARRaycastManager</span>
+
+      <h3>On-Device AI</h3>
+      <span class="tag">Unity Sentis 2.6</span>
+      <span class="tag">YOLO (ONNX)</span>
+      <span class="tag">SimpleYOLLOInference</span>
+      <span class="tag">YOLOOutputParser</span>
+
+      <h3>Cloud / APIs</h3>
+      <span class="tag api">Google Gemini 2.5 Flash</span>
+      <span class="tag api">Multimodal (crop JPG + text)</span>
+      <span class="tag api">Wikimedia (season images)</span>
+
+      <h3>Speech</h3>
+      <span class="tag orange">Unity Speech-to-Text plugin</span>
+      <span class="tag orange">STTManager</span>
+      <span class="tag orange">TTSManager</span>
+
+      <h3>Storage & Assets</h3>
+      <span class="tag data">PlayerPrefs + JSON</span>
+      <span class="tag data">LocalDBManager</span>
+      <span class="tag data">4 slot dictionary cards</span>
+      <span class="tag gray">Resources/ARFlowers/Flower</span>
+      <span class="tag gray">NativeGallery</span>
+
+      <h3>Key Scripts (Assets/script)</h3>
+      <div style="font-size:10px; line-height:1.5; margin-top:4px; color:#475569;">
+        ARFrameProvider · SimpleYOLLOInference · YOLOVisualizer · PlantContext<br/>
+        STTManager · GeminiManager · TTSManager · UIManager<br/>
+        LocalDBManager · PlantDictionaryUI · PlantSlotUI<br/>
+        FlowerARDisplayManager · GalleryManager · FlutterBridge
+      </div>
+    </section>
+
+    <!-- SYSTEM ARCHITECTURE -->
+    <section class="panel arch">
+      <h2>Runtime System Architecture</h2>
+
+      <div class="layer">
+        <div class="layer-title">Presentation Layer (UI)</div>
+        <div class="boxes">
+          <div class="box ui"><strong>AR_UI_Canvas</strong>Screen Space Overlay</div>
+          <div class="box ui"><strong>Home Controls</strong>Btn_Capture_Main · Btn_Refresh · Btn_AR · Btn_Menu_Leaf</div>
+          <div class="box ui"><strong>Plant_Dictionary_Panel</strong>4 empty slots → photo fill (400×320)</div>
+          <div class="box ui"><strong>Plant_Info_Card_Panel</strong>detail + season slots + TTS</div>
+          <div class="box ui"><strong>Voice_Search_Panel</strong>STT_Trigger_Button</div>
+          <div class="box ui"><strong>Panel_Bottom_Nav</strong>Home · Dictionary · Profile</div>
+        </div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-title">Application / Manager Layer (on XR Origin)</div>
+        <div class="boxes">
+          <div class="box"><strong>UIManager</strong>state machine · tab routing · capture trigger</div>
+          <div class="box"><strong>ARFrameProvider</strong>camera frame → Texture2D</div>
+          <div class="box ar"><strong>YOLO Pipeline</strong>Inference → Parser → Visualizer</div>
+          <div class="box"><strong>PlantContext</strong>current plant · bbox · crop JPG bytes</div>
+          <div class="box"><strong>STTManager</strong>voice question capture</div>
+          <div class="box api"><strong>GeminiManager</strong>plant analysis · UI bind · save entry</div>
+          <div class="box data"><strong>LocalDBManager</strong>sequential slot save (0–3)</div>
+          <div class="box ar"><strong>FlowerARDisplayManager</strong>3D flower toggle in front of camera</div>
+          <div class="box"><strong>GalleryManager</strong>optional gallery image input</div>
+        </div>
+      </div>
+
+      <div class="layer" style="min-height:0;">
+        <div class="layer-title">Data Flow (Recognition → Dictionary)</div>
+        <div class="flow-col">
+          <div class="flow-item"><span class="num">1</span>Main Camera frame acquired by <b>ARCameraManager</b></div>
+          <div class="flow-item"><span class="num">2</span><b>Btn_Capture_Main</b> → ARFrameProvider.CaptureCurrentFrame()</div>
+          <div class="flow-item"><span class="num">3</span><b>Sentis YOLO</b> detects plant → bounding box overlay + PlantContext</div>
+          <div class="flow-item"><span class="num">4</span>User asks via <b>STT</b> → Gemini receives <b>cropped JPG + prompt</b></div>
+          <div class="flow-item"><span class="num">5</span><b>GeminiManager</b> parses JSON → updates info panel + <b>TTS</b> text</div>
+          <div class="flow-item"><span class="num">6</span><b>LocalDBManager</b> saves photo(Base64) + metadata into next free slot</div>
+          <div class="flow-item"><span class="num">7</span><b>PlantDictionaryUI</b> spawns 4 × Card_Plant_Item(Clone) from DB slots</div>
+          <div class="flow-item"><span class="num">8</span>Optional: <b>Btn_AR</b> toggles Resources/ARFlowers/Flower 3D model</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNITY HIERARCHY -->
+    <section class="panel">
+      <h2>Unity Hierarchy (SampleScene)</h2>
+      <div class="hierarchy">
+        <div class="titlebar">Hierarchy — SampleScene.unity</div>
+        <div><span class="folder">▼ AR Session</span> <span class="comp">(ARSession, ARInputManager)</span></div>
+        <div><span class="folder">▼ Directional Light</span></div>
+        <div><span class="folder">▼ EventSystem</span></div>
+        <div><span class="folder">▼ Global Volume</span></div>
+        <div><span class="folder">▼ TTSManager</span> <span class="script">[TTSManager]</span></div>
+        <div><span class="folder">▼ XR Origin</span> <span class="script">[XROrigin, ARFrameProvider, SimpleYOLLOInference,</span></div>
+        <div>&nbsp;&nbsp;<span class="script">YOLOVisualizer, YOLOOutputParser, STTManager, GeminiManager,</span></div>
+        <div>&nbsp;&nbsp;<span class="script">UIManager, LocalDBManager, FlutterBridge, ARRaycastManager,</span></div>
+        <div>&nbsp;&nbsp;<span class="script">FlowerARDisplayManager]</span></div>
+        <div>&nbsp;&nbsp;<span class="folder">▼ Camera Offset</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="folder">▼ Main Camera</span> <span class="comp">(ARCameraManager, ARCameraBackground, AudioListener)</span></div>
+        <div><span class="folder">▼ AR_UI_Canvas</span> <span class="comp">(Canvas, CanvasScaler, GraphicRaycaster)</span></div>
+        <div>&nbsp;&nbsp;├ <span class="folder">Btn_Capture_Main</span> <span class="script">→ UIManager.OnCaptureButtonClicked</span></div>
+        <div>&nbsp;&nbsp;├ <span class="folder">Btn_Refresh</span> <span class="script">→ reset context + clear AR flower</span></div>
+        <div>&nbsp;&nbsp;├ <span class="folder">Btn_AR</span> <span class="script">→ FlowerARDisplayManager.ToggleARFlower (runtime)</span></div>
+        <div>&nbsp;&nbsp;├ <span class="folder">Btn_Menu_Leaf</span> <span class="script">→ open Plant_Dictionary_Panel</span></div>
+        <div>&nbsp;&nbsp;├ <span class="folder">Bottom_Bar_Panel</span></div>
+        <div>&nbsp;&nbsp;├ <span class="folder">Status_Feedback_Panel</span></div>
+        <div>&nbsp;&nbsp;├ <span class="folder">Voice_Search_Panel</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;└ <span class="folder">STT_Trigger_Button</span></div>
+        <div>&nbsp;&nbsp;├ <span class="prefab">Plant_Dictionary_Panel</span> <span class="script">[PlantDictionaryUI]</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="folder">Panel_Exploration_History</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="folder">Plant_List_Scroll</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;└ <span class="folder">Viewport → Content</span> <span class="script">(runtime: Card_Plant_Item × 4)</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="folder">Img_Plant_Photo</span> 400×320 + Preserve Aspect</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="folder">Text_PlantName</span> · <span class="folder">Text_DiscoveryCount</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ <span class="folder">Img_Status_Badge</span> ("Discovered!" on top layer)</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="folder">Card_Summary_Panel</span> (discovered count / completion %)</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;└ <span class="folder">Card_Badge_Panel</span> (explorer badge tier)</div>
+        <div>&nbsp;&nbsp;├ <span class="folder">Plant_Info_Card_Panel</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="folder">Scroll_PlantDetails</span> (name, science, bloom, desc, ecology)</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="folder">Spring_Slot · Summer_Slot · Autumn_Slot · Winter_Slot</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;├ <span class="folder">Btn_Speaker</span> <span class="script">→ GeminiManager.PlayTTS()</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;└ <span class="folder">Close_Card_Button</span></div>
+        <div>&nbsp;&nbsp;├ <span class="folder">Panel_Bottom_Nav</span> (Btn_Nav_Home · Btn_Nav_Profile)</div>
+        <div>&nbsp;&nbsp;├ <span class="inactive">Plant_Status_Bubble</span> (inactive)</div>
+        <div>&nbsp;&nbsp;└ <span class="inactive">Bottom_Notice_Panel</span> (inactive)</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="legend">
+    <span>■ Presentation = UI Canvas & Panels</span>
+    <span>■ Managers live on XR Origin</span>
+    <span>■ Dictionary = 4 fixed slots + captured photo</span>
+    <span>■ Persistence = PlayerPrefs JSON (not SQLite)</span>
+  </div>
+
+  <footer>
+    <span>AR Nature Guides — System Architecture Diagram (English)</span>
+    <span>Scene: Assets/Scenes/SampleScene.unity</span>
+  </footer>
+</div>
+</body>
+</html>

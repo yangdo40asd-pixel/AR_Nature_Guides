@@ -50,6 +50,8 @@ public class UIManager : MonoBehaviour
                 btnRefresh.onClick.AddListener(() =>
                 {
                     Debug.Log("[UIManager] 새로고침 버튼 클릭됨 -> 컨텍스트 초기화 및 갤러리 이미지 제거");
+                    if (FlowerARDisplayManager.Instance != null)
+                        FlowerARDisplayManager.Instance.ClearActiveModel();
                     PlantContext.Clear(true);
                     
                     if (ARFrameProvider.Instance != null)

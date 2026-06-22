@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AR Nature Guides — System Architecture Flowchart</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    font-family: "Malgun Gothic", "Segoe UI", Arial, sans-serif;
+    background: #fff; color: #111;
+  }
+  .page {
+    width: 1920px; height: 1080px;
+    padding: 12px 18px 8px;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 6px;
+  }
+  .title { text-align: center; }
+  .title h1 { font-size: 21px; font-weight: 800; }
+  .title p { font-size: 10.5px; color: #333; margin-top: 2px; }
+
+  .legend {
+    display: grid;
+    grid-template-columns: 100px 76px 1fr 100px 76px 1fr;
+    border: 1.5px solid #111; font-size: 10.5px; background: #fff;
+  }
+  .legend .c {
+    border: 1px solid #111; padding: 3px 6px;
+    display: flex; align-items: center; justify-content: center; min-height: 28px;
+  }
+  .legend .head { background: #d9f0df; font-weight: 700; }
+  .legend .name { background: #eef8f1; justify-content: flex-start; font-weight: 600; }
+  .legend .desc { justify-content: flex-start; }
+
+  .oval { border: 2px solid #111; border-radius: 999px; background: #fff;
+    padding: 5px 16px; font-size: 11px; font-weight: 700; text-align: center; }
+  .rect { border: 2px solid #111; background: #fff; padding: 5px 9px;
+    font-size: 10px; font-weight: 600; text-align: center; line-height: 1.3;
+    min-width: 108px; max-width: 190px; }
+  .rect small { display: block; font-size: 8.5px; font-weight: 500; color: #333; margin-top: 1px; }
+  .io { border: 2px solid #111; background: #e9ecef; padding: 5px 10px;
+    transform: skewX(-14deg); font-size: 10px; font-weight: 600; text-align: center;
+    min-width: 108px; max-width: 185px; }
+  .io span { display: inline-block; transform: skewX(14deg); line-height: 1.3; }
+  .dia-box { width: 100px; height: 58px; position: relative; display: flex; align-items: center; justify-content: center; }
+  .dia { width: 40px; height: 40px; border: 2px solid #111; background: #fff; transform: rotate(45deg); }
+  .dia-txt { position: absolute; font-size: 9.5px; font-weight: 700; text-align: center; line-height: 1.2; }
+  .conn { width: 24px; height: 24px; border: 2px solid #111; border-radius: 50%; background: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; }
+
+  .arr-d { width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:10px solid #111;margin:0 auto; }
+  .lbl { font-size: 9px; font-weight: 700; }
+
+  .main {
+    display: grid; grid-template-columns: 1.05fr 1.05fr 0.9fr;
+    gap: 12px; min-height: 0; align-items: start;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .col-title {
+    border: 2px solid #111; background: #fff; width: 100%; text-align: center;
+    font-size: 11px; font-weight: 800; padding: 4px;
+  }
+  .branch { display: flex; align-items: flex-start; justify-content: center; gap: 16px; width: 100%; }
+  .bcol { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; width: 100%; padding: 2px 0; }
+  .tag { border: 1.5px solid #111; background: #fff; padding: 2px 6px; font-size: 8.5px; font-weight: 600; }
+
+  .hier { width: 100%; display: flex; flex-direction: column; gap: 2px; }
+  .hier .rect {
+    width: 100%; max-width: 100%; text-align: left;
+    font-family: Consolas, "Courier New", monospace; font-size: 8.5px; padding: 3px 6px;
+  }
+  .hier .lv1 { margin-left: 10px; width: calc(100% - 10px); }
+  .hier .lv2 { margin-left: 20px; width: calc(100% - 20px); }
+  .hier .lv3 { margin-left: 30px; width: calc(100% - 30px); }
+
+  .mini-oval { padding: 2px 9px; font-size: 8px; border: 1.5px solid #111; border-radius: 999px; }
+  .mini-rect { padding: 2px 7px; font-size: 8px; border: 1.5px solid #111; min-width:auto; max-width:none; }
+  .mini-io { padding: 2px 9px; font-size: 8px; border: 1.5px solid #111; background:#e9ecef; transform:skewX(-14deg); min-width:auto; max-width:none; }
+  .mini-io span { transform:skewX(14deg); display:inline-block; }
+  .mini-dia { width:16px;height:16px;border:1.5px solid #111;transform:rotate(45deg);background:#fff; }
+
+  footer { font-size: 9.5px; color: #444; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="title">
+    <h1>AR Nature Guides — System Architecture Flowchart</h1>
+    <p>Standard flowchart notation (English) · Tech Stack · Runtime Data Flow · Unity Hierarchy · SampleScene.unity</p>
+  </div>
+
+  <div class="legend">
+    <div class="c head">Symbol</div><div class="c head">Shape</div><div class="c head">Description</div>
+    <div class="c head">Symbol</div><div class="c head">Shape</div><div class="c head">Description</div>
+
+    <div class="c name">Start / End</div>
+    <div class="c"><div class="mini-oval">Start</div></div>
+    <div class="c desc">Marks beginning and end of the flow</div>
+    <div class="c name">Process</div>
+    <div class="c"><div class="mini-rect">Process</div></div>
+    <div class="c desc">Processing step, manager, or module</div>
+
+    <div class="c name">Input / Output</div>
+    <div class="c"><div class="mini-io"><span>I/O</span></div></div>
+    <div class="c desc">Input or output (camera, API, DB, UI)</div>
+    <div class="c name">Decision</div>
+    <div class="c"><div class="mini-dia"></div></div>
+    <div class="c desc">Conditional branch (Yes / No)</div>
+
+    <div class="c name">Connector</div>
+    <div class="c"><div class="conn" style="width:18px;height:18px;font-size:8px;">1</div></div>
+    <div class="c desc">Connects flow across sections</div>
+    <div class="c name"></div><div class="c"></div><div class="c"></div>
+  </div>
+
+  <div class="main">
+    <!-- A: Startup + Tech Stack -->
+    <div class="col">
+      <div class="col-title">A. Technology Stack &amp; Startup</div>
+      <div class="oval">Start</div><div class="arr-d"></div>
+      <div class="rect">Launch App<small>Unity 6 · Android</small></div><div class="arr-d"></div>
+      <div class="rect">Load SampleScene<small>Assets/Scenes/SampleScene.unity</small></div><div class="arr-d"></div>
+      <div class="rect">Initialize Systems<small>AR Session · XR Origin · EventSystem</small></div><div class="arr-d"></div>
+
+      <div class="stack">
+        <div class="tag">AR Foundation 6.4</div><div class="tag">ARCore</div>
+        <div class="tag">URP 17.4</div><div class="tag">Sentis 2.6</div>
+        <div class="tag">YOLO ONNX</div><div class="tag">Gemini 2.5 Flash</div>
+        <div class="tag">STT Plugin</div><div class="tag">TTSManager</div>
+        <div class="tag">PlayerPrefs JSON</div><div class="tag">TextMeshPro</div>
+      </div>
+      <div class="arr-d"></div>
+
+      <div class="dia-box"><div class="dia"></div><div class="dia-txt">AR<br/>Ready?</div></div>
+      <div class="branch">
+        <div class="bcol"><div class="lbl">No</div><div class="rect">Show Error State</div></div>
+        <div class="bcol"><div class="lbl">Yes</div><div class="rect">Activate Home UI<small>AR_UI_Canvas</small></div></div>
+      </div>
+      <div class="arr-d"></div>
+      <div class="conn">1</div>
+    </div>
+
+    <!-- B: Recognition runtime -->
+    <div class="col">
+      <div class="col-title">B. Plant Recognition Runtime Flow</div>
+      <div class="conn">1</div><div class="arr-d"></div>
+      <div class="io"><span>User taps<br/>Btn_Capture_Main</span></div><div class="arr-d"></div>
+      <div class="rect">UIManager.OnCaptureButtonClicked</div><div class="arr-d"></div>
+      <div class="io"><span>Camera frame input<br/>ARFrameProvider</span></div><div class="arr-d"></div>
+      <div class="rect">SimpleYOLLOInference<small>Sentis on-device</small></div><div class="arr-d"></div>
+      <div class="rect">YOLOOutputParser + YOLOVisualizer<small>bbox · AR raycast</small></div><div class="arr-d"></div>
+      <div class="rect">PlantContext update<small>name · bbox · crop JPG</small></div><div class="arr-d"></div>
+
+      <div class="dia-box"><div class="dia"></div><div class="dia-txt">Plant<br/>Detected?</div></div>
+      <div class="branch">
+        <div class="bcol"><div class="lbl">No</div><div class="io"><span>Voice / text<br/>plant input</span></div></div>
+        <div class="bcol"><div class="lbl">Yes</div><div class="io"><span>User voice<br/>question (STT)</span></div></div>
+      </div>
+      <div class="arr-d"></div>
+      <div class="rect">STTManager<small>speech → text</small></div><div class="arr-d"></div>
+      <div class="io"><span>Gemini API request<br/>crop JPG + prompt</span></div><div class="arr-d"></div>
+      <div class="rect">GeminiManager.ParseAndDisplay<small>plant info JSON</small></div><div class="arr-d"></div>
+      <div class="io"><span>TTS output<br/>Btn_Speaker</span></div><div class="arr-d"></div>
+      <div class="rect">Update Plant_Info_Card_Panel</div><div class="arr-d"></div>
+      <div class="io"><span>Save to LocalDB<br/>slot 0 → 3</span></div><div class="arr-d"></div>
+      <div class="conn">2</div>
+    </div>
+
+    <!-- C: Dictionary + Hierarchy -->
+    <div class="col">
+      <div class="col-title">C. Dictionary UI + Unity Hierarchy</div>
+      <div class="conn">2</div><div class="arr-d"></div>
+      <div class="io"><span>User opens<br/>Plant_Dictionary_Panel</span></div><div class="arr-d"></div>
+      <div class="rect">PlantDictionaryUI.RefreshDictionary<small>spawn 4 cards</small></div><div class="arr-d"></div>
+      <div class="rect">Instantiate Card_Plant_Item<small>prefab per slot</small></div><div class="arr-d"></div>
+
+      <div class="dia-box"><div class="dia"></div><div class="dia-txt">Slot<br/>Filled?</div></div>
+      <div class="branch">
+        <div class="bcol"><div class="lbl">No</div><div class="rect">Empty card<small>gray 400×320</small></div></div>
+        <div class="bcol"><div class="lbl">Yes</div><div class="rect">Captured photo<small>Img_Plant_Photo · badge</small></div></div>
+      </div>
+      <div class="arr-d"></div>
+      <div class="io"><span>Card click output<br/>detail panel</span></div><div class="arr-d"></div>
+      <div class="rect">GeminiManager.DisplayCachedPlantInfo</div>
+      <div class="arr-d"></div>
+
+      <div class="rect" style="max-width:100%;width:100%;font-weight:800;background:#fff;">Unity Hierarchy (SampleScene)</div>
+      <div class="hier">
+        <div class="rect">▼ AR Session</div>
+        <div class="rect">▼ XR Origin [ARFrameProvider, YOLO, STT, Gemini, UIManager, LocalDB, FlowerAR]</div>
+        <div class="rect lv1">▼ Camera Offset → Main Camera [ARCameraManager]</div>
+        <div class="rect">▼ AR_UI_Canvas</div>
+        <div class="rect lv1">├ Btn_Capture_Main · Btn_Refresh · Btn_AR · Btn_Menu_Leaf</div>
+        <div class="rect lv1">├ Plant_Dictionary_Panel [PlantDictionaryUI]</div>
+        <div class="rect lv2">└ Plant_List_Scroll → Content → Card_Plant_Item × 4</div>
+        <div class="rect lv1">├ Plant_Info_Card_Panel · Voice_Search_Panel</div>
+        <div class="rect lv1">└ Panel_Bottom_Nav (Home / Profile)</div>
+        <div class="rect">▼ TTSManager</div>
+      </div>
+      <div class="arr-d"></div>
+      <div class="oval">End</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Flowchart style based on user-provided symbol sheet (flowchart.png)</span>
+    <span>Btn_AR → FlowerARDisplayManager toggles 3D flower model</span>
+  </footer>
+</div>
+</body>
+</html>

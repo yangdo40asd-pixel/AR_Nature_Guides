@@ -56,11 +56,12 @@ public class SimpleYOLLOInference : MonoBehaviour
 
         try
         {
+            const int inputSize = 640;
             TextureTransform transform = new TextureTransform()
-                .SetDimensions(640, 640) // YOLOv8 입력 규격에 맞게 무조건 640x640으로 리사이징
                 .SetTensorLayout(TensorLayout.NCHW);
 
-            using Tensor<float> inputTensor = TextureConverter.ToTensor(cameraTexture, transform);
+            using Tensor<float> inputTensor = new Tensor<float>(new TensorShape(1, 3, inputSize, inputSize));
+            TextureConverter.ToTensor(cameraTexture, inputTensor, transform);
 
             m_Worker.Schedule(inputTensor);
 
