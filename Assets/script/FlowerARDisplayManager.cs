@@ -16,14 +16,16 @@ public class FlowerARDisplayManager : MonoBehaviour
     [SerializeField] private Vector3 cameraLocalPosition = new Vector3(0f, -0.0356f, 0.7353f);
     [SerializeField] private Vector3 cameraLocalEuler = new Vector3(-98.919f, 180f, 86.788f);
 
-    [Header("AR 버튼 전용 모델 (Btn_AR 누를 때 항상 이 모델 표시)")]
-    [SerializeField] private string arButtonResourcePath = "ARFlowers/Flower";
+    [Header("식물별 3D 모델 (Resources 경로, 확장자 제외)")]
+    [SerializeField] private string defaultFlowerResourcePath = "ARFlowers/Flower";
+    [SerializeField] private string roseResourcePath = "ARFlowers/rose";
     [SerializeField] private float arButtonScale = 5f;
     [SerializeField] private string arButtonDisplayName = "꽃";
+    [SerializeField] private Vector3 modelEulerOffset = Vector3.zero;
 
     [Header("배치 방식")]
-    [Tooltip("true면 카메라 바로 앞에 띄움 (평면 인식 기다리지 않음)")]
-    [SerializeField] private bool preferCameraFrontPlacement = true;
+    [Tooltip("false 권장: YOLO AR Pose → Raycast → 카메라 전방 순으로 시도")]
+    [SerializeField] private bool preferCameraFrontPlacement = false;
 
     private readonly List<ARRaycastHit> raycastHits = new List<ARRaycastHit>();
     private GameObject activeFlowerModel;
@@ -35,37 +37,6 @@ public class FlowerARDisplayManager : MonoBehaviour
 
         if (arRaycastManager == null)
             arRaycastManager = FindAnyObjectByType<ARRaycastManager>(FindObjectsInactive.Include);
-    }
-
-    private void Start()
-    {
-        BindARButtonIfPresent();
-    }
-
-    private void BindARButtonIfPresent()
-    {
-        GameObject arButton = GameObject.Find("Btn_AR");
-        if (arButton == null)
-        {
-            Debug.LogWarning("[FlowerAR] Btn_AR가 없습니다. Hierarchy에서 Btn_AR를 직접 추가해 주세요.");
-            return;
-        }
-
-        BindARButton(arButton);
-    }
-
-    private void BindARButton(GameObject arButton)
-    {
-        Button button = arButton.GetComponent<Button>();
-        if (button == null)
-        {
-            Debug.LogWarning("[FlowerAR] Btn_AR에 Button 컴포넌트가 없습니다.");
-            return;
-        }
-
-        button.onClick.RemoveListener(ToggleARFlower);
-        button.onClick.AddListener(ToggleARFlower);
-        Debug.Log("[FlowerAR] Btn_AR 토글 연결 완료.");
     }
 
     public void ToggleARFlower()
@@ -82,10 +53,11 @@ public class FlowerARDisplayManager : MonoBehaviour
 
     public void ShowARFlowerForCurrentPlant()
     {
-        GameObject sourceModel = Resources.Load<GameObject>(arButtonResourcePath);
+        string resourcePath = ResolveModelResourcePath();
+        GameObject sourceModel = Resources.Load<GameObject>(resourcePath);
         if (sourceModel == null)
         {
-            Debug.LogError($"[FlowerAR] Resources.Load 실패: {arButtonResourcePath}");
+            Debug.LogError($"[FlowerAR] Resources.Load 실패: {resourcePath}");
             return;
         }
 
@@ -99,10 +71,10 @@ public class FlowerARDisplayManager : MonoBehaviour
         activeFlowerModel.name = $"AR_{displayName}";
         activeFlowerModel.transform.SetPositionAndRotation(
             placementPose.position,
-            placementPose.rotation);
+            GetUprightFacingCameraRotation(placementPose.position));
         activeFlowerModel.transform.localScale = Vector3.one * arButtonScale;
 
-        Debug.Log($"[FlowerAR] '{displayName}' AR 모델 배치 완료 ({arButtonResourcePath})");
+        Debug.Log($"[FlowerAR] '{displayName}' AR 모델 배치 완료 ({resourcePath})");
 
         if (TTSManager.Instance != null)
             TTSManager.Instance.Speak($"{displayName} AR을 보여줄게!");
@@ -127,10 +99,13 @@ public class FlowerARDisplayManager : MonoBehaviour
 
     private Pose GetPlacementPose()
     {
-        if (!preferCameraFrontPlacement && PlantContext.HasARPlacementPose)
+        if (preferCameraFrontPlacement)
+            return GetCameraFrontPose();
+
+        if (PlantContext.HasARPlacementPose)
             return PlantContext.LastARPlacementPose.Value;
 
-        if (!preferCameraFrontPlacement && arRaycastManager != null)
+        if (arRaycastManager != null)
         {
             Vector2 screenPos = new Vector2(Screen.width * screenCenter.x, Screen.height * screenCenter.y);
             if (arRaycastManager.Raycast(screenPos, raycastHits, TrackableType.PlaneWithinPolygon) && raycastHits.Count > 0)
@@ -138,6 +113,14 @@ public class FlowerARDisplayManager : MonoBehaviour
         }
 
         return GetCameraFrontPose();
+    }
+
+    private string ResolveModelResourcePath()
+    {
+        if (PlantContext.HasCurrentPlant && PlantContext.CurrentPlantName.Contains("장미"))
+            return roseResourcePath;
+
+        return defaultFlowerResourcePath;
     }
 
     private Pose GetCameraFrontPose()
@@ -148,8 +131,22 @@ public class FlowerARDisplayManager : MonoBehaviour
 
         Transform camTransform = cam.transform;
         Vector3 position = camTransform.TransformPoint(cameraLocalPosition);
-        Quaternion rotation = camTransform.rotation * Quaternion.Euler(cameraLocalEuler);
+        Quaternion rotation = GetUprightFacingCameraRotation(position);
         return new Pose(position, rotation);
+    }
+
+    private Quaternion GetUprightFacingCameraRotation(Vector3 worldPosition)
+    {
+        Camera cam = Camera.main;
+        if (cam == null)
+            return Quaternion.Euler(modelEulerOffset);
+
+        Vector3 toCamera = cam.transform.position - worldPosition;
+        toCamera.y = 0f;
+        if (toCamera.sqrMagnitude < 0.0001f)
+            toCamera = cam.transform.forward;
+
+        return Quaternion.LookRotation(toCamera.normalized, Vector3.up) * Quaternion.Euler(modelEulerOffset);
     }
 
     private void OnDisable()

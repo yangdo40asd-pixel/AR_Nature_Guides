@@ -16,10 +16,23 @@ public class ARFrameProvider : MonoBehaviour
     private Texture2D m_CameraTexture;
     private bool m_IsCameraFrozen = false;
 
+    [Header("성능")]
+    [Tooltip("카메라 텍스처 갱신 최소 간격(초). 낮을수록 부드럽지만 CPU 부하 증가")]
+    [SerializeField] private float textureUpdateIntervalSeconds = 0.15f;
+
+    private float m_LastTextureUpdateTime = -999f;
+    private float m_LastFrameErrorLogTime = -999f;
+    private const float FrameErrorLogIntervalSeconds = 5f;
+
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(this); // gameObject 전체가 파괴되지 않도록 수정
+        if (Instance != null && Instance != this)
+        {
+            DestroyImmediate(this);
+            return;
+        }
+
+        Instance = this;
     }
 
     void Start()
@@ -34,19 +47,17 @@ public class ARFrameProvider : MonoBehaviour
 
     void OnEnable()
     {
+        if (Instance != this)
+            return;
+
         if (cameraManager != null)
-        {
-            // AR 카메라의 프레임이 갱신될 때마다 실행될 이벤트 연결
             cameraManager.frameReceived += OnCameraFrameReceived;
-        }
     }
 
     void OnDisable()
     {
         if (cameraManager != null)
-        {
             cameraManager.frameReceived -= OnCameraFrameReceived;
-        }
     }
 
     /// <summary>
@@ -61,6 +72,9 @@ public class ARFrameProvider : MonoBehaviour
         {
             return;
         }
+
+        if (Time.unscaledTime - m_LastTextureUpdateTime < textureUpdateIntervalSeconds)
+            return;
 
         // AR 하드웨어로부터 최신 CPU 이미지 획득 시도
         if (!cameraManager.TryAcquireLatestCpuImage(out XRCpuImage image))
@@ -90,12 +104,17 @@ public class ARFrameProvider : MonoBehaviour
             var rawTextureData = m_CameraTexture.GetRawTextureData<byte>();
             image.Convert(conversionParams, rawTextureData);
             m_CameraTexture.Apply();
+            m_LastTextureUpdateTime = Time.unscaledTime;
 
             // 여기서 ExecuteInference를 호출하던 코드를 제거함 (연속 추론 방지)
         }
         catch (System.Exception e)
         {
-            Debug.LogError($"[ARFrameProvider] 프레임 변환 중 논리 오류 발생: {e.Message}");
+            if (Time.unscaledTime - m_LastFrameErrorLogTime >= FrameErrorLogIntervalSeconds)
+            {
+                m_LastFrameErrorLogTime = Time.unscaledTime;
+                Debug.LogError($"[ARFrameProvider] 프레임 변환 중 논리 오류 발생: {e.Message} (동일 오류는 {FrameErrorLogIntervalSeconds:F0}초에 1회만 표시)");
+            }
         }
         finally
         {
@@ -150,6 +169,9 @@ public class ARFrameProvider : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (Instance == this)
+            Instance = null;
+
         if (m_CameraTexture != null)
         {
             Destroy(m_CameraTexture);

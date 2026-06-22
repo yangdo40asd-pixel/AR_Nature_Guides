@@ -26,7 +26,10 @@ public class PlantSlotUI : MonoBehaviour
     {
         Button slotButton = GetComponent<Button>();
         if (slotButton != null)
+        {
+            slotButton.onClick.RemoveAllListeners();
             slotButton.onClick.AddListener(OnSlotClicked);
+        }
     }
 
     private void OnDestroy()

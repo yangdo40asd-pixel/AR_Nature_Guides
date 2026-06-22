@@ -35,8 +35,9 @@ public class SimpleYOLLOInference : MonoBehaviour
         try
         {
             m_RuntimeModel = ModelLoader.Load(modelAsset);
-            m_Worker = new Worker(m_RuntimeModel, BackendType.GPUCompute);
-            Debug.Log("[SimpleYOLLOInference] Inference Engine 워커가 성공적으로 초기화되었습니다.");
+            BackendType backend = Application.isMobilePlatform ? BackendType.CPU : BackendType.GPUCompute;
+            m_Worker = new Worker(m_RuntimeModel, backend);
+            Debug.Log($"[SimpleYOLLOInference] Inference Engine 워커 초기화 완료 ({backend}).");
         }
         catch (System.Exception e)
         {
@@ -98,6 +99,37 @@ public class SimpleYOLLOInference : MonoBehaviour
             {
                 UIManager.Instance.UpdateListeningText($"<color=#FF0000>YOLO 분석 에러:\n{errorMsg}</color>");
             }
+        }
+    }
+
+    /// <summary>
+    /// 벤치마크용: 시각화 없이 추론 결과만 반환한다.
+    /// </summary>
+    public List<BoundingBoxPrediction> RunInferenceForBenchmark(Texture2D cameraTexture)
+    {
+        if (cameraTexture == null || m_Worker == null || outputParser == null)
+            return new List<BoundingBoxPrediction>();
+
+        try
+        {
+            const int inputSize = 640;
+            TextureTransform transform = new TextureTransform().SetTensorLayout(TensorLayout.NCHW);
+
+            using Tensor<float> inputTensor = new Tensor<float>(new TensorShape(1, 3, inputSize, inputSize));
+            TextureConverter.ToTensor(cameraTexture, inputTensor, transform);
+
+            m_Worker.Schedule(inputTensor);
+            Tensor<float> outputTensor = m_Worker.PeekOutput() as Tensor<float>;
+
+            if (outputTensor == null)
+                return new List<BoundingBoxPrediction>();
+
+            return outputParser.ParseOutputs(outputTensor);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"[SimpleYOLLOInference] 벤치마크 추론 오류: {e.Message}");
+            return new List<BoundingBoxPrediction>();
         }
     }
 

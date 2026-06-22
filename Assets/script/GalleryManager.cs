@@ -16,17 +16,7 @@ public class GalleryManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    private void Start()
-    {
-        // 버튼 컴포넌트를 가져와 클릭 이벤트 연결
-        Button btn = GetComponent<Button>();
-        if (btn != null)
-        {
-            btn.onClick.AddListener(OnGalleryButtonClick);
-        }
-    }
-
-    private void OnGalleryButtonClick()
+    public void OpenGallery()
     {
         Debug.Log("[Gallery] 앨범 열기 버튼 클릭됨");
         OpenMobileGallery();

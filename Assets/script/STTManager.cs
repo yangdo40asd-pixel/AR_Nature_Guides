@@ -113,8 +113,12 @@ public class STTManager : MonoBehaviour
             Debug.Log($"[STT] 현재 인식된 식물: {PlantContext.CurrentPlantName} 에 대해 질문합니다.");
         }
 
-        // 어떤 플랫폼이든 즉시 UI 상태를 '녹음 중'으로 전이
-        if (UIManager.Instance != null)
+        if (TeacherProfilePanelManager.IsVisible)
+        {
+            if (TeacherProfilePanelManager.Instance != null)
+                TeacherProfilePanelManager.Instance.SetStatusListening();
+        }
+        else if (UIManager.Instance != null)
         {
             UIManager.Instance.SetUIState(UIManager.AppState.Listening);
         }
@@ -212,6 +216,19 @@ public class STTManager : MonoBehaviour
             yield return null;
         }
 
+        if (TeacherProfilePanelManager.IsVisible)
+        {
+            if (TeacherProfilePanelManager.Instance != null)
+            {
+                TeacherProfilePanelManager.Instance.ConfirmUserSpeech(selectedQuestion);
+                TeacherProfilePanelManager.Instance.SetProcessing(true);
+            }
+
+            if (GeminiManager.Instance != null)
+                GeminiManager.Instance.RequestTeacherConversation(selectedQuestion);
+            yield break;
+        }
+
         OnNativeResults(selectedQuestion, true);
     }
 
@@ -261,6 +278,39 @@ public class STTManager : MonoBehaviour
                 lastRecognizedText = text;
             }
             
+            if (TeacherProfilePanelManager.IsVisible)
+            {
+                if (!isFinal)
+                {
+                    if (!string.IsNullOrWhiteSpace(text) && TeacherProfilePanelManager.Instance != null)
+                        TeacherProfilePanelManager.Instance.UpdatePartialSpeech(text);
+                    return;
+                }
+
+                isListening = false;
+                string teacherFinalText = string.IsNullOrWhiteSpace(text) ? lastRecognizedText : text;
+
+                if (string.IsNullOrWhiteSpace(teacherFinalText) || teacherFinalText.Length < 2)
+                {
+                    Debug.LogWarning("[STT] 인식 결과가 너무 짧습니다. 다시 시도해 주세요.");
+                    if (TeacherProfilePanelManager.Instance != null)
+                        TeacherProfilePanelManager.Instance.SetProcessing(false);
+                    return;
+                }
+
+                Debug.Log($"[STT 선생님 화면 최종 문장]: {teacherFinalText}");
+
+                if (TeacherProfilePanelManager.Instance != null)
+                {
+                    TeacherProfilePanelManager.Instance.ConfirmUserSpeech(teacherFinalText);
+                    TeacherProfilePanelManager.Instance.SetProcessing(true);
+                }
+
+                if (GeminiManager.Instance != null)
+                    GeminiManager.Instance.RequestTeacherConversation(teacherFinalText);
+                return;
+            }
+
             // 부분 인식 결과 화면에 실시간 표시
             if (!isFinal && UIManager.Instance != null && !string.IsNullOrWhiteSpace(text))
             {
@@ -311,6 +361,19 @@ public class STTManager : MonoBehaviour
             if (!string.IsNullOrWhiteSpace(lastRecognizedText) && lastRecognizedText.Length >= 2)
             {
                 Debug.LogWarning($"[STT 강제 복구] 안드로이드 STT 에러({error}) 무시. 수집된 문장으로 제미나이 강제 호출: {lastRecognizedText}");
+
+                if (TeacherProfilePanelManager.IsVisible)
+                {
+                    if (TeacherProfilePanelManager.Instance != null)
+                    {
+                        TeacherProfilePanelManager.Instance.ConfirmUserSpeech(lastRecognizedText);
+                        TeacherProfilePanelManager.Instance.SetProcessing(true);
+                    }
+
+                    if (GeminiManager.Instance != null)
+                        GeminiManager.Instance.RequestTeacherConversation(lastRecognizedText);
+                    return;
+                }
                 
                 if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Processing);
 
@@ -324,6 +387,14 @@ public class STTManager : MonoBehaviour
             }
 
             Debug.LogError($"안드로이드 STT 자체 에러 발생 (코드: {error})");
+
+            if (TeacherProfilePanelManager.IsVisible)
+            {
+                TeacherProfilePanelManager.Instance?.SetProcessing(false);
+                TeacherProfilePanelManager.Instance?.OnTeacherError("음성을 잘 못 들었어요. 다시 말해줄래?");
+                return;
+            }
+
             if (UIManager.Instance != null) 
             {
                 UIManager.Instance.UpdateListeningText($"<color=#FF0000>음성 인식 종료 (코드: {error})\n다시 시도해 주세요.</color>");

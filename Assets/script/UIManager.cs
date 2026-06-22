@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+[DefaultExecutionOrder(-10)]
 public class UIManager : MonoBehaviour
 {
     private static UIManager _instance;
@@ -11,12 +12,6 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject voiceSearchPanel;
     [SerializeField] private GameObject statusFeedbackPanel;
     [SerializeField] private TextMeshProUGUI statusMessageText;
-
-    [Header("메인 조작 버튼 (자동 전환 방지용)")]
-    [SerializeField] private Button btnCaptureMain;
-
-    [Header("메인 네비게이션 패널 레퍼런스")]
-    [SerializeField] private GameObject plantDictionaryPanel;
 
     public enum AppState
     {
@@ -29,44 +24,25 @@ public class UIManager : MonoBehaviour
     {
         if (_instance == null) _instance = this;
         else Destroy(gameObject);
+
+        ResolveUIReferences();
     }
 
     private void Start()
     {
-        if (btnCaptureMain != null)
-        {
-            btnCaptureMain.onClick.RemoveAllListeners();
-            btnCaptureMain.onClick.AddListener(OnCaptureButtonClicked);
-        }
-
-        // Btn_Refresh 버튼을 동적으로 찾아 클릭 이벤트 바인딩
-        GameObject refreshObj = GameObject.Find("Btn_Refresh");
-        if (refreshObj != null)
-        {
-            Button btnRefresh = refreshObj.GetComponent<Button>();
-            if (btnRefresh != null)
-            {
-                btnRefresh.onClick.RemoveAllListeners();
-                btnRefresh.onClick.AddListener(() =>
-                {
-                    Debug.Log("[UIManager] 새로고침 버튼 클릭됨 -> 컨텍스트 초기화 및 갤러리 이미지 제거");
-                    if (FlowerARDisplayManager.Instance != null)
-                        FlowerARDisplayManager.Instance.ClearActiveModel();
-                    PlantContext.Clear(true);
-                    
-                    if (ARFrameProvider.Instance != null)
-                    {
-                        ARFrameProvider.Instance.ResumeCamera();
-                    }
-                    
-                    SetUIState(AppState.Idle);
-                });
-            }
-        }
+        UiButtonBinder.BindAll();
+        AppScreenFlow.NavigateTo(AppScreenFlow.Screen.MainExplore);
     }
+
+    public void OnCaptureButtonClickedPublic() => OnCaptureButtonClicked();
+
+    public void OnRefreshButtonClickedPublic() => OnRefreshButtonClicked();
 
     public void SetUIState(AppState state)
     {
+        if (TeacherProfilePanelManager.IsVisible)
+            return;
+
         if (statusMessageText != null) statusMessageText.text = string.Empty;
 
         switch (state)
@@ -79,14 +55,12 @@ public class UIManager : MonoBehaviour
             case AppState.Listening:
                 if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
                 if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
-                
-                // 음성 질문 시작 시 바텀 노티스 패널 강제 숨김
-                GameObject bottomNotice = GameObject.Find("Bottom_Notice_Panel");
+
+                GameObject bottomNotice = SceneObjectFinder.Find("Bottom_Notice_Panel");
                 if (bottomNotice != null) bottomNotice.SetActive(false);
 
                 string listeningMessage = "주변 식물에 대해 자유롭게 질문해 보세요...\n<color=#FF5555>● 녹음 중</color>";
 
-                // 현재 인식된 식물이 있으면 더 구체적으로 안내
                 if (PlantContext.HasCurrentPlant && PlantContext.CurrentPlantName != "알 수 없는 식물")
                 {
                     listeningMessage = $"<color=#55FF55>{PlantContext.CurrentPlantName}</color> 에 대해 질문해 보세요!\n" +
@@ -120,42 +94,65 @@ public class UIManager : MonoBehaviour
     private void OnCaptureButtonClicked()
     {
         Debug.Log("[UIManager] 카메라 캡처 버튼 클릭됨.");
-        
-        if (ARFrameProvider.Instance != null)
-        {
-            ARFrameProvider.Instance.CaptureCurrentFrame();
-        }
 
-        // 캡처 후 음성 버튼이 무조건 나타나게 보장
+        if (ARFrameProvider.Instance != null)
+            ARFrameProvider.Instance.CaptureCurrentFrame();
+
         SetUIState(AppState.Idle);
     }
 
-    public void ChangeTabToHome()
+    private void OnRefreshButtonClicked()
     {
-        if (plantDictionaryPanel != null)
-        {
-            plantDictionaryPanel.SetActive(false);
-            Debug.Log("[UIManager] 홈 탭 전환 완료: 도감 패널 비활성화");
-        }
+        Debug.Log("[UIManager] 새로고침 버튼 클릭됨 -> 컨텍스트 초기화 및 갤러리 이미지 제거");
 
-        // 홈으로 돌아오면 음성 컨텍스트 및 갤러리 이미지 초기화
+        if (FlowerARDisplayManager.Instance != null)
+            FlowerARDisplayManager.Instance.ClearActiveModel();
+
         PlantContext.Clear(true);
 
-        SetUIState(AppState.Idle);
+        if (ARFrameProvider.Instance != null)
+            ARFrameProvider.Instance.ResumeCamera();
+
+        AppScreenFlow.NavigateTo(AppScreenFlow.Screen.MainExplore);
     }
 
-    public void ChangeTabToDictionary()
+    public void ChangeTabToHome() => AppScreenFlow.NavigateTo(AppScreenFlow.Screen.MainExplore);
+
+    public void ChangeTabToDictionary() => AppScreenFlow.NavigateTo(AppScreenFlow.Screen.Dictionary);
+
+    public void OnProfileButtonClicked() => AppScreenFlow.NavigateTo(AppScreenFlow.Screen.TeacherProfile);
+
+    private void ResolveUIReferences()
     {
-        if (plantDictionaryPanel != null)
+        if (statusFeedbackPanel == null)
         {
-            plantDictionaryPanel.SetActive(true);
-            Debug.Log("[UIManager] 도감 탭 전환 완료: 도감 패널 활성화");
+            GameObject panelObj = SceneObjectFinder.Find("Status_Feedback_Panel");
+            if (panelObj != null)
+                statusFeedbackPanel = panelObj;
+        }
 
-            // 도감을 열면 현재 음성 질문 컨텍스트 및 갤러리 이미지 초기화
-            PlantContext.Clear(true);
+        if (statusMessageText == null)
+        {
+            GameObject textObj = SceneObjectFinder.Find("Status_Message_Text");
+            if (textObj != null)
+                statusMessageText = textObj.GetComponent<TextMeshProUGUI>();
+        }
 
-            PlantDictionaryUI dictUI = plantDictionaryPanel.GetComponent<PlantDictionaryUI>();
-            if (dictUI != null) dictUI.RefreshDictionary();
+        if (statusMessageText == null && statusFeedbackPanel != null)
+            statusMessageText = statusFeedbackPanel.GetComponentInChildren<TextMeshProUGUI>(true);
+
+        if (voiceSearchPanel == null)
+        {
+            GameObject voiceObj = SceneObjectFinder.Find("Voice_Search_Panel");
+            if (voiceObj != null)
+                voiceSearchPanel = voiceObj;
+        }
+
+        if (voiceSearchPanel != null)
+        {
+            Image panelImage = voiceSearchPanel.GetComponent<Image>();
+            if (panelImage != null)
+                panelImage.raycastTarget = false;
         }
     }
 

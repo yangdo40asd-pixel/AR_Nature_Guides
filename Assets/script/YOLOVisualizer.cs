@@ -13,6 +13,7 @@ public class YOLOVisualizer : MonoBehaviour
     [SerializeField] private Canvas arUiCanvas;
     [SerializeField] private GameObject boxPrefab;
     [SerializeField] private ARRaycastManager arRaycastManager;
+    [SerializeField] private TMP_FontAsset maplestoryBoldFont;
 
     private List<GameObject> m_ActiveInstantiatedUI = new List<GameObject>();
     private List<ARRaycastHit> raycastHits = new List<ARRaycastHit>();
@@ -26,6 +27,8 @@ public class YOLOVisualizer : MonoBehaviour
 
     private void Awake()
     {
+        maplestoryBoldFont = ResolveMaplestoryBoldFont();
+
         // ARRaycastManager를 자동으로 찾아줌 (하이어라키에 추가만 하면 됨)
         if (arRaycastManager == null)
             arRaycastManager = FindAnyObjectByType<ARRaycastManager>(FindObjectsInactive.Include);
@@ -90,39 +93,18 @@ public class YOLOVisualizer : MonoBehaviour
     {
         ClearActiveUI();
 
-        if (predictions == null || predictions.Count == 0 || arRaycastManager == null)
+        if (predictions == null || predictions.Count == 0)
         {
-            // [핵심 버그 수정] 갤러리 모드에서는 YOLO가 식물을 못 찾았어도 카메라 텍스처를 지우면 안 됨! 제미나이가 보아야 함.
-            if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
-            {
-                PlantContext.SetCurrentPlant("알 수 없는 식물", 0f);
-            }
-            else
-            {
-                PlantContext.Clear();
-            }
-            
-            if (plantStatusBubble != null) plantStatusBubble.SetActive(false);
+            // YOLO 미검출이어도 캡처/갤러리 텍스처가 있으면 Gemini·빠른 질문 파이프라인 유지
+            bool keepContext = PlantContext.LastTextureReference != null ||
+                               (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery);
 
-            if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
-            {
-                if (bottomNoticePanel != null)
-                {
-                    bottomNoticePanel.SetActive(true);
-                    TextMeshProUGUI[] tmps = bottomNoticePanel.GetComponentsInChildren<TextMeshProUGUI>(true);
-                    foreach (var tmp in tmps)
-                    {
-                        if (tmp.name == "Text_NoticeMessage")
-                        {
-                            tmp.text = "앨범에서 사진을 불러왔어요! 아래 음성 버튼을 눌러 질문해 보세요.";
-                        }
-                    }
-                }
-            }
+            if (keepContext)
+                PlantContext.SetCurrentPlant("알 수 없는 식물", 0f);
             else
-            {
-                if (bottomNoticePanel != null) bottomNoticePanel.SetActive(false);
-            }
+                PlantContext.Clear();
+            
+            KeepNoticePanelsInactive();
             return;
         }
 
@@ -173,50 +155,10 @@ public class YOLOVisualizer : MonoBehaviour
                 }
                 
                 PlantContext.SetCurrentPlant(plantName, confidence, best.rect);
+                YoloAccuracyReport.SetLiveDetection(plantName, confidence);
+                UpdateAccuracyLabel();
 
-                // 도감 패널이나 상세 카드 패널이 켜져있지 않을 때(즉, 메인 카메라 탐험 화면일 때)만 안내 UI 활성화
-                bool isOverlayViewable = (plantDictionaryPanel == null || !plantDictionaryPanel.activeSelf) &&
-                                         (plantInfoCardPanel == null || !plantInfoCardPanel.activeSelf);
-
-                if (isOverlayViewable)
-                {
-                    // UI 활성화 및 실시간 데이터 업데이트
-                    if (plantStatusBubble != null)
-                    {
-                        plantStatusBubble.SetActive(true);
-                        TextMeshProUGUI[] tmps = plantStatusBubble.GetComponentsInChildren<TextMeshProUGUI>(true);
-                        foreach (var tmp in tmps)
-                        {
-                            if (tmp.name == "Text_PlantName")
-                            {
-                                tmp.text = plantName;
-                            }
-                            else if (tmp.name == "Text_MatchRate")
-                            {
-                                tmp.text = $"{(confidence * 100f):F0}%";
-                            }
-                        }
-                    }
-
-                    if (bottomNoticePanel != null)
-                    {
-                        bottomNoticePanel.SetActive(true);
-                        TextMeshProUGUI[] tmps = bottomNoticePanel.GetComponentsInChildren<TextMeshProUGUI>(true);
-                        foreach (var tmp in tmps)
-                        {
-                            if (tmp.name == "Text_NoticeMessage")
-                            {
-                                tmp.text = $"{plantName}을(를) 발견했어요! 아래 음성 버튼을 눌러 질문해 보세요.";
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    // 다른 패널이 켜져 있는 동안에는 강제로 비활성화
-                    if (plantStatusBubble != null) plantStatusBubble.SetActive(false);
-                    if (bottomNoticePanel != null) bottomNoticePanel.SetActive(false);
-                }
+                KeepNoticePanelsInactive();
             }
         }
 
@@ -237,40 +179,74 @@ public class YOLOVisualizer : MonoBehaviour
             float centerY = (640f - (pred.rect.y + pred.rect.height * 0.5f)) * scaleY; // Y축 반전 보정
             Vector2 screenPos = new Vector2(centerX, centerY);
 
-            // ARRaycast로 실제 공간 위치 얻기 (AR 적용의 핵심)
-            if (arRaycastManager.Raycast(screenPos, raycastHits, UnityEngine.XR.ARSubsystems.TrackableType.PlaneWithinPolygon))
+            if (TryGetARRaycastPose(screenPos, out Pose placementPose))
             {
-                if (raycastHits.Count > 0)
-                {
-                    Pose hitPose = raycastHits[0].pose;
-
-                    // 검출 박스 크기를 대략적인 3D 크기로 변환 (간단한 추정)
-                    float boxWidth = pred.rect.width * scaleX * 0.0015f;
-                    float boxHeight = pred.rect.height * scaleY * 0.0015f;
-
-                    GameObject uiInstance = Instantiate(boxPrefab, hitPose.position + Vector3.up * 0.1f, Quaternion.identity);
-                    uiInstance.transform.rotation = Quaternion.LookRotation(uiInstance.transform.position - Camera.main.transform.position);
-                    uiInstance.transform.localScale = new Vector3(boxWidth, boxHeight, 1f);
-
-                    TextMeshProUGUI[] textComponents = uiInstance.GetComponentsInChildren<TextMeshProUGUI>();
-                    if (textComponents.Length >= 2)
-                    {
-                        textComponents[0].text = $"🙂 {plantName}";
-                        textComponents[1].text = $"{(pred.confidence * 100f):F0}%";
-                    }
-                    if (textComponents.Length >= 3)
-                    {
-                        textComponents[2].text = $"↑ 우와, {plantName}이다! 조금만 더 가까이 가볼까?";
-                    }
-
-                    m_ActiveInstantiatedUI.Add(uiInstance);
-                }
+                SpawnDetectionBox(placementPose, plantName, pred, scaleX, scaleY);
             }
             else
             {
-                Debug.LogWarning("[AR] Raycast 실패 (list empty) → 화면에 표시 안 함 (평면 인식 기다리세요)");
+                SpawnDetectionBox(GetCameraFallbackPose(), plantName, pred, scaleX, scaleY);
+                Debug.LogWarning("[AR] Raycast 실패 → 카메라 전방 fallback 배치");
             }
         }
+    }
+
+    private bool TryGetARRaycastPose(Vector2 screenPos, out Pose pose)
+    {
+        pose = default;
+
+        if (arRaycastManager == null)
+            return false;
+
+        if (arRaycastManager.Raycast(screenPos, raycastHits, UnityEngine.XR.ARSubsystems.TrackableType.PlaneWithinPolygon) &&
+            raycastHits.Count > 0)
+        {
+            pose = raycastHits[0].pose;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static Pose GetCameraFallbackPose()
+    {
+        Camera cam = Camera.main;
+        if (cam == null)
+            return default;
+
+        Vector3 position = cam.transform.position + cam.transform.forward * 1.2f;
+        Quaternion rotation = Quaternion.LookRotation(cam.transform.forward, Vector3.up);
+        return new Pose(position, rotation);
+    }
+
+    private void SpawnDetectionBox(Pose pose, string plantName, BoundingBoxPrediction pred, float scaleX, float scaleY)
+    {
+        if (boxPrefab == null)
+            return;
+
+        float boxWidth = pred.rect.width * scaleX * 0.0015f;
+        float boxHeight = pred.rect.height * scaleY * 0.0015f;
+
+        GameObject uiInstance = Instantiate(boxPrefab, pose.position + Vector3.up * 0.1f, Quaternion.identity);
+        if (Camera.main != null)
+            uiInstance.transform.rotation = Quaternion.LookRotation(uiInstance.transform.position - Camera.main.transform.position);
+        uiInstance.transform.localScale = new Vector3(boxWidth, boxHeight, 1f);
+
+        TextMeshProUGUI[] textComponents = uiInstance.GetComponentsInChildren<TextMeshProUGUI>();
+        for (int i = 0; i < textComponents.Length; i++)
+        {
+            if (maplestoryBoldFont != null)
+                textComponents[i].font = maplestoryBoldFont;
+        }
+
+        if (textComponents.Length >= 1)
+            textComponents[0].text = $"🙂 {plantName}";
+        if (textComponents.Length >= 2)
+            textComponents[1].text = $"{(pred.confidence * 100f):F0}%";
+        if (textComponents.Length >= 3)
+            textComponents[2].text = $"↑ 우와, {plantName}이다! 조금만 더 가까이 가볼까?";
+
+        m_ActiveInstantiatedUI.Add(uiInstance);
     }
 
     /// <summary>
@@ -288,10 +264,45 @@ public class YOLOVisualizer : MonoBehaviour
         m_ActiveInstantiatedUI.Clear();
     }
 
+    private void UpdateAccuracyLabel()
+    {
+        GameObject labelObj = GameObject.Find("Text_Accuracy");
+        if (labelObj == null)
+            return;
+
+        TextMeshProUGUI tmp = labelObj.GetComponent<TextMeshProUGUI>();
+        if (tmp == null)
+            return;
+
+        if (maplestoryBoldFont != null)
+            tmp.font = maplestoryBoldFont;
+
+        tmp.text = YoloAccuracyReport.SummaryLine;
+    }
+
+    private TMP_FontAsset ResolveMaplestoryBoldFont()
+    {
+        if (maplestoryBoldFont != null)
+            return maplestoryBoldFont;
+
+        maplestoryBoldFont = Resources.Load<TMP_FontAsset>("MaplestoryBoldSDF");
+        return maplestoryBoldFont;
+    }
+
     private void OnDisable()
     {
         ClearActiveUI();
-        if (plantStatusBubble != null) plantStatusBubble.SetActive(false);
-        if (bottomNoticePanel != null) bottomNoticePanel.SetActive(false);
+        KeepNoticePanelsInactive();
+    }
+
+    private void KeepNoticePanelsInactive()
+    {
+        if (plantStatusBubble != null)
+            plantStatusBubble.SetActive(false);
+
+        if (bottomNoticePanel != null)
+            bottomNoticePanel.SetActive(false);
+
+        MainScreenHudController.EnforceAlwaysInactivePanels();
     }
 }

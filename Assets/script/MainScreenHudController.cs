@@ -1,0 +1,80 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// 메인 탐험 화면 HUD(촬영, AR, 음성, 빠른질문 등) 표시를 일괄 제어한다.
+/// </summary>
+public static class MainScreenHudController
+{
+    private static readonly string[] HudObjectNames =
+    {
+        "Btn_AR",
+        "Btn_Capture_Main",
+        "Bottom_Bar_Panel",
+        "Btn_Gallery_Open",
+        "Btn_Refresh",
+        "Btn_Menu_Leaf",
+        "Status_Feedback_Panel",
+        "Text_Accuracy",
+    };
+
+    private static readonly string[] AlwaysInactiveObjectNames =
+    {
+        "Plant_Status_Bubble",
+        "Bottom_Notice_Panel",
+    };
+
+    private static bool m_IsHudHidden;
+
+    public static bool IsHudHidden => m_IsHudHidden;
+
+    public static void SetHudVisible(bool visible)
+    {
+        m_IsHudHidden = !visible;
+
+        foreach (string objectName in HudObjectNames)
+        {
+            GameObject target = SceneObjectFinder.Find(objectName);
+            if (target == null)
+                continue;
+
+            target.SetActive(visible);
+        }
+
+        if (visible)
+            EnsureVoiceSearchPanelClickable();
+
+        EnforceAlwaysInactivePanels();
+    }
+
+    public static void HideForOverlay()
+    {
+        SetHudVisible(false);
+    }
+
+    public static void RestoreAfterOverlay()
+    {
+        SetHudVisible(true);
+    }
+
+    public static void EnforceAlwaysInactivePanels()
+    {
+        foreach (string objectName in AlwaysInactiveObjectNames)
+        {
+            GameObject target = SceneObjectFinder.Find(objectName);
+            if (target != null && target.activeSelf)
+                target.SetActive(false);
+        }
+    }
+
+    private static void EnsureVoiceSearchPanelClickable()
+    {
+        GameObject voicePanel = SceneObjectFinder.Find("Voice_Search_Panel");
+        if (voicePanel == null)
+            return;
+
+        Image panelImage = voicePanel.GetComponent<Image>();
+        if (panelImage != null)
+            panelImage.raycastTarget = false;
+    }
+}
