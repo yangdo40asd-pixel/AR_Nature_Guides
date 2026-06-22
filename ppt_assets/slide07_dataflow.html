@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:960px;height:420px;background:#f8fcf9;font-family:"Malgun Gothic",sans-serif;color:#1a2e24;padding:20px 24px}
+h3{font-size:15px;color:#14532d;margin-bottom:14px}
+.flow{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.step{flex:1;border:2px solid #1b4332;border-radius:10px;background:#fff;padding:12px 10px;text-align:center;min-height:88px}
+.step .n{font-size:22px;font-weight:800;color:#40916c;line-height:1}
+.step .t{font-size:13px;font-weight:700;margin-top:6px}
+.step .s{font-size:10.5px;color:#4b6b5a;margin-top:4px;line-height:1.35}
+.arr{font-size:22px;color:#1b4332;font-weight:700}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:2px solid #95d5b2;border-radius:10px;background:#fff;padding:14px}
+.box.dark{background:#2c5f2d;border-color:#2c5f2d;color:#fff}
+.box h4{font-size:12px;margin-bottom:8px}
+.box ul{padding-left:16px;font-size:10.5px;line-height:1.55}
+.box.dark ul{list-style:none;padding:0;text-align:center;font-size:12px;font-weight:600;line-height:1.6}
+</style></head><body>
+<h3>데이터 플로우</h3>
+<div class="flow">
+  <div class="step"><div class="n">1</div><div class="t">입력</div><div class="s">AR 카메라<br/>음성</div></div>
+  <div class="arr">→</div>
+  <div class="step"><div class="n">2</div><div class="t">비전</div><div class="s">ARFrameProvider<br/>→ YOLO → Parser</div></div>
+  <div class="arr">→</div>
+  <div class="step"><div class="n">3</div><div class="t">AI 분기</div><div class="s">신뢰도 기준<br/>Gemini 설명</div></div>
+  <div class="arr">→</div>
+  <div class="step"><div class="n">4</div><div class="t">출력</div><div class="s">정보카드 + TTS<br/>도감 슬롯 저장</div></div>
+</div>
+<div class="bottom">
+  <div class="box"><h4>음성 상호작용 루프</h4><ul>
+    <li>음성 버튼 → STTManager</li>
+    <li>PlantContext에서 현재 식물 정보 조회</li>
+    <li>GeminiManager → UI 갱신 + TTS</li>
+  </ul></div>
+  <div class="box dark"><h4>PlantContext</h4><ul>
+    <li>전역 상태 홀더</li>
+    <li>YOLO ↔ STT ↔ Gemini</li>
+    <li>연결 고리</li>
+  </ul></div>
+</div>
+</body></html>

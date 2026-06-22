@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:960px;height:380px;background:#f8fcf9;font-family:"Malgun Gothic",sans-serif;color:#1a2e24;padding:22px 24px}
+h3{font-size:15px;color:#14532d;margin-bottom:16px}
+.top{display:flex;gap:14px;margin-bottom:16px}
+.box{flex:1;border:2px solid #1b4332;border-radius:10px;background:#fff;padding:14px;text-align:center}
+.box h4{font-size:13px;font-weight:800;color:#14532d}
+.box p{font-size:10.5px;color:#4b6b5a;margin-top:6px;line-height:1.4}
+.principles{border:2px solid #95d5b2;border-radius:10px;background:#fff;padding:14px 18px}
+.principles h4{font-size:12px;font-weight:800;color:#14532d;margin-bottom:8px}
+.principles ul{padding-left:18px;font-size:10.5px;line-height:1.65;color:#1a2e24}
+</style></head><body>
+<h3>시스템 설계도</h3>
+<div class="top">
+  <div class="box"><h4>Unity Android Client</h4><p>AR Foundation · Sentis · UGUI</p></div>
+  <div class="box"><h4>Cloud Service</h4><p>Gemini 2.5 Flash API</p></div>
+  <div class="box"><h4>Local Storage</h4><p>PlayerPrefs / JSON<br/>4-slot Dictionary</p></div>
+</div>
+<div class="principles"><h4>설계 원칙</h4><ul>
+  <li>Singleton 패턴 (Manager 클래스)</li>
+  <li>PlantContext 전역 상태 홀더</li>
+  <li>Vision / AI / UI / Data 4계층 분리</li>
+  <li>Edge + Cloud AI 하이브리드 (신뢰도 분기)</li>
+  <li>AR_UI_Canvas 기반 Screen Space UI</li>
+</ul></div>
+</body></html>
