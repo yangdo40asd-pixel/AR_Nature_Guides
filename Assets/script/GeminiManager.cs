@@ -13,7 +13,7 @@ public class GeminiManager : MonoBehaviour
     public static GeminiManager Instance => _instance;
 
     [Header("API Settings")]
-    [SerializeField] private string apiKey = "AQ.Ab8RN6J0b2p2bzo-jnQO6DVCvOVK1qHt40P2ifXBCo0DvIcYcg";
+    [SerializeField] private string apiKey = "AIzaSyBjBGDCUKT1SOEd71Vh0otMH_2J_TT4zPU";
     private const string ApiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
     [Header("YOLO 신뢰도 임계값")]

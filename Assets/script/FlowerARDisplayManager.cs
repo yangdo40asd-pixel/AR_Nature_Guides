@@ -13,8 +13,8 @@ public class FlowerARDisplayManager : MonoBehaviour
     [SerializeField] private Vector2 screenCenter = new Vector2(0.5f, 0.5f);
 
     [Header("카메라 기준 배치 (씬에서 맞춘 Transform 값)")]
-    [SerializeField] private Vector3 cameraLocalPosition = new Vector3(0f, -0.0356f, 0.7353f);
-    [SerializeField] private Vector3 cameraLocalEuler = new Vector3(-98.919f, 180f, 86.788f);
+    [SerializeField] private Vector3 cameraLocalPosition = new Vector3(0f, 0f, 0.6f);
+    [SerializeField] private Vector3 cameraLocalEuler = new Vector3(-85f, 184f, 84f);
 
     [Header("식물별 3D 모델 (Resources 경로, 확장자 제외)")]
     [SerializeField] private string defaultFlowerResourcePath = "ARFlowers/Flower";
@@ -24,8 +24,8 @@ public class FlowerARDisplayManager : MonoBehaviour
     [SerializeField] private Vector3 modelEulerOffset = Vector3.zero;
 
     [Header("배치 방식")]
-    [Tooltip("false 권장: YOLO AR Pose → Raycast → 카메라 전방 순으로 시도")]
-    [SerializeField] private bool preferCameraFrontPlacement = false;
+    [Tooltip("true: 카메라 전방 고정 배치 (꽃이 눕지 않도록 씬에서 맞춘 값 사용)")]
+    [SerializeField] private bool preferCameraFrontPlacement = true;
 
     private readonly List<ARRaycastHit> raycastHits = new List<ARRaycastHit>();
     private GameObject activeFlowerModel;
@@ -44,11 +44,14 @@ public class FlowerARDisplayManager : MonoBehaviour
         if (activeFlowerModel != null)
         {
             ClearActiveModel();
+            SetVoiceSearchPanelVisible(true);
             Debug.Log("[FlowerAR] AR 모델 숨김.");
             return;
         }
 
         ShowARFlowerForCurrentPlant();
+        if (activeFlowerModel != null)
+            SetVoiceSearchPanelVisible(false);
     }
 
     public void ShowARFlowerForCurrentPlant()
@@ -71,7 +74,7 @@ public class FlowerARDisplayManager : MonoBehaviour
         activeFlowerModel.name = $"AR_{displayName}";
         activeFlowerModel.transform.SetPositionAndRotation(
             placementPose.position,
-            GetUprightFacingCameraRotation(placementPose.position));
+            placementPose.rotation);
         activeFlowerModel.transform.localScale = Vector3.one * arButtonScale;
 
         Debug.Log($"[FlowerAR] '{displayName}' AR 모델 배치 완료 ({resourcePath})");
@@ -131,7 +134,7 @@ public class FlowerARDisplayManager : MonoBehaviour
 
         Transform camTransform = cam.transform;
         Vector3 position = camTransform.TransformPoint(cameraLocalPosition);
-        Quaternion rotation = GetUprightFacingCameraRotation(position);
+        Quaternion rotation = camTransform.rotation * Quaternion.Euler(cameraLocalEuler + modelEulerOffset);
         return new Pose(position, rotation);
     }
 
@@ -147,6 +150,13 @@ public class FlowerARDisplayManager : MonoBehaviour
             toCamera = cam.transform.forward;
 
         return Quaternion.LookRotation(toCamera.normalized, Vector3.up) * Quaternion.Euler(modelEulerOffset);
+    }
+
+    private static void SetVoiceSearchPanelVisible(bool visible)
+    {
+        GameObject voicePanel = SceneObjectFinder.Find("Voice_Search_Panel");
+        if (voicePanel != null)
+            voicePanel.SetActive(visible);
     }
 
     private void OnDisable()
