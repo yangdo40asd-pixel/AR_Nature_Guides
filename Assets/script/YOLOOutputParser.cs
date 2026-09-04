@@ -6,7 +6,7 @@ using YOLOParsing;
 public class YOLOOutputParser : MonoBehaviour
 {
     [Header("YOLO 하이퍼파라미터")]
-    [Range(0f, 1f)][SerializeField] private float confidenceThreshold = 0.5f;
+    [Range(0f, 1f)][SerializeField] private float confidenceThreshold = 0.35f;
 
     /// <summary>
     /// Inference Engine의 출력 텐서를 파싱하여 정제된 예측 박스 리스트를 반환 (정확성 중심 설계)
@@ -17,11 +17,12 @@ public class YOLOOutputParser : MonoBehaviour
 
         if (outputTensor == null) return predictions;
 
-        // YOLOv8n-seg의 표준 출력 규격 [1, 116, 8400] 검증
-        int channels = outputTensor.shape[1]; // 116 (좌표4 + 클래스80 + 마스크32)
-        int boxes = outputTensor.shape[2];    // 8400 (앵커 박스 개수)
+        // detect: [1, 4+nc, 8400] (best.onnx=9, yolov8n=84)
+        // seg:    [1, 4+nc+32, 8400] (yolov8n-seg=116)
+        int channels = outputTensor.shape[1];
+        int boxes = outputTensor.shape[2];
+        int classEnd = channels > 84 ? channels - 32 : channels;
 
-        // Unity 6 정식 API: 백엔드 메모리 데이터를 안전하게 float 배열로 다운로드
         float[] outputArray = outputTensor.DownloadToArray();
 
         for (int i = 0; i < boxes; i++)
@@ -29,8 +30,7 @@ public class YOLOOutputParser : MonoBehaviour
             float maxClassScore = 0f;
             int bestClassIndex = -1;
 
-            // 1. 식물 종 식별을 위한 클래스 스코어 정밀 탐색 (인덱스 바운더리 체크 예외처리 적용)
-            for (int c = 4; c < channels - 32; c++)
+            for (int c = 4; c < classEnd; c++)
             {
                 int index = c * boxes + i;
                 if (index >= outputArray.Length) continue;
@@ -43,10 +43,8 @@ public class YOLOOutputParser : MonoBehaviour
                 }
             }
 
-            // 확률 기준 미달 시 정확성을 위해 리스트에서 배제
             if (maxClassScore < confidenceThreshold || bestClassIndex == -1) continue;
 
-            // 2. 바운딩 박스 기하학적 중심 좌표 및 크기 복원
             float cx = outputArray[0 * boxes + i];
             float cy = outputArray[1 * boxes + i];
             float w = outputArray[2 * boxes + i];
@@ -54,16 +52,14 @@ public class YOLOOutputParser : MonoBehaviour
 
             Rect rect = new Rect(cx - w / 2f, cy - h / 2f, w, h);
 
-            // 3. 인스턴스 분할용 32개 마스크 계수 추출
             float[] maskWeights = new float[32];
-            for (int m = 0; m < 32; m++)
+            if (channels > 84)
             {
-                int maskChannelIndex = (channels - 32 + m);
-                int index = maskChannelIndex * boxes + i;
-
-                if (index < outputArray.Length)
+                for (int m = 0; m < 32; m++)
                 {
-                    maskWeights[m] = outputArray[index];
+                    int index = (channels - 32 + m) * boxes + i;
+                    if (index < outputArray.Length)
+                        maskWeights[m] = outputArray[index];
                 }
             }
 

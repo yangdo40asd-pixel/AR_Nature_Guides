@@ -78,11 +78,11 @@ public class YOLOVisualizer : MonoBehaviour
     {
         if (arRaycastManager == null)
         {
-            Debug.LogError("[YOLOVisualizer] ARRaycastManager를 찾을 수 없습니다. XR Origin에 ARRaycastManager를 추가했는지 확인하세요.");
+            Debug.LogWarning("[YOLOVisualizer] ARRaycastManager가 없습니다. Week3 Screen Space 캐릭터는 그대로 동작합니다.");
         }
         if (boxPrefab == null)
         {
-            Debug.LogError("[YOLOVisualizer] boxPrefab이 비어있습니다. Inspector에서 YOLO_Box_Instance 프리팹을 드래그해서 연결해주세요. (Btn_Capture_Main 버튼 오브젝트가 아니라, YOLOVisualizer 스크립트가 붙은 오브젝트의 Inspector에서 설정하는 거예요)");
+            Debug.LogWarning("[YOLOVisualizer] boxPrefab 미할당. Week3는 캐릭터 오버레이를 쓰므로 박스 스폰은 생략합니다.");
         }
     }
 

@@ -1,0 +1,19 @@
+﻿AR_Nature_Guides — Week 3 테스트 체크리스트 (간단)
+브랜치: week3-character-pivot / Play Mode 또는 Android 빌드
+
+목표: 식물 위 3D 꽃 AR 말고, 화면 고정 캐릭터 + 채팅 + 말풍선이 도는지
+
+[ ] 1. SampleScene Play / 빌드 실행 → MainExplore 진입
+[ ] 2. 하단에 캐릭터 채팅 패널이 보임
+[ ] 3. 카메라(또는 갤러리)로 식물 비추면 YOLO 동작
+[ ] 4. 인식 성공 → 화면 하단/우측 캐릭터(성공 스프라이트) + 말풍선 + 채팅에 멘트
+[ ] 5. 인식 실패/타임아웃 → 실패 스프라이트 + 다른 멘트
+[ ] 6. Editor면 CharacterDirector 우클릭 Context Menu: Test Success / Test Fail 로도 확인
+[ ] 7. 도감(Dictionary) 이동 → AR 캐릭터 숨김, 채팅 패널은 유지
+[ ] 8. 홈(MainExplore) 복귀 → 다시 인식하면 캐릭터 재등장
+[ ] 9. Btn_AR 눌러도 예전 식물 위 3D 꽃이 안 나옴 (비활성)
+[ ] 10. 콘솔에 캐릭터 스프라이트 로드 실패 / 치명 에러 없음
+
+Week3에서 안 봐도 됨: Gemini 페르소나, TTS 립싱크, 감정 애니 (Week4)
+
+통과 기준: 4~5, 7~9 가 OK

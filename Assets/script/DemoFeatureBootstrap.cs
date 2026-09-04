@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using TMPro;
 
 /// <summary>
@@ -36,9 +36,10 @@ public class DemoFeatureBootstrap : MonoBehaviour
     
     private void EnsureWeek3CharacterSystem()
     {
-        EnsureComponent<CharacterDirector>();
+        CharacterUiCanvas.Ensure();
         EnsureComponent<CharacterARPresenter>();
         EnsureComponent<CharacterChatController>();
+        EnsureComponent<CharacterDirector>();
     }
 
     private void EnsureComponent<T>() where T : Component

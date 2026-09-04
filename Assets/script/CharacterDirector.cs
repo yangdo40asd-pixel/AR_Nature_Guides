@@ -1,9 +1,11 @@
 using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
 using System.Collections.Generic;
 using YOLOParsing;
 
 /// <summary>
-/// Week 3: YOLO 감지 결과에 따라 캐릭터 표시, 말풍선, 채팅 패널을 통합 제어
+/// Week 3: YOLO 성공/실패 → AR 캐릭터 · 말풍선 · 채팅 패널 라우팅 허브.
 /// </summary>
 [DefaultExecutionOrder(100)]
 public class CharacterDirector : MonoBehaviour
@@ -11,97 +13,125 @@ public class CharacterDirector : MonoBehaviour
     public static CharacterDirector Instance { get; private set; }
 
     [Header("Detection Settings")]
-    [SerializeField] private float successConfidenceThreshold = 0.5f;
+    [SerializeField] private float successConfidenceThreshold = 0.4f;
     [SerializeField] private float detectionTimeoutSeconds = 3f;
+    [SerializeField] private float reannounceSeconds = 8f;
 
     [Header("Dummy Korean Messages")]
     [SerializeField] private string[] successMessages = new string[]
     {
-        "🌸 찾았어!",
+        "찾았어!",
         "우와, 예쁜 꽃이다!",
         "이 식물 알아!",
-        "신기하다 🌿"
+        "신기하다"
     };
 
     [SerializeField] private string[] failMessages = new string[]
     {
         "잘 안 보여. 다시 비춰볼래?",
-        "어디 있지? 🔍",
+        "어디 있지?",
         "가까이 가볼까?",
-        "빛이 부족한가봐 💡"
+        "빛이 부족한가봐"
     };
 
-    private float lastDetectionTime = 0f;
-    private bool isCurrentlyDetecting = false;
-
+    private float lastDetectionTime;
+    private bool isWatchingForTimeout;
+    private string lastAnnouncedPlant = string.Empty;
+    private bool lastAnnounceWasFail;
+    private float lastAnnounceTime = -999f;
     private void Awake()
     {
-        if (Instance == null)
-            Instance = this;
-        else
+        if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
+
+        Instance = this;
+    }
+
+    private void Start()
+    {
+        if (Application.isEditor)
+            CreateEditorTestButtons();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void Update()
     {
-        // YOLO 타임아웃 감지
-        if (isCurrentlyDetecting && Time.time - lastDetectionTime > detectionTimeoutSeconds)
+        if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.MainExplore)
+            return;
+
+        if (isWatchingForTimeout && Time.time - lastDetectionTime > detectionTimeoutSeconds)
         {
+            isWatchingForTimeout = false;
             OnDetectFail();
-            isCurrentlyDetecting = false;
         }
     }
 
     /// <summary>
-    /// YOLO 감지 성공 시 호출
+    /// YOLO 감지 성공 시 호출.
     /// </summary>
     public void OnDetectSuccess(string plantName, float confidence)
     {
         lastDetectionTime = Time.time;
-        isCurrentlyDetecting = true;
+        isWatchingForTimeout = false;
 
-        // 캐릭터 표시
         if (CharacterARPresenter.Instance != null)
             CharacterARPresenter.Instance.ShowSuccess();
 
-        // 더미 메시지 선택
         string message = GetRandomMessage(successMessages);
+        bool shouldAnnounce = lastAnnounceWasFail ||
+                              plantName != lastAnnouncedPlant ||
+                              Time.time - lastAnnounceTime >= reannounceSeconds;
+
+        if (!shouldAnnounce)
+            return;
+
+        lastAnnouncedPlant = plantName;
+        lastAnnounceWasFail = false;
+        lastAnnounceTime = Time.time;
+
         string fullMessage = $"[{plantName}] {message}";
 
-        // 말풍선 표시 (현재는 SpeechBubbleView가 없으므로 스킵하거나 나중에 추가)
-        // if (SpeechBubbleView.Instance != null)
-        //     SpeechBubbleView.Instance.ShowWithText(message);
+        if (SpeechBubbleView.Instance != null)
+            SpeechBubbleView.Instance.ShowWithText(message);
 
-        // 채팅 패널에 추가
         if (CharacterChatController.Instance != null)
             CharacterChatController.Instance.AppendLine(fullMessage);
 
-        Debug.Log($"[CharacterDirector] 감지 성공: {fullMessage}");
+        Debug.Log($"[CharacterDirector] 감지 성공: {fullMessage} (conf={confidence:F2})");
     }
 
     /// <summary>
-    /// YOLO 감지 실패 또는 타임아웃 시 호출
+    /// YOLO 감지 실패 또는 타임아웃 시 호출.
     /// </summary>
     public void OnDetectFail()
     {
         lastDetectionTime = Time.time;
-        isCurrentlyDetecting = false;
+        isWatchingForTimeout = false;
 
-        // 캐릭터 표시
         if (CharacterARPresenter.Instance != null)
             CharacterARPresenter.Instance.ShowFail();
 
-        // 더미 메시지 선택
+        bool shouldAnnounce = !lastAnnounceWasFail || Time.time - lastAnnounceTime >= reannounceSeconds;
+        if (!shouldAnnounce)
+            return;
+
+        lastAnnouncedPlant = string.Empty;
+        lastAnnounceWasFail = true;
+        lastAnnounceTime = Time.time;
+
         string message = GetRandomMessage(failMessages);
 
-        // 말풍선 표시
-        // if (SpeechBubbleView.Instance != null)
-        //     SpeechBubbleView.Instance.ShowWithText(message);
+        if (SpeechBubbleView.Instance != null)
+            SpeechBubbleView.Instance.ShowWithText(message);
 
-        // 채팅 패널에 추가
         if (CharacterChatController.Instance != null)
             CharacterChatController.Instance.AppendLine($"[안내] {message}");
 
@@ -109,43 +139,58 @@ public class CharacterDirector : MonoBehaviour
     }
 
     /// <summary>
-    /// YOLO 결과를 받아서 성공/실패 판정
+    /// YOLO 결과를 받아서 성공/실패 판정.
     /// </summary>
     public void ProcessYOLOResults(List<BoundingBoxPrediction> predictions)
     {
+        if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.MainExplore)
+            return;
+
         if (predictions == null || predictions.Count == 0)
         {
-            // 감지 실패 - 타임아웃으로 처리
-            if (!isCurrentlyDetecting)
-            {
-                isCurrentlyDetecting = true;
-                lastDetectionTime = Time.time;
-            }
+            BeginTimeoutWatch();
             return;
         }
 
-        // 최고 신뢰도 찾기
         BoundingBoxPrediction best = predictions[0];
-        foreach (var pred in predictions)
+        for (int i = 1; i < predictions.Count; i++)
         {
-            if (pred.confidence > best.confidence)
-                best = pred;
+            if (predictions[i].confidence > best.confidence)
+                best = predictions[i];
         }
 
-        // 신뢰도 기준 판정
         if (best.confidence >= successConfidenceThreshold)
         {
-            string plantName = GetPlantName(best.classIndex);
-            OnDetectSuccess(plantName, best.confidence);
+            OnDetectSuccess(GetPlantName(best.classIndex), best.confidence);
+            return;
         }
-        else
+
+        BeginTimeoutWatch();
+    }
+
+    /// <summary>
+    /// 홈/새로고침: AR 캐릭터 Hide, 채팅은 Idle 유지(이력 삭제하지 않음).
+    /// </summary>
+    public void ResetForHome()
+    {
+        isWatchingForTimeout = false;
+        lastAnnouncedPlant = string.Empty;
+        lastAnnounceWasFail = false;
+        lastAnnounceTime = -999f;
+
+        if (CharacterARPresenter.Instance != null)
+            CharacterARPresenter.Instance.Hide();
+
+        if (SpeechBubbleView.Instance != null)
+            SpeechBubbleView.Instance.Hide();
+    }
+
+    private void BeginTimeoutWatch()
+    {
+        if (!isWatchingForTimeout)
         {
-            // 낮은 신뢰도는 실패로 처리
-            if (!isCurrentlyDetecting)
-            {
-                isCurrentlyDetecting = true;
-                lastDetectionTime = Time.time;
-            }
+            isWatchingForTimeout = true;
+            lastDetectionTime = Time.time;
         }
     }
 
@@ -160,25 +205,82 @@ public class CharacterDirector : MonoBehaviour
     private string GetRandomMessage(string[] messages)
     {
         if (messages == null || messages.Length == 0)
-            return "";
+            return string.Empty;
         return messages[Random.Range(0, messages.Length)];
     }
 
-    /// <summary>
-    /// Editor 테스트용: 감지 성공 시뮬레이션
-    /// </summary>
     [ContextMenu("Test Success Detection")]
-    private void TestSuccessDetection()
+    public void TestSuccessDetection()
     {
         OnDetectSuccess("튤립", 0.95f);
     }
 
-    /// <summary>
-    /// Editor 테스트용: 감지 실패 시뮬레이션
-    /// </summary>
     [ContextMenu("Test Fail Detection")]
-    private void TestFailDetection()
+    public void TestFailDetection()
     {
         OnDetectFail();
+    }
+
+    private void CreateEditorTestButtons()
+    {
+        RectTransform cluster = CharacterUiCanvas.EnsureCluster();
+        if (cluster == null)
+            return;
+
+        Transform old = cluster.Find("Week3_Editor_Test_Buttons");
+        if (old != null)
+            Object.Destroy(old.gameObject);
+
+        GameObject root = new GameObject("Week3_Editor_Test_Buttons", typeof(RectTransform));
+        root.transform.SetParent(cluster, false);
+
+        RectTransform rootRect = root.GetComponent<RectTransform>();
+        rootRect.anchorMin = new Vector2(0.5f, 0.5f);
+        rootRect.anchorMax = new Vector2(0.5f, 0.5f);
+        rootRect.pivot = new Vector2(0.5f, 0.5f);
+        rootRect.anchoredPosition = new Vector2(0f, 160f);
+        rootRect.sizeDelta = new Vector2(260f, 130f);
+
+        CreateTestButton(root.transform, "Btn_Test_Success", "찾았어! 테스트", new Vector2(0f, 32f), TestSuccessDetection);
+        CreateTestButton(root.transform, "Btn_Test_Fail", "실패 테스트", new Vector2(0f, -32f), TestFailDetection);
+    }
+
+    private static void CreateTestButton(Transform parent, string objectName, string label, Vector2 anchoredPos, UnityEngine.Events.UnityAction onClick)
+    {
+        GameObject buttonObj = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(Button));
+        buttonObj.transform.SetParent(parent, false);
+
+        RectTransform rect = buttonObj.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = anchoredPos;
+        rect.sizeDelta = new Vector2(240f, 52f);
+
+        Image image = buttonObj.GetComponent<Image>();
+        image.color = new Color(0.18f, 0.55f, 0.32f, 0.92f);
+
+        Button button = buttonObj.GetComponent<Button>();
+        button.onClick.AddListener(onClick);
+
+        GameObject textObj = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+        textObj.transform.SetParent(buttonObj.transform, false);
+        TextMeshProUGUI tmp = textObj.GetComponent<TextMeshProUGUI>();
+
+        RectTransform textRect = textObj.GetComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+
+        tmp.text = label;
+        tmp.fontSize = 22f;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = Color.white;
+        tmp.raycastTarget = false;
+
+        TMP_FontAsset font = Resources.Load<TMP_FontAsset>("MaplestoryBoldSDF");
+        if (font != null)
+            tmp.font = font;
     }
 }

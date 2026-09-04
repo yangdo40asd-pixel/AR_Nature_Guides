@@ -27,6 +27,8 @@ public class FlowerARDisplayManager : MonoBehaviour
     [Tooltip("true: 카메라 전방 고정 배치 (꽃이 눕지 않도록 씬에서 맞춘 값 사용)")]
     [SerializeField] private bool preferCameraFrontPlacement = true;
 
+    private const bool Week3DisablePlantAr = true;
+
     private readonly List<ARRaycastHit> raycastHits = new List<ARRaycastHit>();
     private GameObject activeFlowerModel;
 
@@ -41,6 +43,12 @@ public class FlowerARDisplayManager : MonoBehaviour
 
     public void ToggleARFlower()
     {
+        if (Week3DisablePlantAr)
+        {
+            Debug.Log("[Week3] FlowerAR Toggle 차단. 캐릭터가 YOLO 결과에 반응합니다.");
+            return;
+        }
+
         if (activeFlowerModel != null)
         {
             ClearActiveModel();
@@ -56,6 +64,12 @@ public class FlowerARDisplayManager : MonoBehaviour
 
     public void ShowARFlowerForCurrentPlant()
     {
+        if (Week3DisablePlantAr)
+        {
+            Debug.Log("[Week3] ShowARFlowerForCurrentPlant 차단.");
+            return;
+        }
+
         string resourcePath = ResolveModelResourcePath();
         GameObject sourceModel = Resources.Load<GameObject>(resourcePath);
         if (sourceModel == null)

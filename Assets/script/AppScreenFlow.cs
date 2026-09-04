@@ -88,6 +88,7 @@ public static class AppScreenFlow
 
         TeacherProfilePanelManager.Instance.Show();
         RefreshOverlayUi();
+        RefreshWeek3CharacterSystem();
 
         Debug.Log("[AppScreenFlow] 선생님 프로필 화면");
     }
@@ -179,9 +180,12 @@ public static class AppScreenFlow
 
     private static void RefreshWeek3CharacterSystem()
     {
+        if (CharacterDirector.Instance != null)
+            CharacterDirector.Instance.ResetForHome();
+
         if (CharacterChatController.Instance != null)
             CharacterChatController.Instance.RefreshVisibility();
-        
+
         if (CharacterARPresenter.Instance != null)
             CharacterARPresenter.Instance.RefreshVisibility();
     }

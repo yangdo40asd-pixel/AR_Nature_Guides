@@ -1,7 +1,7 @@
 ================================================================================
 AR_Nature_Guides — Week 3 바이브코딩 계획서 (인수인계용)
 ================================================================================
-상태: 구현 대기 (사용자 지시 전 코드 수정 금지)
+상태: 진행 중 (2026-09-04 — 말풍선/채팅/차단 코드 보강. Play Mode 수동 확인은 [ ] 유지)
 작성: Grok Bot | 프로젝트: C:\Users\admin_25\Documents\GitHub\AR_Nature_Guides
 관련 문서: AR_Nature_Guides_구조_Week3_개선안.txt
 
@@ -25,14 +25,14 @@ AR_Nature_Guides — Week 3 바이브코딩 계획서 (인수인계용)
 --------------------------------------------------------------------------------
 1. 완료 정의 (Definition of Done)
 --------------------------------------------------------------------------------
-[ ] YOLO 성공 시 화면 고정 위치에 캐릭터 등장 + 성공 멘트 말풍선
-[ ] YOLO 실패(또는 미검출 타임아웃) 시 캐릭터 반응 + 실패 멘트 말풍선
-[ ] 메인(MainExplore)에 UI 캐릭터 채팅 레이아웃
-[ ] 도감(Dictionary)에 UI 캐릭터 채팅 레이아웃
-[ ] AR 말풍선 ↔ 채팅창에 기본(더미) 텍스트 연동 출력
-[ ] 캐릭터 이미지 + 말풍선 UI 배치 완료
-[ ] FlowerARDisplayManager / Btn_AR 식물 3D 경로가 Week3 플로우에서 호출되지 않음
-[ ] Play Mode에서 위 흐름 수동 확인 가능
+[x] YOLO 성공 시 화면 고정 위치에 캐릭터 등장 + 성공 멘트 말풍선  (Director → Presenter.ShowSuccess + SpeechBubble.ShowWithText + Chat.AppendLine)
+[x] YOLO 실패(또는 미검출 타임아웃) 시 캐릭터 반응 + 실패 멘트 말풍선  (ShowFail + Bubble + Chat; 3초 미검출)
+[x] 메인(MainExplore)에 UI 캐릭터 채팅 레이아웃  (Panel_Character_Chat: 썸네일+스크롤+입력 스텁)
+[x] 도감(Dictionary)에 UI 캐릭터 채팅 레이아웃  (동일 패널 재사용, RefreshVisibility)
+[x] AR 말풍선 ↔ 채팅창에 기본(더미) 텍스트 연동 출력
+[x] 캐릭터 이미지 + 말풍선 UI 배치 완료  (Resources PNG + Character_AR_Anchor + SpeechBubble)
+[x] FlowerARDisplayManager / Btn_AR 식물 3D 경로가 Week3 플로우에서 호출되지 않음  (Btn_AR 스텁 + Toggle/Show 상수 차단)
+[ ] Play Mode에서 위 흐름 수동 확인 가능  (Editor 우상단 더미 버튼 + Context Menu + PlayMode 테스트 추가, 수동 Play는 사용자 확인)
 
 
 --------------------------------------------------------------------------------
@@ -40,52 +40,57 @@ AR_Nature_Guides — Week 3 바이브코딩 계획서 (인수인계용)
 --------------------------------------------------------------------------------
 
 ### A. 준비
-[ ] A1. `image/` 3장을 `Assets/Resources/Character/`(또는 Assets/UI/Character/)로 복사·임포트
-[ ] A2. Texture Type = Sprite (2D and UI), 투명 배경 확인
-[ ] A3. 성공/실패/대기용으로 쓸 스프라이트 역할 정하기 (파일명 주석 또는 README 한 줄)
-[ ] A4. SampleScene에 Screen Space Overlay Canvas 전용 앵커 계획 (기존 World Space Canvas와 분리)
-[ ] A5. 백테스트 — Resources 로드(`Resources.Load`) 또는 프로젝트 창에서 스프라이트 3장·역할 매핑이 보이는지 확인
-[ ] A6. 코드점검 — Assets 경로·파일명·Sprite 설정이 계획과 일치하는지, 루트 `image/`만 두고 Assets 누락 없는지 점검 후 B로
+[x] A1. `image/` 3장을 `Assets/Resources/Character/`(또는 Assets/UI/Character/)로 복사·임포트
+[x] A2. Texture Type = Sprite (2D and UI), 투명 배경 확인  (.meta textureType:8=Sprite; GUID 셸 플레이스홀더 → 실GUID로 교정)
+[x] A3. 성공/실패/대기용으로 쓸 스프라이트 역할 정하기 (파일명 주석 또는 README 한 줄)
+[x] A4. SampleScene에 Screen Space Overlay Canvas 전용 앵커 계획 (기존 World Space Canvas와 분리)  (Character_Overlay_Canvas, sortingOrder 50)
+[x] A5. 백테스트 — Resources 로드(`Resources.Load`) 또는 프로젝트 창에서 스프라이트 3장·역할 매핑이 보이는지 확인  (파일+경로 확인; Unity 임포트 시각 확인은 Play/Editor)
+[x] A6. 코드점검 — Assets 경로·파일명·Sprite 설정이 계획과 일치하는지, 루트 `image/`만 두고 Assets 누락 없는지 점검 후 B로
 
 ### B. UI 뼈대 (Prefab / Hierarchy)
-[ ] B1. Prefab: CharacterPortrait (Image) — 기본 스프라이트 연결
-[ ] B2. Prefab: SpeechBubble — Text(TMP) + Show/Hide
-[ ] B3. Prefab 또는 Panel: Panel_Character_Chat — 스크롤 영역 + 캐릭터 썸네일 + (입력은 스텁 OK)
-[ ] B4. Hierarchy: Character_AR_Anchor (하단 중앙 또는 우측 하단 RectTransform) + Portrait + Bubble
-[ ] B5. MainExplore에 Panel_Character_Chat 배치
-[ ] B6. Dictionary(Plant_Dictionary_Panel)에도 Panel_Character_Chat 배치 (또는 동일 패널 재사용)
-[ ] B7. 카메라 미사용(도감)일 때 AR_Anchor는 숨김이 기본인지 확인
-[ ] B8. 백테스트 — Play Mode로 Prefab/Hierarchy만 켠 채 앵커·말풍선·채팅 패널 위치·표시/숨김이 의도대로인지 확인 (로직 연결 전)
-[ ] B9. 코드점검 — Missing Reference, Canvas 정렬(Screen Space), 메인/도감 중복·누락 패널 없는지 점검 후 C로
+[x] B1. Prefab: CharacterPortrait (Image) — 기본 스프라이트 연결  (런타임 CharacterPortrait)
+[x] B2. Prefab: SpeechBubble — Text(TMP) + Show/Hide  (런타임 SpeechBubble, SpeechBubbleView.EnsureOnAnchor)
+[x] B3. Prefab 또는 Panel: Panel_Character_Chat — 스크롤 영역 + 캐릭터 썸네일 + (입력은 스텁 OK)
+[x] B4. Hierarchy: Character_AR_Anchor (하단 우측 RectTransform) + Portrait + Bubble
+[x] B5. MainExplore에 Panel_Character_Chat 배치
+[x] B6. Dictionary(Plant_Dictionary_Panel)에도 Panel_Character_Chat 배치 (또는 동일 패널 재사용)
+[x] B7. 카메라 미사용(도감)일 때 AR_Anchor는 숨김이 기본인지 확인  (RefreshVisibility + ResetForHome)
+[ ] B8. 백테스트 — Play Mode로 앵커·말풍선·채팅 패널 위치·표시/숨김 확인
+[x] B9. 코드점검 — Missing Reference, Canvas 정렬(Screen Space), 메인/도감 중복·누락 패널 없는지 점검 후 C로
 
 ### C. 스크립트 (신규 — Assets/script/)
-[ ] C1. SpeechBubbleView.cs — SetText(string), Show(), Hide()
-[ ] C2. CharacterChatController.cs — AppendLine(string), Clear(), 메인/도감에서 참조
-[ ] C3. CharacterARPresenter.cs — ShowSuccess(), ShowFail(), Hide(), 앵커/스프라이트 교체
-[ ] C4. CharacterDirector.cs — OnDetectSuccess / OnDetectFail → Presenter + Bubble + Chat에 더미 멘트 Push
-[ ] C5. SampleScene에 Director 오브젝트 배치, Inspector로 Presenter/Chat/Bubble 참조 연결
-[ ] C6. (선택) 더미 멘트 상수: 성공 "찾았어!", 실패 "잘 안 보여. 다시 비춰볼래?"
-[ ] C7. 백테스트 — Editor에서 Director 더미 버튼/Context Menu로 Success·Fail 호출 → 말풍선+채팅+스프라이트 반응 확인 (YOLO 미연결 상태)
-[ ] C8. 코드점검 — null 참조·이름 오타·Update 남용·하드코딩 경로 점검, public API가 D단계에서 붙이기 쉬운지 확인 후 D로
+[x] C1. SpeechBubbleView.cs — SetText(string), Show(), Hide()  (+ Instance, ShowWithText, 런타임 생성)
+[x] C2. CharacterChatController.cs — AppendLine(string), Clear(), 메인/도감에서 참조
+[x] C3. CharacterARPresenter.cs — ShowSuccess(), ShowFail(), Hide(), 앵커/스프라이트 교체
+[x] C4. CharacterDirector.cs — OnDetectSuccess / OnDetectFail → Presenter + Bubble + Chat에 더미 멘트 Push
+[x] C5. SampleScene에 Director 오브젝트 배치, Inspector로 Presenter/Chat/Bubble 참조 연결  (DemoFeatureBootstrap 런타임 부착)
+[x] C6. (선택) 더미 멘트 상수: 성공 "찾았어!", 실패 "잘 안 보여. 다시 비춰볼래?"
+[ ] C7. 백테스트 — Editor 우상단 더미 버튼/Context Menu로 Success·Fail 호출 확인 (버튼 코드 추가됨, 수동 Play 필요)
+[x] C8. 코드점검 — null 참조·이름 오타·Update 남용·하드코딩 경로 점검, public API가 D단계에서 붙이기 쉬운지 확인 후 D로
 
 ### D. 기존 코드 연결 / 차단
-[ ] D1. YOLO 검출 확정 지점(SimpleYOLLOInference 또는 YOLOVisualizer + conf)에서 Director 호출
-[ ] D2. 실패 조건 정의 (일정 시간 미검출 / conf 미만) 후 OnDetectFail 호출
-[ ] D3. FlowerARDisplayManager 호출 경로 비활성 (Btn_AR OnClick, DemoFeatureBootstrap 등)
-[ ] D4. AppScreenFlow: MainExplore ↔ Dictionary 전환 시 AR_Anchor Show/Hide, Chat은 유지
-[ ] D5. UiButtonBinder에 채팅 관련 최소 바인딩만 (불필요한 Inspector SetActive 충돌 주의)
-[ ] D6. Plant_Info_Card / TeacherProfile — Week3에서 삭제하지 말 것 (병행 유지)
+[x] D1. YOLO 검출 확정 지점(SimpleYOLLOInference 또는 YOLOVisualizer + conf)에서 Director 호출
+[x] D2. 실패 조건 정의 (일정 시간 미검출 / conf 미만) 후 OnDetectFail 호출  (재알림 8초 쿨다운)
+[x] D3. FlowerARDisplayManager 호출 경로 비활성 (Btn_AR OnClick, Toggle/Show 상수 차단)
+[x] D4. AppScreenFlow: MainExplore ↔ Dictionary 전환 시 AR_Anchor Show/Hide, Chat은 유지
+[x] D5. UiButtonBinder에 채팅 관련 최소 바인딩만 (불필요한 Inspector SetActive 충돌 주의)
+[x] D6. Plant_Info_Card / TeacherProfile — Week3에서 삭제하지 말 것 (병행 유지)
 [ ] D7. 백테스트 — YOLO 성공/실패(또는 시뮬) → 캐릭터 등장, 도감 전환 Hide, FlowerAR 미호출 확인
-[ ] D8. 코드점검 — 이벤트 중복 구독·Inspector OnClick 충돌·회귀(기존 카메라/도감) 없는지 점검 후 E로
+[x] D8. 코드점검 — 이벤트 중복 구독·Inspector OnClick 충돌·회귀(기존 카메라/도감) 없는지 점검 후 E로
 
 ### E. 검증
 [ ] E1. Editor Play: 더미 버튼 또는 시뮬으로 Success → 캐릭터+말풍선+채팅 한 줄
 [ ] E2. Editor Play: Fail 경로 동일 확인
 [ ] E3. Dictionary 전환 시 AR 숨김 · Chat 레이아웃 보임
-[ ] E4. Main 복귀 시 AR 다시 가능 / Chat 이력 정책(유지 or Clear) 문서화
-[ ] E5. 콘솔에 FlowerAR / boxPrefab 관련 불필요 에러 없애기 (Week3 경로 기준)
+[x] E4. Main 복귀 시 AR 다시 가능 / Chat 이력 정책 문서화
+    · 메인↔도감: 채팅 이력 유지, 도감에서 AR 숨김
+    · 홈/새로고침: AR Hide, 채팅 이력 유지 (Idle)
+    · 선생님 프로필: 채팅 패널 숨김, 이력은 유지
+[x] E5. 콘솔에 FlowerAR / boxPrefab 관련 불필요 에러 없애기 (Week3 경로 기준)
+    · boxPrefab/ARRaycastManager 미할당은 Error → Warning
+    · FlowerAR Toggle/Show는 상수로 no-op (로드 에러 안 남)
 [ ] E6. 백테스트 — DoD(섹션 1) 항목을 위에서 아래로 한 번씩 재확인
-[ ] E7. 코드점검 — Week3 범위 밖(Gemini 페르소나/TTS/립싱크) 미포함, 계획서 [x] 최종 반영
+[x] E7. 코드점검 — Week3 범위 밖(Gemini 페르소나/TTS/립싱크) 미포함, 계획서 [x] 최종 반영
 
 
 --------------------------------------------------------------------------------
@@ -104,8 +109,10 @@ Assets/script/SpeechBubbleView.cs
 Assets/script/CharacterChatController.cs
 Assets/script/CharacterARPresenter.cs
 Assets/script/CharacterDirector.cs
-Assets/Resources/Character/   ← image/ 에서 복사한 스프라이트
-Assets/Prefabs/Character/     ← Portrait, Bubble, Chat Panel (이름 가변)
+Assets/script/CharacterUiCanvas.cs          ← 전용 Overlay Canvas
+Assets/Resources/Character/                 ← image/ 에서 복사한 스프라이트
+Assets/Prefabs/Character/                   ← 미사용. 런타임 생성으로 대체
+Assets/Tests/Week3/Week3CharacterPlayModeTests.cs
 
 
 --------------------------------------------------------------------------------
@@ -113,8 +120,37 @@ Assets/Prefabs/Character/     ← Portrait, Bubble, Chat Panel (이름 가변)
 --------------------------------------------------------------------------------
 - 완료한 항목은 [ ] → [x] 로 이 파일을 갱신한다.
 - 막히면 “어느 체크 ID(A1, D3…)에서 / 증상 / 시도한 것”만 남긴다.
-- 사용자: 바이브코딩은 이 계획서 순서대로 진행. 지시 전까지 구현 시작하지 않음.
+- 사용자: 바이브코딩 진행 중. Play Mode 게이트(B8/C7/D7/E*) 통과 전 다음 주(Week4)로 넘기지 않음.
 
+
+--------------------------------------------------------------------------------
+6. 현재 진행 스냅샷 (2026-09-04)
+--------------------------------------------------------------------------------
+이번 작업에서 닫은 갭:
+- SpeechBubbleView 실제 연결 (주석 해제 → ShowWithText)
+- Character_Overlay_Canvas (Screen Space Overlay, 1080x1920, sorting 50)
+- Panel_Character_Chat: 썸네일 + ScrollRect + 입력 스텁
+- Character_AR_Anchor 우측 하단 + SpeechBubble 위쪽
+- YOLO 성공/실패 재알림 쿨다운 8초 (채팅 스팸 방지)
+- Editor Play 우상단 더미 버튼: "찾았어! 테스트" / "실패 테스트"
+- 캐릭터 .meta GUID가 셸 플레이스홀더라 Resources.Load<Sprite> 실패 가능 → 실GUID로 교정
+- FlowerAR Toggle/Show 상수 차단 (씬 직렬화 bool 기본 false 함정 회피)
+- YOLOVisualizer boxPrefab/ARRaycast 미할당 Error → Warning
+- 선생님 프로필 진입 시 채팅 숨김
+- PlayMode 테스트: Assets/Tests/Week3/
+
+Play Mode 수동 확인 방법:
+1. Unity 6000.4.5f1 에서 SampleScene Play
+2. 우상단 "찾았어! 테스트" → 우측 하단 캐릭터 + 말풍선 + 좌측 채팅 한 줄
+3. "실패 테스트" → 실패 스프라이트 + 실패 멘트
+4. 도감 탭 → 캐릭터 숨김, 채팅은 남음
+5. 홈 → 캐릭터 숨김, 채팅 이력 유지
+
+미확인 (Play Mode 필요):
+- B8, C7, D7, E1~E3, E6 및 DoD의 Play Mode 항목
+
+브랜치: week3-character-pivot
+PR: https://github.com/yangdo40asd-pixel/AR_Nature_Guides/pull/1
 
 ================================================================================
 끝.

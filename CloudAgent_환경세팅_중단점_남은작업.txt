@@ -1,0 +1,44 @@
+﻿================================================================================
+AR_Nature_Guides — Cloud Agent 환경 세팅: 중단점 / 남은 작업
+================================================================================
+작성: 2026-09-04
+출처: bc-bdfa813d (New development environment)
+브랜치: cursor/week3-character-pivot-9417
+커밋: 10442f7
+
+※ Unity Week3 캐릭터 작업 아님. PPT 툴체인용 Cloud Agent 환경 세팅 인수인계.
+
+0. 요약
+Unity는 VM 실행 불가 → PPT 툴체인만 검증하다가 스냅샷 creating 단계에서 중지. PR 없음.
+
+1. 레포
+(1) Unity AR 앱 — Cloud VM 검증 불가
+(2) pptxgenjs / python-pptx — 이번 대상
+
+2. 완료/미완
+[x] Node 22.14 / Python 3.12 / git-lfs
+[x] environment.json install = npm ci && pip3 install --break-system-packages python-pptx==1.0.2 Pillow==12.3.0
+[x] install 멱등 2회
+[x] generate_pptx.js → 16장 E2E
+[x] 10442f7 push
+[ ] snapshot-20260904-d32efdf3-... creating 중 중단
+[ ] draft 빌드 / propose-environment-json / 사용자 Save
+[ ] PR
+
+3. 중단점
+A 커밋 완료 → B 스냅샷 creating → C ready 대기 없이 중지 → D 이후 미착수 → E PR 없음
+
+4. 남은 작업 (자세히)
+4.1 [ ] Environments UI에서 스냅샷 ready 확인 / 실패 시 동일 install로 재생성 / id 기록
+4.2 [ ] draft = snapshot id + install / npm·pip 로그 확인
+4.3 [ ] 새 Cloud Agent로 generate_pptx.js E2E (16장) — Unity Play는 하지 않음
+4.4 [ ] propose-environment-json → 사용자가 Cursor에서 Save
+4.5 [ ] (선택) 10442f7을 Week3 PR과 분리(cherry-pick) 또는 PR에 “env 커밋, Unity 무관” 명시
+4.6 [ ] (선택) Python Windows 경로·LFS pull — 합의 후에만
+4.7 금지: VM에서 Unity / Week3 C# 임의 수정 / Save 없이 완성 단정
+
+5. Week3와 분리
+이 파일 ≠ Week3_바이브코딩_계획서.txt (Play B8/C7/D7/E는 로컬)
+
+6. 재개 짧은 체크
+[ ] snapshot ready → [ ] draft → [ ] E2E → [ ] propose+Save → [ ] (선택) PR 분리
