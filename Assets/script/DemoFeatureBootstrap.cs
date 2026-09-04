@@ -29,6 +29,16 @@ public class DemoFeatureBootstrap : MonoBehaviour
         EnsureComponent<TeacherProfilePanelManager>();
         EnsureAccuracyEvaluator();
         EnsureAccuracyLabel();
+        
+        // Week 3: 캐릭터 시스템 자동 부착
+        EnsureWeek3CharacterSystem();
+    }
+    
+    private void EnsureWeek3CharacterSystem()
+    {
+        EnsureComponent<CharacterDirector>();
+        EnsureComponent<CharacterARPresenter>();
+        EnsureComponent<CharacterChatController>();
     }
 
     private void EnsureComponent<T>() where T : Component

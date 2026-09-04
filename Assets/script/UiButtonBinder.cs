@@ -41,10 +41,16 @@ public static class UiButtonBinder
         Bind("Btn_Gallery_Open", OpenGallery);
         Bind("Bottom_Bar_Panel", OpenGallery);
 
+        // Week 3: FlowerAR 기능 비활성화 (캐릭터 피벗으로 대체)
+        // Bind("Btn_AR", () =>
+        // {
+        //     if (FlowerARDisplayManager.Instance != null)
+        //         FlowerARDisplayManager.Instance.ToggleARFlower();
+        // });
+        
         Bind("Btn_AR", () =>
         {
-            if (FlowerARDisplayManager.Instance != null)
-                FlowerARDisplayManager.Instance.ToggleARFlower();
+            Debug.Log("[Week3] Btn_AR 비활성화됨. 캐릭터 시스템이 YOLO 결과에 자동으로 반응합니다.");
         });
     }
 

@@ -46,6 +46,9 @@ public static class AppScreenFlow
         RefreshOverlayUi();
         UiButtonBinder.BindAll();
 
+        // Week 3: 캐릭터 시스템 가시성 갱신
+        RefreshWeek3CharacterSystem();
+
         if (UIManager.Instance != null)
             UIManager.Instance.SetUIState(UIManager.AppState.Idle);
 
@@ -66,6 +69,9 @@ public static class AppScreenFlow
         HideQuickAskButtons();
         MainScreenHudController.EnforceAlwaysInactivePanels();
         RefreshOverlayUi();
+
+        // Week 3: 캐릭터 시스템 가시성 갱신
+        RefreshWeek3CharacterSystem();
 
         Debug.Log("[AppScreenFlow] 도감 화면");
     }
@@ -169,5 +175,14 @@ public static class AppScreenFlow
     {
         if (QuickPlantAskManager.Instance != null)
             QuickPlantAskManager.Instance.RefreshVisibility();
+    }
+
+    private static void RefreshWeek3CharacterSystem()
+    {
+        if (CharacterChatController.Instance != null)
+            CharacterChatController.Instance.RefreshVisibility();
+        
+        if (CharacterARPresenter.Instance != null)
+            CharacterARPresenter.Instance.RefreshVisibility();
     }
 }

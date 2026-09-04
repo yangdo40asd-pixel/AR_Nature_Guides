@@ -93,6 +93,12 @@ public class YOLOVisualizer : MonoBehaviour
     {
         ClearActiveUI();
 
+        // Week 3: CharacterDirector에 결과 전달
+        if (CharacterDirector.Instance != null)
+        {
+            CharacterDirector.Instance.ProcessYOLOResults(predictions);
+        }
+
         if (predictions == null || predictions.Count == 0)
         {
             // YOLO 미검출이어도 캡처/갤러리 텍스처가 있으면 Gemini·빠른 질문 파이프라인 유지
