@@ -13,7 +13,7 @@ public class GeminiManager : MonoBehaviour
     public static GeminiManager Instance => _instance;
 
     [Header("API Settings")]
-    [SerializeField] private string apiKey = "AIzaSyBjBGDCUKT1SOEd71Vh0otMH_2J_TT4zPU";
+    [SerializeField] private string apiKey = "AQ.Ab8RN6LxJSG3zP1g9KPxK-v9YHK12v_diDiaeh7jH_5UUXcGXA";
     private const string ApiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
     [Header("YOLO 신뢰도 임계값")]
@@ -21,23 +21,20 @@ public class GeminiManager : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float yoloConfidenceThreshold = 0.75f;
 
-    private static readonly string[] AllowedPlants = { "데이지", "민들레", "장미", "해바라기", "튤립" };
-    private const string AllowedPlantsLabel = "데이지, 민들레, 장미, 해바라기, 튤립";
-
     [Header("피그마 상세 정보 UI 컴포넌트 레퍼런스")]
     [SerializeField] private GameObject plantInfoCardPanel;
-    [SerializeField] private GameObject plantDictionaryPanel; // [추가] 뒷배경 도감 패널 전체 레퍼런스
+    [SerializeField] private GameObject plantDictionaryPanel;
     [SerializeField] private GameObject statusFeedbackPanel;
     [SerializeField] private GameObject voiceSearchPanel;
     [SerializeField] private GameObject bottomNavigationPanel;
 
     [Space(10)]
     [SerializeField] private TextMeshProUGUI plantNameText;
-    [SerializeField] private TextMeshProUGUI scientificNameText; // 피그마 학명 칸
-    [SerializeField] private TextMeshProUGUI bloomSeasonText;    // 피그마 개화시기 칸
-    [SerializeField] private TextMeshProUGUI descriptionText;    // 피그마 특징 칸
-    [SerializeField] private TextMeshProUGUI ecologyInfoText;    // 피그마 생태 정보 칸
-    [SerializeField] private TextMeshProUGUI categoryTagText;    // Img_CategoryTag (예: 봄의 정령)
+    [SerializeField] private TextMeshProUGUI scientificNameText;
+    [SerializeField] private TextMeshProUGUI bloomSeasonText;
+    [SerializeField] private TextMeshProUGUI descriptionText;
+    [SerializeField] private TextMeshProUGUI ecologyInfoText;
+    [SerializeField] private TextMeshProUGUI categoryTagText;
 
     [Header("정적 계절 정보 UI 컴포넌트 레퍼런스 (노란색 슬롯 4개)")]
     [SerializeField] private TextMeshProUGUI springText;
@@ -45,14 +42,61 @@ public class GeminiManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI autumnText;
     [SerializeField] private TextMeshProUGUI winterText;
 
-    // 계절별 대체 이미지 (Inspector 또는 Resources 자동 로드)
     [Header("계절별 대체 이미지 (로드 실패 시 표시)")]
     [SerializeField] private Sprite springPlaceholder;
     [SerializeField] private Sprite summerPlaceholder;
     [SerializeField] private Sprite autumnPlaceholder;
     [SerializeField] private Sprite winterPlaceholder;
 
-    private string lastSpokenText = ""; // 스피커 버튼 클릭 시 재생할 텍스트 저장용
+    private string lastSpokenText = "";
+    private Coroutine recognitionRequestCoroutine;
+
+    [Serializable]
+    private class GeminiRuntimeConfig
+    {
+        public string apiKey;
+    }
+
+    public static string MaskApiKey(string key)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+            return "(empty)";
+        if (key.Length <= 8)
+            return "****";
+        return key.Substring(0, 4) + "..." + key.Substring(key.Length - 4);
+    }
+
+    public string ActiveApiKey
+    {
+        get
+        {
+#if UNITY_EDITOR
+            string environmentKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
+            if (string.IsNullOrWhiteSpace(environmentKey))
+                environmentKey = Environment.GetEnvironmentVariable(
+                    "GEMINI_API_KEY",
+                    EnvironmentVariableTarget.User);
+            if (!string.IsNullOrWhiteSpace(environmentKey))
+                return environmentKey.Trim();
+#endif
+            TextAsset configAsset = Resources.Load<TextAsset>("gemini_config");
+            if (configAsset != null && !string.IsNullOrWhiteSpace(configAsset.text))
+            {
+                try
+                {
+                    GeminiRuntimeConfig config = JsonUtility.FromJson<GeminiRuntimeConfig>(configAsset.text);
+                    if (config != null && !string.IsNullOrWhiteSpace(config.apiKey))
+                        return config.apiKey.Trim();
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[GeminiManager] gemini_config.json 해석 실패: {ex.Message}");
+                }
+            }
+
+            return apiKey;
+        }
+    }
 
     private static readonly Dictionary<string, string> KnownPlantSeasonMap = new Dictionary<string, string>
     {
@@ -73,7 +117,6 @@ public class GeminiManager : MonoBehaviour
         if (_instance == null) _instance = this;
         else Destroy(gameObject);
 
-        // Inspector에 연결되지 않은 경우 Resources 폴더에서 자동 로드 시도
         if (springPlaceholder == null)
             springPlaceholder = Resources.Load<Sprite>("SeasonPlaceholders/Season_Spring_Placeholder");
         if (summerPlaceholder == null)
@@ -83,13 +126,33 @@ public class GeminiManager : MonoBehaviour
         if (winterPlaceholder == null)
             winterPlaceholder = Resources.Load<Sprite>("SeasonPlaceholders/Season_Winter_Placeholder");
 
-        if (springPlaceholder == null)
-            Debug.LogWarning("[GeminiManager] 봄 플레이스홀더 로드 실패. Inspector에서 직접 연결하거나 Resources/SeasonPlaceholders/ 폴더를 확인하세요.");
-        else
-            Debug.Log("[GeminiManager] 계절 플레이스홀더 4종 로드 완료.");
-
         if (categoryTagText == null)
             categoryTagText = FindCategoryTagText();
+
+        ResolveSeasonTextReferences();
+        Debug.Log($"[GeminiManager] API Key 준비 완료: {MaskApiKey(ActiveApiKey)}");
+    }
+
+    private void ResolveSeasonTextReferences()
+    {
+        if (springText == null) springText = FindSeasonText("Spring_Slot");
+        if (summerText == null) summerText = FindSeasonText("Summer_Slot");
+        if (autumnText == null) autumnText = FindSeasonText("Autumn_Slot");
+        if (winterText == null) winterText = FindSeasonText("Winter_Slot");
+    }
+
+    private TextMeshProUGUI FindSeasonText(string slotName)
+    {
+        if (plantInfoCardPanel == null)
+            return null;
+
+        foreach (Transform child in plantInfoCardPanel.GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name == slotName)
+                return child.GetComponentInChildren<TextMeshProUGUI>(true);
+        }
+
+        return null;
     }
 
     private TextMeshProUGUI FindCategoryTagText()
@@ -102,13 +165,9 @@ public class GeminiManager : MonoBehaviour
 
             TextMeshProUGUI tmp = child.GetComponentInChildren<TextMeshProUGUI>(true);
             if (tmp != null)
-            {
-                Debug.Log("[GeminiManager] Img_CategoryTag 텍스트 자동 연결 완료.");
                 return tmp;
-            }
         }
 
-        Debug.LogWarning("[GeminiManager] Img_CategoryTag 텍스트를 찾지 못했습니다.");
         return null;
     }
 
@@ -116,44 +175,16 @@ public class GeminiManager : MonoBehaviour
     {
         if (categoryTagText == null) return;
 
-        string season = ResolvePrimarySeason(plantName, primarySeason, bloomSeason);
-        categoryTagText.text = $"{season}의 정령";
-        Debug.Log($"[GeminiManager] 계절 태그 갱신: {categoryTagText.text} (식물: {plantName})");
-    }
-
-    private string ResolvePrimarySeason(string plantName, string primarySeason, string bloomSeason)
-    {
-        string normalized = NormalizeSeasonLabel(primarySeason);
-        if (!string.IsNullOrEmpty(normalized))
-            return normalized;
-
-        normalized = ExtractSeasonFromText(bloomSeason);
-        if (!string.IsNullOrEmpty(normalized))
-            return normalized;
-
-        if (!string.IsNullOrEmpty(plantName))
+        string season = primarySeason;
+        if (string.IsNullOrWhiteSpace(season))
         {
-            foreach (KeyValuePair<string, string> pair in KnownPlantSeasonMap)
-            {
-                if (plantName.Contains(pair.Key))
-                    return pair.Value;
-            }
+            if (!string.IsNullOrWhiteSpace(plantName) && KnownPlantSeasonMap.TryGetValue(plantName, out string knownSeason))
+                season = knownSeason;
+            else
+                season = ExtractSeasonFromText(bloomSeason);
         }
 
-        return "사계";
-    }
-
-    private static string NormalizeSeasonLabel(string season)
-    {
-        if (string.IsNullOrWhiteSpace(season)) return null;
-
-        string trimmed = season.Trim();
-        if (trimmed.Contains("봄") || trimmed.Equals("spring", StringComparison.OrdinalIgnoreCase)) return "봄";
-        if (trimmed.Contains("여름") || trimmed.Equals("summer", StringComparison.OrdinalIgnoreCase)) return "여름";
-        if (trimmed.Contains("가을") || trimmed.Equals("autumn", StringComparison.OrdinalIgnoreCase) || trimmed.Equals("fall", StringComparison.OrdinalIgnoreCase)) return "가을";
-        if (trimmed.Contains("겨울") || trimmed.Equals("winter", StringComparison.OrdinalIgnoreCase)) return "겨울";
-
-        return null;
+        categoryTagText.text = $"{season ?? "사계절"}의 정령";
     }
 
     private static string ExtractSeasonFromText(string text)
@@ -168,17 +199,14 @@ public class GeminiManager : MonoBehaviour
         return null;
     }
 
-    // 로컬 DB에 저장된 데이터를 기반으로 상세 정보 카드를 즉시 활성화하는 함수
     public void DisplayCachedPlantInfo(PlantSaveEntry entry)
     {
         if (entry == null) return;
 
-        // [교정] 상세 정보 패널 활성화 시 도감 본체 숨김
         if (plantInfoCardPanel != null) plantInfoCardPanel.SetActive(true);
         if (plantDictionaryPanel != null) plantDictionaryPanel.SetActive(false);
         RefreshOverlayUiState();
 
-        // 데이터가 비어있는 미발견 카드(Dummy) 대응 삼항 연산자 예외 처리
         if (plantNameText != null)
             plantNameText.text = entry.plantName;
 
@@ -194,29 +222,20 @@ public class GeminiManager : MonoBehaviour
         if (ecologyInfoText != null)
             ecologyInfoText.text = string.IsNullOrEmpty(entry.ecologyInfo) ? "생태 정보 미해금 상태" : entry.ecologyInfo;
 
-        // [계절 데이터 캐시 매핑] 장부에 데이터가 없으면 미해금 상태로 출력
         if (springText != null) springText.text = string.IsNullOrEmpty(entry.springInfo) ? "미해금" : entry.springInfo;
         if (summerText != null) summerText.text = string.IsNullOrEmpty(entry.summerInfo) ? "미해금" : entry.summerInfo;
         if (autumnText != null) autumnText.text = string.IsNullOrEmpty(entry.autumnInfo) ? "미해금" : entry.autumnInfo;
         if (winterText != null) winterText.text = string.IsNullOrEmpty(entry.winterInfo) ? "미해금" : entry.winterInfo;
 
         UpdateCategoryTag(entry.plantName, entry.primarySeason, entry.bloomSeason);
-
-        // 계절별 이미지 검색 및 다운로드 로딩 개시
         LoadSeasonalImages(entry.scientificName);
-
-        Debug.Log($"[GeminiManager] 도감 기록으로부터 {entry.plantName} 상세 정보 카드를 갱신했습니다.");
     }
 
-    // 상세 정보 카드 패널을 닫을 때 호출할 함수 (닫기 버튼에 연결)
     public void ClosePlantInfoPanel()
     {
         AppScreenFlow.ClosePlantInfoCard();
     }
 
-    /// <summary>
-    /// STT 없이 버튼 한 번으로 식물에 대해 Gemini에 질문한다.
-    /// </summary>
     public void AskPlantQuick(string plantName, string userQuestion = null)
     {
         if (string.IsNullOrWhiteSpace(plantName))
@@ -227,32 +246,61 @@ public class GeminiManager : MonoBehaviour
         if (UIManager.Instance != null)
             UIManager.Instance.SetUIState(UIManager.AppState.Processing);
 
-        if (TTSManager.Instance != null)
-            TTSManager.Instance.Speak($"{plantName}에 대해 알아볼게!");
-
         string question = string.IsNullOrWhiteSpace(userQuestion)
             ? $"{plantName}에 대해 쉽게 알려줘"
             : userQuestion;
 
-        RequestPlantInfoWithConfidence(plantName, question, 1f, includeImage: false, loadSeasonImages: false);
+        CharacterDirector.Instance?.BeginQuestion();
+        RequestPlantInfoWithConfidence(
+            plantName,
+            question,
+            1f,
+            includeImage: false,
+            loadSeasonImages: false,
+            requestType: GeminiRequestType.Question);
     }
 
     public void RequestPlantInfo(string plantName, string userQuestion)
     {
-        // PlantContext의 현재 신뢰도를 기반으로 YOLO 확정 여부 결정
         float confidence = PlantContext.LastConfidence;
-        RequestPlantInfoWithConfidence(plantName, userQuestion, confidence);
+        CharacterDirector.Instance?.BeginQuestion();
+        RequestPlantInfoWithConfidence(
+            plantName,
+            userQuestion,
+            confidence,
+            requestType: GeminiRequestType.Question);
     }
 
-    /// <summary>
-    /// 선생님 프로필 화면 — 음성 질문에 대한 대화형 답변 (식물 카드 열지 않음).
-    /// </summary>
+    public void RequestCharacterRecognition(string plantName, float confidence)
+    {
+        CancelCharacterRecognition();
+        RequestPlantInfoWithConfidence(
+            plantName,
+            string.Empty,
+            confidence,
+            includeImage: true,
+            loadSeasonImages: false,
+            requestType: GeminiRequestType.Recognition);
+    }
+
+    public void CancelCharacterRecognition()
+    {
+        if (recognitionRequestCoroutine == null)
+            return;
+
+        StopCoroutine(recognitionRequestCoroutine);
+        recognitionRequestCoroutine = null;
+        if (statusFeedbackPanel != null)
+            statusFeedbackPanel.SetActive(false);
+    }
+
     public void RequestTeacherConversation(string userQuestion)
     {
         if (string.IsNullOrWhiteSpace(userQuestion))
             return;
 
-        if (string.IsNullOrEmpty(apiKey) || apiKey.StartsWith("YOUR_"))
+        string activeApiKey = ActiveApiKey;
+        if (string.IsNullOrEmpty(activeApiKey) || activeApiKey.StartsWith("YOUR_"))
         {
             TeacherProfilePanelManager.Instance?.OnTeacherError("API 키가 설정되지 않았어요.");
             return;
@@ -264,10 +312,10 @@ public class GeminiManager : MonoBehaviour
             return;
         }
 
-        StartCoroutine(SendTeacherConversationPost(userQuestion));
+        StartCoroutine(SendTeacherConversationPost(userQuestion, activeApiKey));
     }
 
-    private IEnumerator SendTeacherConversationPost(string userQuestion)
+    private IEnumerator SendTeacherConversationPost(string userQuestion, string activeApiKey)
     {
         string plantHint = PlantContext.HasCurrentPlant && PlantContext.CurrentPlantName != "알 수 없는 식물"
             ? $"현재 아이가 보고 있는 식물: {PlantContext.CurrentPlantName}."
@@ -282,7 +330,7 @@ public class GeminiManager : MonoBehaviour
         string fullPrompt = $"{systemInstruction}\n\n{plantHint}\n[아이의 질문]: {userQuestion}";
         string escapedPrompt = fullPrompt.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
         string jsonBody = $"{{\"generationConfig\":{{\"temperature\":0.7,\"topP\":0.9}},\"contents\":[{{\"parts\":[{{\"text\":\"{escapedPrompt}\"}}]}}]}}";
-        string requestUrl = $"{ApiUrl}?key={apiKey}";
+        string requestUrl = $"{ApiUrl}?key={activeApiKey}";
 
         using (UnityWebRequest request = new UnityWebRequest(requestUrl, "POST"))
         {
@@ -299,11 +347,7 @@ public class GeminiManager : MonoBehaviour
             }
             else
             {
-                string errorMsg = request.error;
-                if (!string.IsNullOrEmpty(request.downloadHandler.text))
-                    errorMsg += $" ({request.downloadHandler.text})";
-
-                Debug.LogError($"[Gemini] 선생님 대화 API 실패: {errorMsg}");
+                Debug.LogError($"[Gemini] 선생님 대화 API 실패 (Key: {MaskApiKey(activeApiKey)}): HTTP {request.responseCode}, {request.error}");
                 TeacherProfilePanelManager.Instance?.OnTeacherError("잠시 답을 못 들었어요. 다시 말해줄래?");
             }
         }
@@ -354,46 +398,47 @@ public class GeminiManager : MonoBehaviour
         string userQuestion,
         float confidence,
         bool includeImage = true,
-        bool loadSeasonImages = true)
+        bool loadSeasonImages = true,
+        GeminiRequestType requestType = GeminiRequestType.Detail)
     {
-        if (string.IsNullOrEmpty(apiKey) || apiKey.StartsWith("YOUR_"))
+        string activeApiKey = ActiveApiKey;
+        if (string.IsNullOrEmpty(activeApiKey) || activeApiKey.StartsWith("YOUR_"))
         {
-            Debug.LogError("Gemini API Key가 올바르게 설정되지 않았습니다.");
+            Debug.LogError("[GeminiManager] Gemini API Key가 올바르게 설정되지 않았습니다.");
+            TriggerOfflineFallback(plantName, requestType, "API 키가 설정되지 않음", "API 인증 설정이 필요해. 개발팀 설정을 확인해 줘.");
             return;
         }
 
-        // 식물이 인식되지 않은 상태에서 질문이 왔을 때 안내
         if (plantName == "알 수 없는 식물" || string.IsNullOrEmpty(plantName))
         {
-            Debug.LogWarning("[Gemini] 현재 인식된 식물이 없습니다. 음성 질문 전에 카메라로 식물을 인식시켜 주세요.");
             plantName = "이 식물";
-            confidence = 0f; // 미인식 상태이므로 신뢰도 0으로 강제
-        }
-
-        if (confidence >= yoloConfidenceThreshold)
-        {
-            Debug.Log($"[GeminiManager] YOLO 신뢰도 {confidence * 100f:F0}% → '{plantName}' 강한 힌트. 최종 판별은 크롭 이미지 분석 우선.");
-        }
-        else
-        {
-            Debug.Log($"[GeminiManager] YOLO 신뢰도 {confidence * 100f:F0}% → 이미지 기반 재판별 모드.");
+            confidence = 0f;
         }
 
         if (Application.internetReachability == NetworkReachability.NotReachable)
         {
-            Debug.LogWarning("[네트워크 경고] 기기가 인터넷에 연결되어 있지 않습니다. 로컬 더미 모드로 전환합니다.");
-
+            Debug.LogWarning("[네트워크 경고] 기기가 인터넷에 연결되어 있지 않습니다.");
             if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
             if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(false);
 
-            TriggerOfflineFallback(plantName);
+            TriggerOfflineFallback(plantName, requestType, "네트워크 미연결", "인터넷 연결이 원활하지 않아. 와이파이나 모바일 데이터를 확인해 줄래?");
             return;
         }
 
         if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
         if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
 
-        StartCoroutine(SendGeminiPost(plantName, userQuestion, confidence, includeImage, loadSeasonImages));
+        Coroutine runner = StartCoroutine(SendGeminiPost(
+            plantName,
+            userQuestion,
+            confidence,
+            includeImage,
+            loadSeasonImages,
+            requestType,
+            activeApiKey));
+
+        if (requestType == GeminiRequestType.Recognition)
+            recognitionRequestCoroutine = runner;
     }
 
     private IEnumerator SendGeminiPost(
@@ -401,8 +446,13 @@ public class GeminiManager : MonoBehaviour
         string userQuestion,
         float yoloConfidence,
         bool includeImage = true,
-        bool loadSeasonImages = true)
+        bool loadSeasonImages = true,
+        GeminiRequestType requestType = GeminiRequestType.Detail,
+        string activeApiKey = null)
     {
+        if (string.IsNullOrWhiteSpace(activeApiKey))
+            activeApiKey = ActiveApiKey;
+
         string yoloHint;
         if (string.IsNullOrEmpty(plantName) || plantName == "알 수 없는 식물" || plantName == "이 식물")
         {
@@ -415,28 +465,36 @@ public class GeminiManager : MonoBehaviour
 
         string nameInstruction =
             "[중요 식별 규칙]\n" +
-            $"1. 이 앱은 오직 다음 5가지 꽃만 인식합니다: {AllowedPlantsLabel}\n" +
+            $"1. 이 앱은 오직 다음 5가지 꽃만 인식합니다: {PlantCatalog.AllowedPlantsLabel}\n" +
             "2. 첨부된 이미지는 꽃 부분만 잘라낸(crop) 사진입니다. 반드시 이미지를 직접 보고 판별하세요.\n" +
             $"3. {yoloHint}\n" +
             "4. plantName은 위 5가지 중 정확히 하나만 입력하세요. 해당 없으면 '알 수 없는 식물'.\n" +
             "5. YOLO 결과와 이미지가 다르면 반드시 이미지 분석 결과를 우선하세요.\n" +
             "6. plantName에 맞는 학명/설명/계절정보만 작성하세요. 다른 꽃의 정보를 섞지 마세요.";
 
-        string systemInstruction = "너는 초등학교 선생님이야. 아이들에게 식물을 친근하게 설명하고 있어. " +
-                                   "아이가 음성으로 물어본 질문이 있다면 그 질문에 맞춰서 답변을 구성해줘. " +
-                                   "반드시 아래의 지정된 JSON 구조로만 답변해야 해. 마크다운 기호(```json)나 다른 부연 설명은 절대 포함하지 말고 순수 JSON 문자열만 출력해.\n\n" +
-                                   "{\n" +
-                                   $"  \"plantName\": \"반드시 {AllowedPlantsLabel} 중 하나 또는 알 수 없는 식물\",\n" +
-                                   "  \"scientificName\": \"학명과 과명 입력 (예: Tulipa gesneriana (백합과))\",\n" +
-                                   "  \"bloomSeason\": \"개화 시기 입력 (예: 4월 ~ 5월 (봄철))\",\n" +
-                                   "  \"primarySeason\": \"이 식물의 대표 개화/관상 계절. 반드시 봄, 여름, 가을, 겨울 중 하나만 입력\",\n" +
-                                   "  \"description\": \"식물의 특징 설명 (2줄 이내, 경어체). 아이 질문에 답하는 내용을 포함해.\",\n" +
-                                   "  \"ecologyInfo\": \"원산지 및 생태 정보 설명 (2줄 이내, 경어체)\",\n" +
-                                   "  \"springInfo\": \"봄철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
-                                   "  \"summerInfo\": \"여름철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
-                                   "  \"autumnInfo\": \"가을철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
-                                   "  \"winterInfo\": \"겨울철 변화나 상태 설명 (1줄 이내, 경어체)\"\n" +
-                                   "}";
+        string systemInstruction =
+            "너는 자연과 식물을 사랑하고 꽃의 비밀을 잘 아는 다정하고 명랑한 작은 '새싹 요정'이야. " +
+            "아이가 식물을 발견하거나 질문했을 때 자연 요정으로서 반갑고 신나게 대화해 줘. " +
+            "아이에게 반말이지만 따뜻하고 다정하게 말하고, 어려운 전문용어는 쉬운 말로 바로 풀어 설명해. " +
+            "질문이 있으면 먼저 직접 답하고 전체 대사는 2~4문장으로 제한해. " +
+            "확실하지 않은 사실은 추측하지 말고 모른다고 솔직히 말해. " +
+            "상황에 맞는 emotion과 animation을 하나씩 골라. " +
+            "반드시 아래의 지정된 JSON 구조로만 답변해야 해. 마크다운 기호(```json)나 다른 부연 설명은 절대 포함하지 말고 순수 JSON 문자열만 출력해.\n\n" +
+            "{\n" +
+            $"  \"plantName\": \"반드시 {PlantCatalog.AllowedPlantsLabel} 중 하나 또는 알 수 없는 식물\",\n" +
+            "  \"scientificName\": \"학명과 과명 입력 (예: Tulipa gesneriana (백합과))\",\n" +
+            "  \"bloomSeason\": \"개화 시기 입력 (예: 4월 ~ 5월 (봄철))\",\n" +
+            "  \"primarySeason\": \"이 식물의 대표 개화/관상 계절. 반드시 봄, 여름, 가을, 겨울 중 하나만 입력\",\n" +
+            "  \"description\": \"식물의 특징 설명 (2줄 이내, 경어체). 아이 질문에 답하는 내용을 포함해.\",\n" +
+            "  \"ecologyInfo\": \"원산지 및 생태 정보 설명 (2줄 이내, 경어체)\",\n" +
+            "  \"springInfo\": \"봄철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
+            "  \"summerInfo\": \"여름철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
+            "  \"autumnInfo\": \"가을철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
+            "  \"winterInfo\": \"겨울철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
+            "  \"dialogue\": \"캐릭터가 아이에게 직접 말할 2~4문장의 쉽고 친근한 대사\",\n" +
+            "  \"emotion\": \"neutral, happy, curious, surprised, sad, thinking 중 하나\",\n" +
+            "  \"animation\": \"idle, wave, nod, think, celebrate, encourage 중 하나\"\n" +
+            "}";
 
         string questionPart = "";
         if (!string.IsNullOrWhiteSpace(userQuestion))
@@ -446,19 +504,66 @@ public class GeminiManager : MonoBehaviour
                            "질문과 관련된 계절 정보도 springInfo~winterInfo에 최대한 맞춰서 채워.";
         }
 
-        string fullPrompt = $"{systemInstruction}\n\n[식물 정보]: {nameInstruction}{questionPart}";
+        // Week 5: 도감 DB 연동 요약 프롬프트 (W5-C)
+        string dictionaryContext = "";
+        if (LocalDBManager.Instance != null)
+        {
+            bool isAlreadySaved = !string.IsNullOrWhiteSpace(plantName) && LocalDBManager.Instance.ContainsPlant(plantName);
+            List<string> savedSummaries = LocalDBManager.Instance.GetDiscoveredPlantSummaryList();
+            int savedCount = savedSummaries.Count;
+            string savedListStr = savedCount > 0 ? string.Join(", ", savedSummaries) : "없음";
+
+            if (isAlreadySaved)
+            {
+                dictionaryContext = $"\n\n[저장된 도감 식물]: {savedListStr}\n" +
+                                    $"[도감 기억 연동]: 이 식물('{plantName}')은 아이가 전에 이미 발견해서 도감에 저장해둔 식물이야! 대사(dialogue)에 '전에 도감에 저장했던 꽃이네!'처럼 자연스럽게 알아보고 반가워하는 뉘앙스를 담아줘. (단, 도감에 명시된 발견일 외의 허위 정보를 지어내지 말 것)";
+            }
+            else if (savedCount > 0)
+            {
+                dictionaryContext = $"\n\n[저장된 도감 식물]: {savedListStr}\n" +
+                                    $"[도감 상태]: 아이의 도감에는 현재 {savedCount}개의 식물이 저장되어 있어. 하지만 지금 식물('{plantName}')은 아직 저장되지 않았으니 저장했다고 거짓말하지 마.";
+            }
+            else
+            {
+                dictionaryContext = "\n\n[저장된 도감 식물]: 없음 (도감이 비어 있으므로 저장된 식물에 대해 언급하지 말 것)";
+            }
+        }
+
+        string fullPrompt = $"{systemInstruction}\n\n[식물 정보]: {nameInstruction}{questionPart}{dictionaryContext}";
 
         string jsonBody;
         string escapedPrompt = fullPrompt.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
+        string generationConfig =
+            "\"generationConfig\":{" +
+            "\"temperature\":0.35,\"topP\":0.85," +
+            "\"responseMimeType\":\"application/json\"," +
+            "\"responseSchema\":{" +
+            "\"type\":\"OBJECT\"," +
+            "\"properties\":{" +
+            "\"plantName\":{\"type\":\"STRING\"}," +
+            "\"scientificName\":{\"type\":\"STRING\"}," +
+            "\"bloomSeason\":{\"type\":\"STRING\"}," +
+            "\"primarySeason\":{\"type\":\"STRING\",\"enum\":[\"봄\",\"여름\",\"가을\",\"겨울\"]}," +
+            "\"description\":{\"type\":\"STRING\"}," +
+            "\"ecologyInfo\":{\"type\":\"STRING\"}," +
+            "\"springInfo\":{\"type\":\"STRING\"}," +
+            "\"summerInfo\":{\"type\":\"STRING\"}," +
+            "\"autumnInfo\":{\"type\":\"STRING\"}," +
+            "\"winterInfo\":{\"type\":\"STRING\"}," +
+            "\"dialogue\":{\"type\":\"STRING\"}," +
+            "\"emotion\":{\"type\":\"STRING\",\"enum\":[\"neutral\",\"happy\",\"curious\",\"surprised\",\"sad\",\"thinking\"]}," +
+            "\"animation\":{\"type\":\"STRING\",\"enum\":[\"idle\",\"wave\",\"nod\",\"think\",\"celebrate\",\"encourage\"]}" +
+            "}," +
+            "\"required\":[\"plantName\",\"scientificName\",\"bloomSeason\",\"primarySeason\",\"description\",\"ecologyInfo\",\"springInfo\",\"summerInfo\",\"autumnInfo\",\"winterInfo\",\"dialogue\",\"emotion\",\"animation\"]" +
+            "}}";
 
-        // Gemini 호출 직전 최신 크롭 이미지로 갱신 (빠른 질문 버튼은 텍스트 전용)
         if (includeImage && PlantContext.LastTextureReference != null)
             PlantContext.CaptureCurrentFrame();
 
         if (includeImage && PlantContext.LastCapturedJpgBytes != null)
         {
             string base64Image = Convert.ToBase64String(PlantContext.LastCapturedJpgBytes);
-            jsonBody = $"{{\"generationConfig\":{{\"temperature\":0.2,\"topP\":0.85}},\"contents\":[{{\"parts\":[" +
+            jsonBody = $"{{{generationConfig},\"contents\":[{{\"parts\":[" +
                        $"{{\"text\":\"{escapedPrompt}\"}}," +
                        $"{{\"inlineData\":{{\"mimeType\":\"image/jpeg\",\"data\":\"{base64Image}\"}}}}" +
                        $"]}}]}}";
@@ -466,13 +571,13 @@ public class GeminiManager : MonoBehaviour
         }
         else
         {
-            jsonBody = $"{{\"generationConfig\":{{\"temperature\":0.2,\"topP\":0.85}},\"contents\":[{{\"parts\":[" +
+            jsonBody = $"{{{generationConfig},\"contents\":[{{\"parts\":[" +
                        $"{{\"text\":\"{escapedPrompt}\"}}" +
                        $"]}}]}}";
             Debug.LogWarning("[GeminiManager] 이미지 없이 텍스트 전용 분석 요청을 생성했습니다.");
         }
 
-        string requestUrl = $"{ApiUrl}?key={apiKey}";
+        string requestUrl = $"{ApiUrl}?key={activeApiKey}";
 
         using (UnityWebRequest request = new UnityWebRequest(requestUrl, "POST"))
         {
@@ -488,53 +593,75 @@ public class GeminiManager : MonoBehaviour
 
             if (request.result == UnityWebRequest.Result.Success)
             {
-                ParseAndDisplayResponse(plantName, request.downloadHandler.text, userQuestion, yoloConfidence, loadSeasonImages);
+                ParseAndDisplayResponse(
+                    plantName,
+                    request.downloadHandler.text,
+                    userQuestion,
+                    yoloConfidence,
+                    loadSeasonImages,
+                    requestType);
             }
             else
             {
-                string errorMsg = $"{request.error}";
-                if (!string.IsNullOrEmpty(request.downloadHandler.text))
+                long code = request.responseCode;
+                string errorCategory;
+                string userDialogue;
+
+                if (request.result == UnityWebRequest.Result.ConnectionError)
                 {
-                    errorMsg += $" ({request.downloadHandler.text})";
+                    errorCategory = "네트워크 연결 끊김";
+                    userDialogue = "앗, 지금은 인터넷 연결이 불안정해. 와이파이나 모바일 데이터를 확인해 줄래?";
                 }
-                Debug.LogError($"Gemini API 통신 실패: {errorMsg}");
-                TriggerOfflineFallback(plantName, $"API 서버 연결 실패: {errorMsg}");
+                else if (code == 400 || code == 401 || code == 403)
+                {
+                    errorCategory = $"API 인증 오류(HTTP {code})";
+                    userDialogue = "API 인증에 문제가 발생했어. 설정을 확인해 주세요.";
+                }
+                else if (code == 429)
+                {
+                    errorCategory = "요청 한도 초과(HTTP 429)";
+                    userDialogue = "질문이 너무 많아서 잠시 쉬고 있어. 조금 이따가 다시 물어봐 줄래?";
+                }
+                else
+                {
+                    errorCategory = $"HTTP 오류({code})";
+                    userDialogue = "서버에서 답을 가져오지 못했어. 잠시 후 다시 시도해 줘.";
+                }
+
+                Debug.LogError($"[GeminiManager] API 통신 실패 (Key: {MaskApiKey(activeApiKey)}): {errorCategory}, {request.error}");
+                TriggerOfflineFallback(plantName, requestType, $"{errorCategory}: {request.error}", userDialogue);
             }
         }
+
+        if (requestType == GeminiRequestType.Recognition)
+            recognitionRequestCoroutine = null;
     }
 
-    private void TriggerOfflineFallback(string plantName, string errorMessage = "네트워크 연결 또는 API 응답 오류")
+    private void TriggerOfflineFallback(
+        string plantName,
+        GeminiRequestType requestType,
+        string errorMessage = "네트워크 연결 또는 API 응답 오류",
+        string customDialogue = null)
     {
-        string safeError = errorMessage.Replace("\"", "'").Replace("\n", " ").Replace("\r", "");
-        
-        // 제미나이 에러 발생 시 TTS로 즉시 피드백
-        if (TTSManager.Instance != null)
-        {
-            TTSManager.Instance.Speak("죄송해요, 인식이 안 됐어요.");
-            Debug.Log("[GeminiManager] 제미나이 통신 실패로 인한 TTS 안내 음성 송출");
-        }
+        PlantCharacterResponse fallback = PlantCharacterResponse.CreateNetworkFallback(plantName);
+        if (!string.IsNullOrWhiteSpace(customDialogue))
+            fallback.dialogue = customDialogue;
 
-        string dummyJsonData = "{\n" +
-                               "  \"scientificName\": \"<color=#FF0000>AI 시스템 오류 발생</color>\",\n" +
-                               "  \"bloomSeason\": \"오류 원인 확인 필요\",\n" +
-                               "  \"primarySeason\": \"봄\",\n" +
-                               $"  \"description\": \"제미나이 서버 응답을 받지 못했습니다.\\n에러 내용: {safeError}\",\n" +
-                               "  \"ecologyInfo\": \"API 키, 인터넷 연결, 혹은 서버 상태를 확인해 주세요.\",\n" +
-                               "  \"springInfo\": \"-\",\n" +
-                               "  \"summerInfo\": \"-\",\n" +
-                               "  \"autumnInfo\": \"-\",\n" +
-                               "  \"winterInfo\": \"-\"\n" +
-                               "}";
-
-        string dummyResponseJson = $"{{\"candidates\":[{{\"content\":{{\"parts\":[{{\"text\":\"{dummyJsonData.Replace("\"", "\\\"").Replace("\n", "")}\"}}]}}}}]}}";
-
-        ParseAndDisplayResponse(plantName, dummyResponseJson, "", PlantContext.LastConfidence, loadSeasonImages: true);
+        Debug.LogWarning($"[GeminiManager] {requestType} fallback 적용: {errorMessage}");
+        HandleParsedResponse(
+            plantName,
+            fallback,
+            string.Empty,
+            PlantContext.LastConfidence,
+            loadSeasonImages: requestType == GeminiRequestType.Detail,
+            requestType,
+            isFallback: true);
     }
 
     private string ResolvePlantName(string yoloName, string geminiName, float yoloConfidence)
     {
-        string normalizedGemini = NormalizeToAllowedPlant(geminiName);
-        string normalizedYolo = NormalizeToAllowedPlant(yoloName);
+        string normalizedGemini = PlantCatalog.Normalize(geminiName);
+        string normalizedYolo = PlantCatalog.Normalize(yoloName);
 
         bool hasGemini = !string.IsNullOrEmpty(normalizedGemini);
         bool hasYolo = !string.IsNullOrEmpty(normalizedYolo);
@@ -555,22 +682,6 @@ public class GeminiManager : MonoBehaviour
             return normalizedYolo;
 
         return hasYolo ? normalizedYolo : "알 수 없는 식물";
-    }
-
-    private string NormalizeToAllowedPlant(string name)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-            return null;
-
-        string trimmed = name.Trim().Replace(" ", "");
-
-        foreach (string allowed in AllowedPlants)
-        {
-            if (trimmed == allowed || trimmed.Contains(allowed))
-                return allowed;
-        }
-
-        return null;
     }
 
     private string CleanGeminiJsonText(string rawText)
@@ -596,95 +707,144 @@ public class GeminiManager : MonoBehaviour
         string jsonResponse,
         string userQuestion = "",
         float yoloConfidence = 0f,
-        bool loadSeasonImages = true)
+        bool loadSeasonImages = true,
+        GeminiRequestType requestType = GeminiRequestType.Detail)
     {
         try
         {
             GeminiResponse response = JsonUtility.FromJson<GeminiResponse>(jsonResponse);
+            if (response.candidates == null || response.candidates.Length == 0 ||
+                response.candidates[0].content.parts == null ||
+                response.candidates[0].content.parts.Length == 0)
+                throw new FormatException("Gemini 응답에 candidate text가 없습니다.");
 
-            if (response.candidates != null && response.candidates.Length > 0)
-            {
-                string aiJsonText = CleanGeminiJsonText(response.candidates[0].content.parts[0].text);
-                Debug.Log($"[Gemini 원본 데이터 수신]: {aiJsonText}");
+            string aiJsonText = response.candidates[0].content.parts[0].text;
+            if (!GeminiCharacterResponseParser.TryParse(
+                    aiJsonText,
+                    plantName,
+                    out PlantCharacterResponse parsedData,
+                    out string parseError))
+                throw new FormatException(parseError);
 
-                PlantParsedData parsedData = JsonUtility.FromJson<PlantParsedData>(aiJsonText);
-
-                string resolvedPlantName = ResolvePlantName(plantName, parsedData.plantName, yoloConfidence);
-                Debug.Log($"[GeminiManager] 최종 식물명 → '{resolvedPlantName}' (YOLO:{plantName}, Gemini:{parsedData.plantName})");
-
-                PlantContext.UpdateResolvedPlantName(resolvedPlantName);
-
-                // [교정] 런타임 실시간 API 분석 수신 시 도감 본체 숨김 처리 후 상세 카드 활성화
-                if (plantInfoCardPanel != null) plantInfoCardPanel.SetActive(true);
-                if (plantDictionaryPanel != null) plantDictionaryPanel.SetActive(false);
-                RefreshOverlayUiState();
-
-                // UI 컴포넌트에 실시간 수신 데이터 매핑
-                if (plantNameText != null) plantNameText.text = resolvedPlantName;
-
-                // [예외 처리] 사용자가 모든 텍스트를 하나의 'Text_Content' 슬롯에 몰아서 연결했을 경우 (덮어쓰기 방지)
-                if (descriptionText != null && descriptionText == ecologyInfoText)
-                {
-                    descriptionText.text = $"<color=#A0A0A0>학명: {parsedData.scientificName}</color>\n" +
-                                           $"<color=#A0A0A0>개화 시기: {parsedData.bloomSeason}</color>\n\n" +
-                                           $"{parsedData.description}\n\n" +
-                                           $"[생태 정보]\n{parsedData.ecologyInfo}";
-                }
-                else
-                {
-                    // 정상적으로 각각의 텍스트 슬롯이 나뉘어 연결된 경우
-                    if (scientificNameText != null) scientificNameText.text = parsedData.scientificName;
-                    if (bloomSeasonText != null) bloomSeasonText.text = parsedData.bloomSeason;
-                    if (descriptionText != null) descriptionText.text = parsedData.description;
-                    if (ecologyInfoText != null) ecologyInfoText.text = parsedData.ecologyInfo;
-                }
-
-                // 계절 4개 카드 슬롯 텍스트 출력
-                if (springText != null) springText.text = parsedData.springInfo;
-                if (summerText != null) summerText.text = parsedData.summerInfo;
-                if (autumnText != null) autumnText.text = parsedData.autumnInfo;
-                if (winterText != null) winterText.text = parsedData.winterInfo;
-
-                UpdateCategoryTag(resolvedPlantName, parsedData.primarySeason, parsedData.bloomSeason);
-
-                if (LocalDBManager.Instance != null)
-                {
-                    PlantSaveEntry entry = BuildPlantSaveEntry(resolvedPlantName, parsedData);
-                    bool saved = LocalDBManager.Instance.SaveExpandedPlant(entry);
-                    if (!saved)
-                    {
-                        Debug.LogWarning("[GeminiManager] 도감 카드가 가득 차서 이번 식물은 저장되지 않았습니다.");
-                    }
-                    else
-                    {
-                        PlantDictionaryUI dictionaryUI = FindAnyObjectByType<PlantDictionaryUI>(FindObjectsInactive.Include);
-                        if (dictionaryUI != null && dictionaryUI.isActiveAndEnabled)
-                            dictionaryUI.RefreshDictionary();
-                    }
-                }
-                else
-                {
-                    Debug.LogWarning("LocalDBManager 인스턴스를 찾을 수 없습니다.");
-                }
-
-                if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Idle);
-
-                // [TTS 수동 재생용 텍스트 저장]
-                lastSpokenText = CreateSpokenText(resolvedPlantName, parsedData, userQuestion);
-                Debug.Log($"[Gemini] TTS 재생 준비 완료 (사용자가 스피커 버튼 누르면 재생): {lastSpokenText}");
-
-                if (loadSeasonImages)
-                    LoadSeasonalImages(parsedData.scientificName);
-            }
+            HandleParsedResponse(
+                plantName,
+                parsedData,
+                userQuestion,
+                yoloConfidence,
+                loadSeasonImages,
+                requestType,
+                isFallback: false);
         }
         catch (Exception ex)
         {
-            Debug.LogError($"피그마 프로토콜 파싱 에러: {ex.Message}\n원본 수신 데이터: {jsonResponse}");
-            TriggerOfflineFallback(plantName, $"응답 데이터 해석 실패: {ex.Message}");
+            Debug.LogError($"[GeminiManager] 캐릭터 JSON 파싱 실패: {ex.Message}");
+            TriggerOfflineFallback(plantName, requestType, $"응답 데이터 해석 실패: {ex.Message}");
         }
     }
 
-    // TTS 버튼 클릭 시 호출할 함수
+    private void HandleParsedResponse(
+        string requestedPlantName,
+        PlantCharacterResponse parsedData,
+        string userQuestion,
+        float yoloConfidence,
+        bool loadSeasonImages,
+        GeminiRequestType requestType,
+        bool isFallback)
+    {
+        string resolvedPlantName = ResolvePlantName(requestedPlantName, parsedData.plantName, yoloConfidence);
+        parsedData.plantName = resolvedPlantName;
+        PlantContext.UpdateResolvedPlantName(resolvedPlantName);
+
+        bool showDetailCard = GeminiRequestPolicy.ShouldShowDetailCard(requestType);
+        bool saveToDictionary = GeminiRequestPolicy.ShouldSaveToDictionary(
+            requestType,
+            isFallback,
+            resolvedPlantName);
+
+        if (showDetailCard)
+            ApplyDetailCard(resolvedPlantName, parsedData, loadSeasonImages);
+
+        if (saveToDictionary)
+            SaveToDictionary(resolvedPlantName, parsedData);
+
+        lastSpokenText = StripForTts(string.IsNullOrWhiteSpace(parsedData.dialogue)
+            ? CreateSpokenText(resolvedPlantName, parsedData, userQuestion)
+            : parsedData.dialogue);
+
+        if (requestType == GeminiRequestType.Recognition || requestType == GeminiRequestType.Question)
+        {
+            if (CharacterDirector.Instance != null)
+                CharacterDirector.Instance.ApplyCharacterResponse(parsedData, requestType);
+            else if (TTSManager.Instance != null)
+                TTSManager.Instance.Speak(lastSpokenText);
+        }
+
+        if (UIManager.Instance != null)
+            UIManager.Instance.SetUIState(UIManager.AppState.Idle);
+
+        Debug.Log($"[GeminiManager] {requestType} 응답 적용 완료: {resolvedPlantName}, {parsedData.emotion}/{parsedData.animation}");
+    }
+
+    private void ApplyDetailCard(string resolvedPlantName, PlantCharacterResponse parsedData, bool loadSeasonImages)
+    {
+        if (plantInfoCardPanel != null) plantInfoCardPanel.SetActive(true);
+        if (plantDictionaryPanel != null) plantDictionaryPanel.SetActive(false);
+        RefreshOverlayUiState();
+
+        if (plantNameText != null) plantNameText.text = resolvedPlantName;
+
+        if (descriptionText != null && descriptionText == ecologyInfoText)
+        {
+            descriptionText.text = $"<color=#A0A0A0>학명: {parsedData.scientificName}</color>\n" +
+                                   $"<color=#A0A0A0>개화 시기: {parsedData.bloomSeason}</color>\n\n" +
+                                   $"{parsedData.description}\n\n" +
+                                   $"[생태 정보]\n{parsedData.ecologyInfo}";
+        }
+        else
+        {
+            if (scientificNameText != null) scientificNameText.text = parsedData.scientificName;
+            if (bloomSeasonText != null) bloomSeasonText.text = parsedData.bloomSeason;
+            if (descriptionText != null) descriptionText.text = parsedData.description;
+            if (ecologyInfoText != null) ecologyInfoText.text = parsedData.ecologyInfo;
+        }
+
+        if (springText != null) springText.text = parsedData.springInfo;
+        if (summerText != null) summerText.text = parsedData.summerInfo;
+        if (autumnText != null) autumnText.text = parsedData.autumnInfo;
+        if (winterText != null) winterText.text = parsedData.winterInfo;
+
+        UpdateCategoryTag(resolvedPlantName, parsedData.primarySeason, parsedData.bloomSeason);
+        if (loadSeasonImages)
+            LoadSeasonalImages(parsedData.scientificName);
+    }
+
+    private void SaveToDictionary(string resolvedPlantName, PlantCharacterResponse parsedData)
+    {
+        if (LocalDBManager.Instance == null)
+        {
+            Debug.LogWarning("LocalDBManager 인스턴스를 찾을 수 없습니다.");
+            return;
+        }
+
+        if (LocalDBManager.Instance.ContainsPlant(resolvedPlantName))
+        {
+            Debug.Log($"[GeminiManager] '{resolvedPlantName}'은 이미 도감에 있어 중복 저장하지 않습니다.");
+            return;
+        }
+
+        PlantSaveEntry entry = BuildPlantSaveEntry(resolvedPlantName, parsedData);
+        bool saved = LocalDBManager.Instance.SaveExpandedPlant(entry);
+        if (!saved)
+        {
+            Debug.LogWarning("[GeminiManager] 도감 카드가 가득 차서 이번 식물은 저장되지 않았습니다.");
+            return;
+        }
+
+        PlantDictionaryUI dictionaryUI = FindAnyObjectByType<PlantDictionaryUI>(FindObjectsInactive.Include);
+        if (dictionaryUI != null && dictionaryUI.isActiveAndEnabled)
+            dictionaryUI.RefreshDictionary();
+    }
+
     public void PlayTTS()
     {
         if (TTSManager.Instance != null && !string.IsNullOrEmpty(lastSpokenText))
@@ -694,7 +854,7 @@ public class GeminiManager : MonoBehaviour
         }
     }
 
-    private PlantSaveEntry BuildPlantSaveEntry(string plantName, PlantParsedData parsedData)
+    private PlantSaveEntry BuildPlantSaveEntry(string plantName, PlantCharacterResponse parsedData)
     {
         return new PlantSaveEntry
         {
@@ -721,25 +881,18 @@ public class GeminiManager : MonoBehaviour
         return Convert.ToBase64String(PlantContext.LastCapturedJpgBytes);
     }
 
-    private string CreateSpokenText(string plantName, PlantParsedData data, string userQuestion)
+    private string CreateSpokenText(string plantName, PlantCharacterResponse data, string userQuestion)
     {
-        // 사용자가 화면(Plant_Info_Card_Panel)에서 보는 정보 위주로 깔끔하게 구성
         string rawText = $"{plantName}에 대해 알려줄게. {data.description} {data.ecologyInfo}";
-
-        // TTS 엔진이 특수기호나 마크다운(별표 등)을 그대로 읽지 않도록 필터링
-        string cleanText = rawText.Replace("*", "").Replace("#", "").Replace("\n", " ");
-        cleanText = System.Text.RegularExpressions.Regex.Replace(cleanText, "<.*?>", string.Empty); // HTML 태그 제거
+        string cleanText = StripForTts(rawText);
 
         if (cleanText.Length > 200)
-        {
             cleanText = cleanText.Substring(0, 197) + "...";
-        }
 
         return cleanText;
     }
 
     #region 계절별 이미지 동적 로딩 (위키미디어 연동 + 계절 플레이스홀더 폴백)
-
 
     public void LoadSeasonalImages(string scientificName)
     {
@@ -748,13 +901,12 @@ public class GeminiManager : MonoBehaviour
         if (string.IsNullOrEmpty(scientificName) || scientificName.Contains("미발견"))
             return;
 
-        // 괄호 안의 과명 제거 (예: "Forsythia koreana (물푸레나무과)" -> "Forsythia koreana")
         string cleanName = scientificName;
         int parenIndex = cleanName.IndexOf('(');
         if (parenIndex >= 0)
             cleanName = cleanName.Substring(0, parenIndex).Trim();
 
-        StartCoroutine(SearchAndLoadSeasonImage("Spring_Slot", cleanName + " spring",  springPlaceholder));
+        StartCoroutine(SearchAndLoadSeasonImage("Spring_Slot", cleanName + " spring", springPlaceholder));
         StartCoroutine(SearchAndLoadSeasonImage("Summer_Slot", cleanName + " summer", summerPlaceholder));
         StartCoroutine(SearchAndLoadSeasonImage("Autumn_Slot", cleanName + " autumn", autumnPlaceholder));
         StartCoroutine(SearchAndLoadSeasonImage("Winter_Slot", cleanName + " winter", winterPlaceholder));
@@ -768,9 +920,6 @@ public class GeminiManager : MonoBehaviour
         ApplyPlaceholder("Winter_Slot", winterPlaceholder);
     }
 
-    /// <summary>
-    /// 슬롯에 계절 플레이스홀더를 적용. placeholder가 null이면 기존 sprite 유지.
-    /// </summary>
     private void ApplyPlaceholder(string slotName, Sprite placeholder)
     {
         Image img = FindSeasonImage(slotName);
@@ -788,11 +937,9 @@ public class GeminiManager : MonoBehaviour
             {
                 if (child.name == slotName)
                 {
-                    // 1. 슬롯 오브젝트 자체에 Image 컴포넌트가 있으면 반환
                     Image selfImg = child.GetComponent<Image>();
                     if (selfImg != null) return selfImg;
 
-                    // 2. 자식들 중에서 첫 번째 Image 컴포넌트를 찾아 반환
                     Image childImg = child.GetComponentInChildren<Image>(true);
                     if (childImg != null) return childImg;
                 }
@@ -801,13 +948,8 @@ public class GeminiManager : MonoBehaviour
         return null;
     }
 
-    /// <summary>
-    /// 위키미디어에서 계절 이미지를 검색해 로드. 실패하거나 이미지 파일이 아니면
-    /// 해당 계절의 귀여운 플레이스홀더를 대신 표시.
-    /// </summary>
     private IEnumerator SearchAndLoadSeasonImage(string slotName, string query, Sprite fallbackSprite)
     {
-        // 1. 위키미디어 공용 검색 API (이미지 파일 네임스페이스 6, jpg/png 키워드 추가)
         string searchQuery = query + " filetype:jpg OR filetype:png";
         string searchUrl = "https://commons.wikimedia.org/w/api.php?action=query&list=search" +
                            "&srnamespace=6&format=json&utf8=1&srsearch=" + Uri.EscapeDataString(searchQuery);
@@ -832,7 +974,6 @@ public class GeminiManager : MonoBehaviour
                 yield break;
             }
 
-            // 2. 이미지 정보 API로 실제 다운로드 URL 획득
             string infoUrl = "https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo" +
                              "&iiprop=url&format=json&titles=" + Uri.EscapeDataString(fileTitle);
 
@@ -856,7 +997,6 @@ public class GeminiManager : MonoBehaviour
                     yield break;
                 }
 
-                // 3. 이미지 파일 여부 검증 (PDF, SVG 등 비이미지 파일 필터링)
                 string urlLower = imageUrl.ToLower();
                 bool isValidImage = urlLower.EndsWith(".jpg") || urlLower.EndsWith(".jpeg") ||
                                     urlLower.EndsWith(".png") || urlLower.EndsWith(".webp");
@@ -867,7 +1007,6 @@ public class GeminiManager : MonoBehaviour
                     yield break;
                 }
 
-                // 4. 실제 이미지 텍스처 다운로드
                 using (UnityWebRequest imgReq = UnityWebRequestTexture.GetTexture(imageUrl))
                 {
                     imgReq.SetRequestHeader("User-Agent", "AR_Nature_Guides/1.0");
@@ -904,9 +1043,7 @@ public class GeminiManager : MonoBehaviour
             int start = titleIdx + 9;
             int end = json.IndexOf("\"", start);
             if (end > start)
-            {
                 return json.Substring(start, end - start);
-            }
         }
         titleIdx = json.IndexOf("\"title\": \"");
         if (titleIdx >= 0)
@@ -914,9 +1051,7 @@ public class GeminiManager : MonoBehaviour
             int start = titleIdx + 10;
             int end = json.IndexOf("\"", start);
             if (end > start)
-            {
                 return json.Substring(start, end - start);
-            }
         }
         return null;
     }
@@ -929,9 +1064,7 @@ public class GeminiManager : MonoBehaviour
             int start = urlIdx + 7;
             int end = json.IndexOf("\"", start);
             if (end > start)
-            {
                 return json.Substring(start, end - start);
-            }
         }
         urlIdx = json.IndexOf("\"url\": \"");
         if (urlIdx >= 0)
@@ -939,9 +1072,7 @@ public class GeminiManager : MonoBehaviour
             int start = urlIdx + 8;
             int end = json.IndexOf("\"", start);
             if (end > start)
-            {
                 return json.Substring(start, end - start);
-            }
         }
         return null;
     }
@@ -952,21 +1083,6 @@ public class GeminiManager : MonoBehaviour
     private struct TeacherAnswerData
     {
         public string answer;
-    }
-
-    [Serializable]
-    private struct PlantParsedData
-    {
-        public string plantName; // 제미나이가 이미지 기반 식별한 한글 일반 꽃 이름
-        public string scientificName;
-        public string bloomSeason;
-        public string primarySeason;
-        public string description;
-        public string ecologyInfo;
-        public string springInfo;
-        public string summerInfo;
-        public string autumnInfo;
-        public string winterInfo;
     }
 
     [Serializable] private struct GeminiRequest { public Content[] contents; }

@@ -77,3 +77,6 @@ crash.dmp
 
 # In case you use VR
 OculusAppFramework/
+
+# Local Gemini configuration (Never commit API keys)
+/[Aa]ssets/[Rr]esources/gemini_config.json*

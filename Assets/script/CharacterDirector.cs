@@ -1,44 +1,55 @@
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
-using System.Collections.Generic;
 using YOLOParsing;
 
 /// <summary>
-/// Week 3: YOLO 성공/실패 → AR 캐릭터 · 말풍선 · 채팅 패널 라우팅 허브.
+/// Week 4: 인식, Gemini, 캐릭터 UI, TTS 상태를 하나로 연결하는 라우팅 허브.
 /// </summary>
 [DefaultExecutionOrder(100)]
 public class CharacterDirector : MonoBehaviour
 {
+    public enum CharacterState
+    {
+        Hidden,
+        Idle,
+        Detected,
+        Thinking,
+        Speaking,
+        Success,
+        Fail,
+        Error
+    }
+
+    public const string CrewExplorer = "탐험대원";
+    public const string CrewSprout = "새싹 요정";
+    public const string CrewDetective = "식물 탐정";
+
     public static CharacterDirector Instance { get; private set; }
+    public CharacterState CurrentState { get; private set; } = CharacterState.Hidden;
+    public string LastDialogue { get; private set; } = string.Empty;
 
     [Header("Detection Settings")]
     [SerializeField] private float successConfidenceThreshold = 0.4f;
     [SerializeField] private float detectionTimeoutSeconds = 3f;
     [SerializeField] private float reannounceSeconds = 8f;
 
-    [Header("Dummy Korean Messages")]
-    [SerializeField] private string[] successMessages = new string[]
+    [Header("Local Messages")]
+    [SerializeField] private string thinkingMessage = "잠깐만! 이 식물을 살펴보고 있어...";
+    [SerializeField] private string[] failMessages =
     {
-        "찾았어!",
-        "우와, 예쁜 꽃이다!",
-        "이 식물 알아!",
-        "신기하다"
-    };
-
-    [SerializeField] private string[] failMessages = new string[]
-    {
-        "잘 안 보여. 다시 비춰볼래?",
-        "어디 있지?",
-        "가까이 가볼까?",
-        "빛이 부족한가봐"
+        "음~ 돋보기로 봐도 잘 안 보여! 꽃이 화면 가운데 오도록 다시 비춰줄래?",
+        "사건 현장 조사 중! 식물에 조금 더 가까이 다가가 볼까?",
+        "단서가 부족해! 꽃이 잘 보이게 밝은 곳에서 다시 비춰줘!"
     };
 
     private float lastDetectionTime;
     private bool isWatchingForTimeout;
-    private string lastAnnouncedPlant = string.Empty;
-    private bool lastAnnounceWasFail;
-    private float lastAnnounceTime = -999f;
+    private readonly RecognitionRequestGate recognitionRequestGate = new RecognitionRequestGate();
+    private bool ttsEventsSubscribed;
+    private bool awaitingCharacterSpeech;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -52,18 +63,26 @@ public class CharacterDirector : MonoBehaviour
 
     private void Start()
     {
+        EnsureSpeechBubble();
+        TrySubscribeTtsEvents();
+        SetState(CharacterState.Idle);
+
         if (Application.isEditor)
             CreateEditorTestButtons();
     }
 
     private void OnDestroy()
     {
+        UnsubscribeTtsEvents();
         if (Instance == this)
             Instance = null;
     }
 
     private void Update()
     {
+        if (!ttsEventsSubscribed)
+            TrySubscribeTtsEvents();
+
         if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.MainExplore)
             return;
 
@@ -74,135 +93,313 @@ public class CharacterDirector : MonoBehaviour
         }
     }
 
+    public bool IsDetectionAccepted(float confidence)
+    {
+        return confidence >= successConfidenceThreshold;
+    }
+
     /// <summary>
-    /// YOLO 감지 성공 시 호출.
+    /// PlantContext와 크롭 이미지가 확정된 다음 호출한다.
     /// </summary>
     public void OnDetectSuccess(string plantName, float confidence)
     {
         lastDetectionTime = Time.time;
         isWatchingForTimeout = false;
 
-        if (CharacterARPresenter.Instance != null)
-            CharacterARPresenter.Instance.ShowSuccess();
-
-        string message = GetRandomMessage(successMessages);
-        bool shouldAnnounce = lastAnnounceWasFail ||
-                              plantName != lastAnnouncedPlant ||
-                              Time.time - lastAnnounceTime >= reannounceSeconds;
-
-        if (!shouldAnnounce)
+        if (!IsDetectionAccepted(confidence))
+        {
+            BeginDetectionTimeout();
             return;
+        }
 
-        lastAnnouncedPlant = plantName;
-        lastAnnounceWasFail = false;
-        lastAnnounceTime = Time.time;
+        if (string.IsNullOrWhiteSpace(plantName) || plantName == "알 수 없는 식물")
+        {
+            BeginDetectionTimeout();
+            return;
+        }
 
-        string fullMessage = $"[{plantName}] {message}";
+        if (!recognitionRequestGate.TryAcquire(plantName, Time.time, reannounceSeconds))
+        {
+            Debug.Log($"[CharacterDirector] '{plantName}' 반복 인식 요청 생략");
+            return;
+        }
 
-        if (SpeechBubbleView.Instance != null)
-            SpeechBubbleView.Instance.ShowWithText(message);
+        CharacterChatController.Instance?.SetChatbotOpen(true);
+        SetState(CharacterState.Detected);
+        ShowThinking();
 
-        if (CharacterChatController.Instance != null)
-            CharacterChatController.Instance.AppendLine(fullMessage);
+        if (GeminiManager.Instance == null)
+        {
+            HandleLocalError("GeminiManager를 찾을 수 없어 설명을 시작하지 못했어.");
+            return;
+        }
 
-        Debug.Log($"[CharacterDirector] 감지 성공: {fullMessage} (conf={confidence:F2})");
+        GeminiManager.Instance.RequestCharacterRecognition(plantName, confidence);
+        Debug.Log($"[CharacterDirector] 인식 응답 요청: {plantName} (conf={confidence:F2})");
     }
 
-    /// <summary>
-    /// YOLO 감지 실패 또는 타임아웃 시 호출.
-    /// </summary>
+    public void BeginDetectionTimeout()
+    {
+        if (isWatchingForTimeout)
+            return;
+
+        isWatchingForTimeout = true;
+        lastDetectionTime = Time.time;
+    }
+
+    public void BeginQuestion()
+    {
+        isWatchingForTimeout = false;
+        GeminiManager.Instance?.CancelCharacterRecognition();
+        ShowThinking();
+    }
+
+    public void ApplyCharacterResponse(PlantCharacterResponse response, GeminiRequestType requestType)
+    {
+        if (response == null)
+        {
+            HandleLocalError("답을 정리하지 못했어. 다시 한번 물어봐 줄래?");
+            return;
+        }
+
+        response.ApplySafeDefaults(PlantContext.CurrentPlantName);
+        LastDialogue = response.dialogue;
+
+        ApplyEmotion(response.Emotion);
+        CharacterChatController.Instance?.PlayExpression(response.Animation);
+
+        EnsureSpeechBubble();
+        if (SpeechBubbleView.Instance != null)
+        {
+            SpeechBubbleView.Instance.SetAutoHide(false);
+            SpeechBubbleView.Instance.ShowWithText(LastDialogue);
+        }
+
+        string prefix = $"[{CrewSprout}] ";
+        CharacterChatController.Instance?.AppendLine(prefix + LastDialogue);
+        CharacterARPresenter.Instance?.ShowSprout();
+
+        CharacterChatController.Instance?.SetChatbotOpen(true);
+        SetState(CharacterState.Success);
+        if (TTSManager.Instance != null)
+            SpeakCharacterDialogue(LastDialogue);
+        else
+            CompleteSpeaking();
+    }
+
     public void OnDetectFail()
     {
         lastDetectionTime = Time.time;
         isWatchingForTimeout = false;
-
-        if (CharacterARPresenter.Instance != null)
-            CharacterARPresenter.Instance.ShowFail();
-
-        bool shouldAnnounce = !lastAnnounceWasFail || Time.time - lastAnnounceTime >= reannounceSeconds;
-        if (!shouldAnnounce)
-            return;
-
-        lastAnnouncedPlant = string.Empty;
-        lastAnnounceWasFail = true;
-        lastAnnounceTime = Time.time;
+        GeminiManager.Instance?.CancelCharacterRecognition();
 
         string message = GetRandomMessage(failMessages);
+        LastDialogue = message;
+        SetState(CharacterState.Fail);
 
-        if (SpeechBubbleView.Instance != null)
-            SpeechBubbleView.Instance.ShowWithText(message);
+        CharacterARPresenter.Instance?.ShowDetective();
 
-        if (CharacterChatController.Instance != null)
-            CharacterChatController.Instance.AppendLine($"[안내] {message}");
+        EnsureSpeechBubble();
+        SpeechBubbleView.Instance?.ShowWithText(message);
+        CharacterChatController.Instance?.AppendLine($"[{CrewDetective}] {message}");
 
-        Debug.Log($"[CharacterDirector] 감지 실패: {message}");
+        if (TTSManager.Instance != null)
+            SpeakCharacterDialogue(message);
+    }
+
+    public void ReplayLastDialogue()
+    {
+        if (string.IsNullOrWhiteSpace(LastDialogue))
+            return;
+
+        SpeakCharacterDialogue(LastDialogue);
     }
 
     /// <summary>
-    /// YOLO 결과를 받아서 성공/실패 판정.
+    /// 이전 호출부 호환용. 최고 결과 선택은 YOLOVisualizer에서만 수행한다.
     /// </summary>
     public void ProcessYOLOResults(List<BoundingBoxPrediction> predictions)
     {
-        if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.MainExplore)
-            return;
-
         if (predictions == null || predictions.Count == 0)
-        {
-            BeginTimeoutWatch();
-            return;
-        }
-
-        BoundingBoxPrediction best = predictions[0];
-        for (int i = 1; i < predictions.Count; i++)
-        {
-            if (predictions[i].confidence > best.confidence)
-                best = predictions[i];
-        }
-
-        if (best.confidence >= successConfidenceThreshold)
-        {
-            OnDetectSuccess(GetPlantName(best.classIndex), best.confidence);
-            return;
-        }
-
-        BeginTimeoutWatch();
+            BeginDetectionTimeout();
     }
 
-    /// <summary>
-    /// 홈/새로고침: AR 캐릭터 Hide, 채팅은 Idle 유지(이력 삭제하지 않음).
-    /// </summary>
     public void ResetForHome()
     {
         isWatchingForTimeout = false;
-        lastAnnouncedPlant = string.Empty;
-        lastAnnounceWasFail = false;
-        lastAnnounceTime = -999f;
+        recognitionRequestGate.Reset();
+        LastDialogue = string.Empty;
+        awaitingCharacterSpeech = false;
 
-        if (CharacterARPresenter.Instance != null)
-            CharacterARPresenter.Instance.Hide();
-
-        if (SpeechBubbleView.Instance != null)
-            SpeechBubbleView.Instance.Hide();
+        GeminiManager.Instance?.CancelCharacterRecognition();
+        TTSManager.Instance?.Stop();
+        CharacterChatController.Instance?.StopMotion();
+        SpeechBubbleView.Instance?.Hide();
+        CharacterARPresenter.Instance?.ShowExplorer();
+        SetState(CharacterState.Hidden);
     }
 
-    private void BeginTimeoutWatch()
+    public void ResetToExplorer()
     {
-        if (!isWatchingForTimeout)
+        isWatchingForTimeout = false;
+        recognitionRequestGate.Reset();
+        LastDialogue = string.Empty;
+        awaitingCharacterSpeech = false;
+
+        GeminiManager.Instance?.CancelCharacterRecognition();
+        TTSManager.Instance?.Stop();
+        CharacterChatController.Instance?.StopMotion();
+        CharacterChatController.Instance?.StartIdleMotion();
+        CharacterARPresenter.Instance?.ShowExplorer();
+        SpeechBubbleView.Instance?.Hide();
+        SetState(CharacterState.Idle);
+    }
+
+    private void ShowThinking()
+    {
+        SetState(CharacterState.Thinking);
+        CharacterARPresenter.Instance?.ShowExplorer();
+        CharacterChatController.Instance?.PlayExpression(CharacterAnimation.Think);
+
+        EnsureSpeechBubble();
+        if (SpeechBubbleView.Instance != null)
         {
-            isWatchingForTimeout = true;
-            lastDetectionTime = Time.time;
+            SpeechBubbleView.Instance.SetAutoHide(false);
+            SpeechBubbleView.Instance.ShowWithText(thinkingMessage);
         }
     }
 
-    private string GetPlantName(int classIndex)
+    private void ApplyEmotion(CharacterEmotion emotion)
     {
-        string[] plantLabels = new string[] { "데이지", "민들레", "장미", "해바라기", "튤립" };
-        if (classIndex >= 0 && classIndex < plantLabels.Length)
-            return plantLabels[classIndex];
-        return "알 수 없는 식물";
+        switch (emotion)
+        {
+            case CharacterEmotion.Happy:
+            case CharacterEmotion.Surprised:
+            default:
+                CharacterARPresenter.Instance?.ShowSprout();
+                break;
+            case CharacterEmotion.Sad:
+                CharacterARPresenter.Instance?.ShowDetective();
+                break;
+        }
     }
 
-    private string GetRandomMessage(string[] messages)
+    private void HandleLocalError(string message)
+    {
+        LastDialogue = message;
+        SetState(CharacterState.Error);
+        CharacterARPresenter.Instance?.ShowFail();
+        CharacterChatController.Instance?.StopMotion();
+        CharacterChatController.Instance?.AppendLine($"[안내] {message}");
+
+        EnsureSpeechBubble();
+        SpeechBubbleView.Instance?.ShowWithText(message);
+        SpeakCharacterDialogue(message);
+    }
+
+    private void SetState(CharacterState state)
+    {
+        CurrentState = state;
+        Debug.Log($"[CharacterDirector] 상태 → {state}");
+    }
+
+    private void TrySubscribeTtsEvents()
+    {
+        if (ttsEventsSubscribed || TTSManager.Instance == null)
+            return;
+
+        TTSManager.Instance.OnSpeechStarted += HandleSpeechStarted;
+        TTSManager.Instance.OnSpeechCompleted += HandleSpeechCompleted;
+        TTSManager.Instance.OnSpeechError += HandleSpeechError;
+        ttsEventsSubscribed = true;
+    }
+
+    private void UnsubscribeTtsEvents()
+    {
+        if (!ttsEventsSubscribed || TTSManager.Instance == null)
+            return;
+
+        TTSManager.Instance.OnSpeechStarted -= HandleSpeechStarted;
+        TTSManager.Instance.OnSpeechCompleted -= HandleSpeechCompleted;
+        TTSManager.Instance.OnSpeechError -= HandleSpeechError;
+        ttsEventsSubscribed = false;
+    }
+
+    private void HandleSpeechStarted(string utteranceId)
+    {
+        if (!awaitingCharacterSpeech)
+            return;
+
+        SetState(CharacterState.Speaking);
+        CharacterChatController.Instance?.StartSpeakingMotion();
+        SpeechBubbleView.Instance?.SetAutoHide(false);
+    }
+
+    private void HandleSpeechCompleted(string utteranceId)
+    {
+        if (!awaitingCharacterSpeech)
+            return;
+
+        awaitingCharacterSpeech = false;
+        CompleteSpeaking();
+    }
+
+    private void HandleSpeechError(string utteranceId, string error)
+    {
+        if (!awaitingCharacterSpeech)
+            return;
+
+        awaitingCharacterSpeech = false;
+        Debug.LogWarning($"[CharacterDirector] TTS 오류: {error}");
+        CompleteSpeaking();
+    }
+
+    private void SpeakCharacterDialogue(string dialogue)
+    {
+        if (TTSManager.Instance == null || string.IsNullOrWhiteSpace(dialogue))
+            return;
+
+        // Speak 내부 QUEUE_FLUSH로 이전 완료 이벤트가 먼저 발생할 수 있으므로
+        // 이전 발화를 명시적으로 정리한 뒤 새 발화를 캐릭터 소유로 표시한다.
+        TTSManager.Instance.Stop();
+        awaitingCharacterSpeech = true;
+        TTSManager.Instance.Speak(dialogue);
+    }
+
+    private void CompleteSpeaking()
+    {
+        CharacterChatController.Instance?.StartIdleMotion();
+        // 발화 종료 후에도 마지막 발화 캐릭터(새싹 요정 / 식물 탐정)의 초상화를 화면에 유지한다.
+        SetState(CharacterState.Idle);
+
+        if (SpeechBubbleView.Instance != null)
+            SpeechBubbleView.Instance.SetAutoHide(true, 5f);
+    }
+
+    private static void EnsureSpeechBubble()
+    {
+        RectTransform cluster = CharacterUiCanvas.EnsureCluster();
+        if (cluster == null)
+            return;
+
+        RectTransform anchor = cluster.Find(CharacterARPresenter.AnchorName) as RectTransform;
+        if (anchor == null)
+        {
+            GameObject anchorObject = new GameObject(CharacterARPresenter.AnchorName, typeof(RectTransform));
+            anchorObject.transform.SetParent(cluster, false);
+            anchor = anchorObject.GetComponent<RectTransform>();
+        }
+
+        anchor.anchorMin = new Vector2(0.5f, 0.5f);
+        anchor.anchorMax = new Vector2(0.5f, 0.5f);
+        anchor.pivot = new Vector2(0.5f, 0.5f);
+        anchor.anchoredPosition = new Vector2(0f, 280f);
+        anchor.sizeDelta = new Vector2(560f, 110f);
+
+        SpeechBubbleView.EnsureOnAnchor(anchor);
+    }
+
+    private static string GetRandomMessage(string[] messages)
     {
         if (messages == null || messages.Length == 0)
             return string.Empty;
@@ -212,7 +409,22 @@ public class CharacterDirector : MonoBehaviour
     [ContextMenu("Test Success Detection")]
     public void TestSuccessDetection()
     {
+        PlantContext.SetCurrentPlant("튤립", 0.95f);
         OnDetectSuccess("튤립", 0.95f);
+    }
+
+    [ContextMenu("Test Character JSON")]
+    public void TestCharacterResponse()
+    {
+        PlantCharacterResponse response = new PlantCharacterResponse
+        {
+            plantName = "튤립",
+            dialogue = "야호! 튤립을 찾았구나! 봄바람이 불 때 알록달록 피어나는 꽃이야.",
+            emotion = "happy",
+            animation = "wave"
+        };
+        response.ApplySafeDefaults("튤립");
+        ApplyCharacterResponse(response, GeminiRequestType.Recognition);
     }
 
     [ContextMenu("Test Fail Detection")]
@@ -227,25 +439,31 @@ public class CharacterDirector : MonoBehaviour
         if (cluster == null)
             return;
 
-        Transform old = cluster.Find("Week3_Editor_Test_Buttons");
+        Transform old = cluster.Find("Week4_Editor_Test_Buttons");
         if (old != null)
             Object.Destroy(old.gameObject);
 
-        GameObject root = new GameObject("Week3_Editor_Test_Buttons", typeof(RectTransform));
+        GameObject root = new GameObject("Week4_Editor_Test_Buttons", typeof(RectTransform));
         root.transform.SetParent(cluster, false);
 
         RectTransform rootRect = root.GetComponent<RectTransform>();
         rootRect.anchorMin = new Vector2(0.5f, 0.5f);
         rootRect.anchorMax = new Vector2(0.5f, 0.5f);
         rootRect.pivot = new Vector2(0.5f, 0.5f);
-        rootRect.anchoredPosition = new Vector2(0f, 160f);
-        rootRect.sizeDelta = new Vector2(260f, 130f);
+        rootRect.anchoredPosition = new Vector2(-80f, 771f);
+        rootRect.sizeDelta = new Vector2(480f, 60f);
 
-        CreateTestButton(root.transform, "Btn_Test_Success", "찾았어! 테스트", new Vector2(0f, 32f), TestSuccessDetection);
-        CreateTestButton(root.transform, "Btn_Test_Fail", "실패 테스트", new Vector2(0f, -32f), TestFailDetection);
+        CreateTestButton(root.transform, "Btn_Test_Success", "Gemini 요청", new Vector2(-160f, 0f), TestSuccessDetection);
+        CreateTestButton(root.transform, "Btn_Test_Response", "가짜 JSON", Vector2.zero, TestCharacterResponse);
+        CreateTestButton(root.transform, "Btn_Test_Fail", "실패 테스트", new Vector2(160f, 0f), TestFailDetection);
     }
 
-    private static void CreateTestButton(Transform parent, string objectName, string label, Vector2 anchoredPos, UnityEngine.Events.UnityAction onClick)
+    private static void CreateTestButton(
+        Transform parent,
+        string objectName,
+        string label,
+        Vector2 anchoredPos,
+        UnityEngine.Events.UnityAction onClick)
     {
         GameObject buttonObj = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(Button));
         buttonObj.transform.SetParent(parent, false);
@@ -255,7 +473,7 @@ public class CharacterDirector : MonoBehaviour
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = anchoredPos;
-        rect.sizeDelta = new Vector2(240f, 52f);
+        rect.sizeDelta = new Vector2(150f, 54f);
 
         Image image = buttonObj.GetComponent<Image>();
         image.color = new Color(0.18f, 0.55f, 0.32f, 0.92f);
@@ -274,7 +492,7 @@ public class CharacterDirector : MonoBehaviour
         textRect.offsetMax = Vector2.zero;
 
         tmp.text = label;
-        tmp.fontSize = 22f;
+        tmp.fontSize = 18f;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.color = Color.white;
         tmp.raycastTarget = false;

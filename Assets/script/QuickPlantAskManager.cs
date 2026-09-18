@@ -247,6 +247,13 @@ public class QuickPlantAskManager : MonoBehaviour
         if (UIManager.Instance != null)
             UIManager.Instance.SetUIState(UIManager.AppState.Processing);
 
-        GeminiManager.Instance.AskPlantQuick(plantName, question);
+        if (CharacterChatController.Instance != null)
+        {
+            CharacterChatController.Instance.SubmitUserQuestion(question, QuestionSource.QuickButton, plantName);
+        }
+        else
+        {
+            GeminiManager.Instance.AskPlantQuick(plantName, question);
+        }
     }
 }

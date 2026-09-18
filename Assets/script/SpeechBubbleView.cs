@@ -60,11 +60,16 @@ public class SpeechBubbleView : MonoBehaviour
     /// </summary>
     public static SpeechBubbleView EnsureOnAnchor(RectTransform parent)
     {
-        if (Instance != null)
-            return Instance;
-
         if (parent == null)
             return null;
+
+        if (Instance != null)
+        {
+            if (Instance.transform.parent != parent)
+                Instance.transform.SetParent(parent, false);
+            ApplyBubbleLayout(Instance.GetComponent<RectTransform>());
+            return Instance;
+        }
 
         Transform existing = parent.Find("SpeechBubble");
         if (existing != null)
@@ -118,11 +123,11 @@ public class SpeechBubbleView : MonoBehaviour
         if (rect == null)
             return;
 
-        rect.anchorMin = new Vector2(0.5f, 1f);
-        rect.anchorMax = new Vector2(0.5f, 1f);
-        rect.pivot = new Vector2(0.5f, 0f);
-        rect.anchoredPosition = new Vector2(0f, 8f);
-        rect.sizeDelta = new Vector2(220f, 80f);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
     }
 
     public void SetText(string text)
@@ -161,5 +166,6 @@ public class SpeechBubbleView : MonoBehaviour
     {
         autoHide = enabled;
         autoHideDuration = duration;
+        hideTimer = enabled && isVisible ? autoHideDuration : 0f;
     }
 }

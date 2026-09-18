@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
@@ -24,14 +25,14 @@ public class DemoFeatureBootstrap : MonoBehaviour
 
     private void Awake()
     {
-        EnsureComponent<QuickPlantAskManager>();
-        EnsureComponent<BottomNavVisibilityManager>();
-        EnsureComponent<TeacherProfilePanelManager>();
-        EnsureAccuracyEvaluator();
-        EnsureAccuracyLabel();
-        
-        // Week 3: 캐릭터 시스템 자동 부착
-        EnsureWeek3CharacterSystem();
+        // Week 3: 캐릭터 시스템 우선 부착 (최우선 실행)
+        try { EnsureWeek3CharacterSystem(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] 캐릭터 시스템 부착 오류: {ex}"); }
+
+        try { EnsureComponent<QuickPlantAskManager>(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] QuickPlantAskManager 부착 오류: {ex}"); }
+        try { EnsureComponent<BottomNavVisibilityManager>(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] BottomNavVisibilityManager 부착 오류: {ex}"); }
+        try { EnsureComponent<TeacherProfilePanelManager>(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] TeacherProfilePanelManager 부착 오류: {ex}"); }
+        try { EnsureAccuracyEvaluator(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] AccuracyEvaluator 부착 오류: {ex}"); }
+        try { EnsureAccuracyLabel(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] AccuracyLabel 부착 오류: {ex}"); }
     }
     
     private void EnsureWeek3CharacterSystem()
@@ -90,14 +91,18 @@ public class DemoFeatureBootstrap : MonoBehaviour
         rt.anchoredPosition = new Vector2(0f, -12f);
 
         TextMeshProUGUI tmp = labelObj.GetComponent<TextMeshProUGUI>();
-        TMP_FontAsset font = Resources.Load<TMP_FontAsset>("MaplestoryBoldSDF");
-        if (font != null)
-            tmp.font = font;
-        tmp.fontSize = 16f;
-        tmp.alignment = TextAlignmentOptions.Center;
-        tmp.color = new Color(0.17f, 0.37f, 0.18f, 1f);
-        tmp.text = Application.isEditor
-            ? "YOLO 벤치마크 준비 중..."
-            : "YOLO 대기 중 (촬영 후 표시)";
+        if (tmp != null)
+        {
+            TMP_FontAsset font = Resources.Load<TMP_FontAsset>("MaplestoryBoldSDF");
+            if (font != null)
+                tmp.font = font;
+            tmp.fontSize = 16f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = new Color(0.17f, 0.37f, 0.18f, 1f);
+            tmp.raycastTarget = false;
+            tmp.text = Application.isEditor
+                ? "YOLO 벤치마크 준비 중..."
+                : "YOLO 대기 중 (촬영 후 표시)";
+        }
     }
 }

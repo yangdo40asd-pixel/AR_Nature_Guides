@@ -96,6 +96,13 @@ public class STTManager : MonoBehaviour
             return;
         }
 
+        // TTS가 말하고 있는 도중 마이크를 누르면 TTS를 즉시 정지해 음성 충돌을 방지한다 (W5-B-2).
+        if (TTSManager.Instance != null && TTSManager.Instance.IsSpeaking)
+        {
+            Debug.Log("[STT] 발화 중인 TTS 중지");
+            TTSManager.Instance.Stop();
+        }
+
         // 음성 질문이 들어가는 시점의 식물 이미지 프레임 캡처
         PlantContext.CaptureCurrentFrame();
 
@@ -118,9 +125,16 @@ public class STTManager : MonoBehaviour
             if (TeacherProfilePanelManager.Instance != null)
                 TeacherProfilePanelManager.Instance.SetStatusListening();
         }
-        else if (UIManager.Instance != null)
+        else
         {
-            UIManager.Instance.SetUIState(UIManager.AppState.Listening);
+            if (UIManager.Instance != null)
+                UIManager.Instance.SetUIState(UIManager.AppState.Listening);
+
+            if (CharacterChatController.Instance != null)
+            {
+                CharacterChatController.Instance.SetChatbotOpen(true);
+                CharacterChatController.Instance.SetInputText("듣고 있어요... 🎙️");
+            }
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -129,6 +143,11 @@ public class STTManager : MonoBehaviour
         {
             isListening = false;
             Debug.LogError("[STT] 마이크 권한이 없어 녹음을 시작할 수 없습니다.");
+            if (CharacterChatController.Instance != null)
+            {
+                CharacterChatController.Instance.SetInputText(string.Empty);
+                CharacterChatController.Instance.AppendLine("<color=#FF5555>[안내] 마이크 권한이 거부되었습니다. 스마트폰 설정에서 허용해주세요.</color>");
+            }
             if (UIManager.Instance != null) 
             {
                 UIManager.Instance.UpdateListeningText("<color=#FF0000>마이크 권한이 거부되었습니다.\n스마트폰 설정에서 마이크 권한을 허용해주세요.</color>");
@@ -140,6 +159,11 @@ public class STTManager : MonoBehaviour
         if (speechRecognizer == null)
         {
             isListening = false;
+            if (CharacterChatController.Instance != null)
+            {
+                CharacterChatController.Instance.SetInputText(string.Empty);
+                CharacterChatController.Instance.AppendLine("<color=#FF5555>[안내] 기기에서 음성 인식 엔진을 찾을 수 없습니다.</color>");
+            }
             if (UIManager.Instance != null) UIManager.Instance.UpdateListeningText("<color=#FF0000>기기에서 음성 인식 엔진을 찾을 수 없습니다.\nGoogle 앱이 설치되어 있는지 확인해주세요.</color>");
             return;
         }
@@ -158,6 +182,11 @@ public class STTManager : MonoBehaviour
                 _mainThreadActions.Enqueue(() =>
                 {
                     isListening = false;
+                    if (CharacterChatController.Instance != null)
+                    {
+                        CharacterChatController.Instance.SetInputText(string.Empty);
+                        CharacterChatController.Instance.AppendLine($"<color=#FF5555>[안내] 마이크 초기화 실패: {errorMsg}</color>");
+                    }
                     if (UIManager.Instance != null) 
                     {
                         UIManager.Instance.UpdateListeningText($"<color=#FF0000>마이크 초기화 실패:\n{errorMsg}</color>");
@@ -311,10 +340,14 @@ public class STTManager : MonoBehaviour
                 return;
             }
 
-            // 부분 인식 결과 화면에 실시간 표시
-            if (!isFinal && UIManager.Instance != null && !string.IsNullOrWhiteSpace(text))
+            // 부분 인식 결과 화면 및 챗봇에 실시간 표시
+            if (!isFinal && !string.IsNullOrWhiteSpace(text))
             {
-                UIManager.Instance.UpdateListeningText(text);
+                if (CharacterChatController.Instance != null)
+                    CharacterChatController.Instance.SetInputText(text);
+
+                if (UIManager.Instance != null)
+                    UIManager.Instance.UpdateListeningText(text);
             }
 
             if (isFinal)
@@ -328,6 +361,8 @@ public class STTManager : MonoBehaviour
                 if (string.IsNullOrWhiteSpace(finalText) || finalText.Length < 2)
                 {
                     Debug.LogWarning("[STT] 인식 결과가 너무 짧습니다. 다시 시도해 주세요.");
+                    if (CharacterChatController.Instance != null)
+                        CharacterChatController.Instance.SetInputText(string.Empty);
                     if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Idle);
                     return;
                 }
@@ -337,7 +372,12 @@ public class STTManager : MonoBehaviour
                 // [UI 연동 추가]: 상태를 'AI 분석 중'으로 변경
                 if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Processing);
 
-                if (GeminiManager.Instance != null)
+                if (CharacterChatController.Instance != null)
+                {
+                    CharacterChatController.Instance.SetInputText(finalText);
+                    CharacterChatController.Instance.SubmitUserQuestion(finalText, QuestionSource.Speech);
+                }
+                else if (GeminiManager.Instance != null)
                 {
                     // PlantContext에서 현재 YOLO가 인식한 식물 이름을 가져온다.
                     string plantName = PlantContext.HasCurrentPlant 
@@ -377,7 +417,12 @@ public class STTManager : MonoBehaviour
                 
                 if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Processing);
 
-                if (GeminiManager.Instance != null)
+                if (CharacterChatController.Instance != null)
+                {
+                    CharacterChatController.Instance.SetInputText(lastRecognizedText);
+                    CharacterChatController.Instance.SubmitUserQuestion(lastRecognizedText, QuestionSource.Speech);
+                }
+                else if (GeminiManager.Instance != null)
                 {
                     string plantName = PlantContext.HasCurrentPlant ? PlantContext.CurrentPlantName : "알 수 없는 식물";
                     Debug.Log($"[STT] Gemini 호출 → 식물: {plantName}, 질문: {lastRecognizedText}");
@@ -393,6 +438,11 @@ public class STTManager : MonoBehaviour
                 TeacherProfilePanelManager.Instance?.SetProcessing(false);
                 TeacherProfilePanelManager.Instance?.OnTeacherError("음성을 잘 못 들었어요. 다시 말해줄래?");
                 return;
+            }
+
+            if (CharacterChatController.Instance != null)
+            {
+                CharacterChatController.Instance.SetInputText(string.Empty);
             }
 
             if (UIManager.Instance != null) 

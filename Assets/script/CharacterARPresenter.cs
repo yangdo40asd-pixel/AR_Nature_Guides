@@ -50,6 +50,10 @@ public class CharacterARPresenter : MonoBehaviour
             CharacterChatController.Instance.SetPortraitIdle();
     }
 
+    public void ShowExplorer() => ShowIdle();
+    public void ShowSprout() => ShowSuccess();
+    public void ShowDetective() => ShowFail();
+
     public void Hide()
     {
         currentState = CharacterState.Hidden;

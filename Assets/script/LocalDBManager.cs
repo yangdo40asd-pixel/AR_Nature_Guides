@@ -25,7 +25,10 @@ public class LocalDBManager : MonoBehaviour
         }
         else
         {
-            Destroy(gameObject);
+            if (Application.isPlaying)
+                Destroy(gameObject);
+            else
+                DestroyImmediate(gameObject);
         }
     }
 
@@ -79,6 +82,39 @@ public class LocalDBManager : MonoBehaviour
                 count++;
         }
         return count;
+    }
+
+    public bool ContainsPlant(string plantName)
+    {
+        if (string.IsNullOrWhiteSpace(plantName))
+            return false;
+
+        database.EnsureSlotCapacity();
+        for (int i = 0; i < PlantDictionaryConfig.MaxCardSlots; i++)
+        {
+            PlantSaveEntry entry = database.cardSlots[i];
+            if (entry != null && entry.isFilled &&
+                string.Equals(entry.plantName, plantName, StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    public List<string> GetDiscoveredPlantSummaryList()
+    {
+        database.EnsureSlotCapacity();
+        List<string> list = new List<string>();
+        for (int i = 0; i < PlantDictionaryConfig.MaxCardSlots; i++)
+        {
+            PlantSaveEntry entry = database.cardSlots[i];
+            if (entry != null && entry.isFilled && !string.IsNullOrWhiteSpace(entry.plantName))
+            {
+                string dateInfo = string.IsNullOrEmpty(entry.discoveredDate) ? "" : $"({entry.discoveredDate} 발견)";
+                list.Add($"{entry.plantName}{dateInfo}");
+            }
+        }
+        return list;
     }
 
     public PlantDatabase GetDatabase()

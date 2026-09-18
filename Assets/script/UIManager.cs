@@ -45,48 +45,21 @@ public class UIManager : MonoBehaviour
 
         if (statusMessageText != null) statusMessageText.text = string.Empty;
 
+        // 구 UI(Status_Feedback_Panel, Voice_Search_Panel)는 캐릭터 및 챗봇으로 통합되어 영구 비활성화
+        if (voiceSearchPanel != null && voiceSearchPanel.activeSelf) voiceSearchPanel.SetActive(false);
+        if (statusFeedbackPanel != null && statusFeedbackPanel.activeSelf) statusFeedbackPanel.SetActive(false);
+
         switch (state)
         {
             case AppState.Idle:
-                if (voiceSearchPanel != null) voiceSearchPanel.SetActive(true);
-                if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(false);
                 break;
 
             case AppState.Listening:
-                if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
-                if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
-
                 GameObject bottomNotice = SceneObjectFinder.Find("Bottom_Notice_Panel");
-                if (bottomNotice != null) bottomNotice.SetActive(false);
-
-                string listeningMessage = "주변 식물에 대해 자유롭게 질문해 보세요...\n<color=#FF5555>● 녹음 중</color>";
-
-                if (PlantContext.HasCurrentPlant && PlantContext.CurrentPlantName != "알 수 없는 식물")
-                {
-                    listeningMessage = $"<color=#55FF55>{PlantContext.CurrentPlantName}</color> 에 대해 질문해 보세요!\n" +
-                                       "<color=#FF5555>● 녹음 중</color>";
-                }
-                else
-                {
-                    listeningMessage = "주변 식물이나 사진에 대해 무엇이든 질문해 보세요!\n" +
-                                       "<color=#FF5555>● 녹음 중</color>";
-                }
-
-                if (statusMessageText != null) statusMessageText.text = listeningMessage;
+                if (bottomNotice != null && bottomNotice.activeSelf) bottomNotice.SetActive(false);
                 break;
 
             case AppState.Processing:
-                if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
-                if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
-
-                string processingMessage = "AI 선생님이 답변을 준비하고 있습니다.\n잠시만 기다려 주세요...";
-
-                if (PlantContext.HasCurrentPlant && PlantContext.CurrentPlantName != "알 수 없는 식물")
-                {
-                    processingMessage = $"{PlantContext.CurrentPlantName}에 대해 AI 선생님이 생각 중이에요...\n잠시만 기다려 주세요...";
-                }
-
-                if (statusMessageText != null) statusMessageText.text = processingMessage;
                 break;
         }
     }
@@ -113,6 +86,8 @@ public class UIManager : MonoBehaviour
         if (ARFrameProvider.Instance != null)
             ARFrameProvider.Instance.ResumeCamera();
 
+        CharacterDirector.Instance?.ResetToExplorer();
+
         AppScreenFlow.NavigateTo(AppScreenFlow.Screen.MainExplore);
     }
 
@@ -130,6 +105,9 @@ public class UIManager : MonoBehaviour
             if (panelObj != null)
                 statusFeedbackPanel = panelObj;
         }
+
+        if (statusFeedbackPanel != null)
+            statusFeedbackPanel.SetActive(false);
 
         if (statusMessageText == null)
         {
@@ -150,6 +128,7 @@ public class UIManager : MonoBehaviour
 
         if (voiceSearchPanel != null)
         {
+            voiceSearchPanel.SetActive(false);
             Image panelImage = voiceSearchPanel.GetComponent<Image>();
             if (panelImage != null)
                 panelImage.raycastTarget = false;

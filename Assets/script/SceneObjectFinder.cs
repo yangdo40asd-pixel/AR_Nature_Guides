@@ -12,22 +12,38 @@ public static class SceneObjectFinder
         if (string.IsNullOrEmpty(objectName))
             return null;
 
-        GameObject active = GameObject.Find(objectName);
-        if (active != null)
-            return active;
+        Scene scene = SceneManager.GetActiveScene();
+        if (!scene.isLoaded)
+            return null;
 
-        foreach (GameObject obj in Resources.FindObjectsOfTypeAll<GameObject>())
+        GameObject[] roots = scene.GetRootGameObjects();
+        if (roots == null)
+            return null;
+
+        for (int i = 0; i < roots.Length; i++)
         {
-            if (obj == null || obj.name != objectName)
-                continue;
+            GameObject found = FindRecursive(roots[i].transform, objectName);
+            if (found != null)
+                return found;
+        }
 
-            if (!obj.scene.IsValid() || obj.scene != SceneManager.GetActiveScene())
-                continue;
+        return null;
+    }
 
-            if ((obj.hideFlags & HideFlags.HideInHierarchy) != 0)
-                continue;
+    private static GameObject FindRecursive(Transform current, string targetName)
+    {
+        if (current == null)
+            return null;
 
-            return obj;
+        if (current.name == targetName)
+            return current.gameObject;
+
+        int childCount = current.childCount;
+        for (int i = 0; i < childCount; i++)
+        {
+            GameObject found = FindRecursive(current.GetChild(i), targetName);
+            if (found != null)
+                return found;
         }
 
         return null;

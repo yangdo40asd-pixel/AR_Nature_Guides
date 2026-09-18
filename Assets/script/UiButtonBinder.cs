@@ -50,8 +50,35 @@ public static class UiButtonBinder
         
         Bind("Btn_AR", () =>
         {
-            Debug.Log("[Week3] Btn_AR 비활성화됨. 캐릭터 시스템이 YOLO 결과에 자동으로 반응합니다.");
+            if (CharacterChatController.Instance != null)
+            {
+                CharacterChatController.Instance.ToggleVisibility();
+                Debug.Log($"[UI] 챗봇 버튼(Btn_AR) 클릭 → 챗봇 {(CharacterChatController.Instance.IsChatbotOpen ? "표시" : "숨김")}");
+            }
         });
+
+        GameObject btnArObj = SceneObjectFinder.Find("Btn_AR");
+        if (btnArObj != null)
+        {
+            // 기존 자식 오브젝트(3D 큐브 아이콘 등) 완전 삭제
+            for (int i = btnArObj.transform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = btnArObj.transform.GetChild(i);
+                child.gameObject.SetActive(false);
+                Object.Destroy(child.gameObject);
+            }
+
+            Image btnImg = btnArObj.GetComponent<Image>();
+            if (btnImg != null)
+            {
+                Sprite chatbotIcon = Resources.Load<Sprite>("icon_chatbot");
+                if (chatbotIcon != null)
+                {
+                    btnImg.sprite = chatbotIcon;
+                    btnImg.preserveAspect = true;
+                }
+            }
+        }
     }
 
     private static void BindInfoCard()
@@ -70,7 +97,9 @@ public static class UiButtonBinder
 
         Bind("Btn_Speaker", () =>
         {
-            if (GeminiManager.Instance != null)
+            if (CharacterDirector.Instance != null && !string.IsNullOrWhiteSpace(CharacterDirector.Instance.LastDialogue))
+                CharacterDirector.Instance.ReplayLastDialogue();
+            else if (GeminiManager.Instance != null)
                 GeminiManager.Instance.PlayTTS();
         });
     }

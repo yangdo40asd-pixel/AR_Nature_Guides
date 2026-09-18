@@ -14,7 +14,6 @@ public static class MainScreenHudController
         "Btn_Gallery_Open",
         "Btn_Refresh",
         "Btn_Menu_Leaf",
-        "Status_Feedback_Panel",
         "Text_Accuracy",
     };
 
@@ -22,6 +21,9 @@ public static class MainScreenHudController
     {
         "Plant_Status_Bubble",
         "Bottom_Notice_Panel",
+        "Status_Feedback_Panel",
+        "Voice_Search_Panel",
+        "STT_Trigger_Button",
     };
 
     private static bool m_IsHudHidden;
@@ -73,6 +75,7 @@ public static class MainScreenHudController
         if (voicePanel == null)
             return;
 
+        voicePanel.SetActive(false);
         Image panelImage = voicePanel.GetComponent<Image>();
         if (panelImage != null)
             panelImage.raycastTarget = false;

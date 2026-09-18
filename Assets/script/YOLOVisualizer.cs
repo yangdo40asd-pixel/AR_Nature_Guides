@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using System.Collections.Generic;
 using YOLOParsing;
 using TMPro; // TextMeshPro 제어를 위한 네임스페이스 추가
@@ -6,9 +7,6 @@ using UnityEngine.XR.ARFoundation; // ARRaycast용
 
 public class YOLOVisualizer : MonoBehaviour
 {
-    [Header("식물 라벨 데이터베이스")]
-    [SerializeField] private string[] plantLabels = new string[] { "데이지", "민들레", "장미", "해바라기", "튤립" };
-
     [Header("UI 렌더링 설정")]
     [SerializeField] private Canvas arUiCanvas;
     [SerializeField] private GameObject boxPrefab;
@@ -16,6 +14,7 @@ public class YOLOVisualizer : MonoBehaviour
     [SerializeField] private TMP_FontAsset maplestoryBoldFont;
 
     private List<GameObject> m_ActiveInstantiatedUI = new List<GameObject>();
+    private List<GameObject> active2DBoxes = new List<GameObject>();
     private List<ARRaycastHit> raycastHits = new List<ARRaycastHit>();
 
     private GameObject plantStatusBubble;
@@ -23,8 +22,6 @@ public class YOLOVisualizer : MonoBehaviour
     private GameObject plantDictionaryPanel;
     private GameObject plantInfoCardPanel;
     
-    private string lastSpokenPlantName = ""; // 자동 TTS 중복 발화 방지용
-
     private void Awake()
     {
         maplestoryBoldFont = ResolveMaplestoryBoldFont();
@@ -93,12 +90,6 @@ public class YOLOVisualizer : MonoBehaviour
     {
         ClearActiveUI();
 
-        // Week 3: CharacterDirector에 결과 전달
-        if (CharacterDirector.Instance != null)
-        {
-            CharacterDirector.Instance.ProcessYOLOResults(predictions);
-        }
-
         if (predictions == null || predictions.Count == 0)
         {
             // YOLO 미검출이어도 캡처/갤러리 텍스처가 있으면 Gemini·빠른 질문 파이프라인 유지
@@ -109,6 +100,8 @@ public class YOLOVisualizer : MonoBehaviour
                 PlantContext.SetCurrentPlant("알 수 없는 식물", 0f);
             else
                 PlantContext.Clear();
+
+            CharacterDirector.Instance?.BeginDetectionTimeout();
             
             KeepNoticePanelsInactive();
             return;
@@ -145,34 +138,44 @@ public class YOLOVisualizer : MonoBehaviour
             }
         }
 
-        // 현재 감지된 식물 업데이트 (struct라 null 불가)
-        if (hasBest)
+        // Week 4: 최고 결과 선택 → PlantContext/크롭 확정 → 캐릭터 알림 순서를 보장한다.
+        if (hasBest && PlantCatalog.TryGetLabel(best.classIndex, out string bestPlantName))
         {
-            if (best.classIndex >= 0 && best.classIndex < plantLabels.Length)
+            bool accepted = CharacterDirector.Instance == null ||
+                            CharacterDirector.Instance.IsDetectionAccepted(best.confidence);
+            if (accepted)
             {
-                string plantName = plantLabels[best.classIndex];
-                float confidence = best.confidence;
-                
-                // [자동 TTS] 이전에 말한 식물과 다른 새 식물이 인식되었을 때만 한 번 발화
-                if (plantName != lastSpokenPlantName && TTSManager.Instance != null)
-                {
-                    lastSpokenPlantName = plantName;
-                    TTSManager.Instance.Speak($"{plantName}를 발견했어요!");
-                }
-                
-                PlantContext.SetCurrentPlant(plantName, confidence, best.rect);
-                YoloAccuracyReport.SetLiveDetection(plantName, confidence);
+                PlantContext.SetCurrentPlant(bestPlantName, best.confidence, best.rect);
+                YoloAccuracyReport.SetLiveDetection(bestPlantName, best.confidence);
                 UpdateAccuracyLabel();
 
+                CharacterDirector.Instance?.OnDetectSuccess(bestPlantName, best.confidence);
                 KeepNoticePanelsInactive();
             }
+            else
+            {
+                PlantContext.SetCurrentPlant("알 수 없는 식물", best.confidence);
+                CharacterDirector.Instance?.BeginDetectionTimeout();
+            }
         }
+        else
+        {
+            PlantContext.SetCurrentPlant("알 수 없는 식물", 0f);
+            CharacterDirector.Instance?.BeginDetectionTimeout();
+        }
+
+        RectTransform container2D = Get2DBoxContainer();
 
         foreach (var pred in predictions)
         {
-            if (pred.classIndex >= plantLabels.Length || pred.classIndex < 0) continue;
+            if (!PlantCatalog.TryGetLabel(pred.classIndex, out string plantName))
+                continue;
 
-            string plantName = plantLabels[pred.classIndex];
+            // 2D 스크린 공간 바운딩 박스 & 뱃지 렌더링 (카메라 화면 직관적 시각화)
+            if (container2D != null)
+            {
+                Spawn2DScreenBox(container2D, plantName, pred);
+            }
 
             // 갤러리 이미지 열람 중이면 AR 공간 평면이 없으므로 AR Raycast 및 3D UI 생성을 생략합니다.
             if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
@@ -268,6 +271,122 @@ public class YOLOVisualizer : MonoBehaviour
             }
         }
         m_ActiveInstantiatedUI.Clear();
+
+        Clear2DBoxes();
+    }
+
+    private void Clear2DBoxes()
+    {
+        for (int i = active2DBoxes.Count - 1; i >= 0; i--)
+        {
+            if (active2DBoxes[i] != null)
+            {
+                Destroy(active2DBoxes[i]);
+            }
+        }
+        active2DBoxes.Clear();
+    }
+
+    private RectTransform Get2DBoxContainer()
+    {
+        Canvas canvas = CharacterUiCanvas.Ensure();
+        if (canvas == null) return null;
+
+        Transform container = canvas.transform.Find("YOLO_2D_Box_Container");
+        if (container != null)
+            return container.GetComponent<RectTransform>();
+
+        GameObject go = new GameObject("YOLO_2D_Box_Container", typeof(RectTransform));
+        go.transform.SetParent(canvas.transform, false);
+        go.transform.SetAsFirstSibling(); // 캐릭터 채팅창 뒤에 배치하여 자연스럽게 오버레이
+
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        return rt;
+    }
+
+    private void Spawn2DScreenBox(RectTransform container, string plantName, BoundingBoxPrediction pred)
+    {
+        if (container == null) return;
+
+        // YOLO 640x640 정규화 좌표 계산 (0.0 ~ 1.0)
+        float normLeft = Mathf.Clamp01(pred.rect.x / 640f);
+        float normTop = Mathf.Clamp01(pred.rect.y / 640f);
+        float normWidth = Mathf.Clamp01(pred.rect.width / 640f);
+        float normHeight = Mathf.Clamp01(pred.rect.height / 640f);
+
+        float anchorMinX = normLeft;
+        float anchorMaxX = Mathf.Clamp01(normLeft + normWidth);
+        float anchorMinY = Mathf.Clamp01(1f - (normTop + normHeight));
+        float anchorMaxY = Mathf.Clamp01(1f - normTop);
+
+        GameObject boxRoot = new GameObject($"Box_{plantName}", typeof(RectTransform));
+        boxRoot.transform.SetParent(container, false);
+        active2DBoxes.Add(boxRoot);
+
+        RectTransform boxRt = boxRoot.GetComponent<RectTransform>();
+        boxRt.anchorMin = new Vector2(anchorMinX, anchorMinY);
+        boxRt.anchorMax = new Vector2(anchorMaxX, anchorMaxY);
+        boxRt.offsetMin = Vector2.zero;
+        boxRt.offsetMax = Vector2.zero;
+
+        // 테두리 4선 (상, 하, 좌, 우)
+        Color borderColor = new Color(0.2f, 0.88f, 0.38f, 0.92f); // 산뜻한 자연 연두색
+        float borderThickness = 4f;
+
+        CreateBorderEdge(boxRoot.transform, "BorderTop", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, borderThickness), borderColor);
+        CreateBorderEdge(boxRoot.transform, "BorderBottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, borderThickness), borderColor);
+        CreateBorderEdge(boxRoot.transform, "BorderLeft", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(borderThickness, 0f), borderColor);
+        CreateBorderEdge(boxRoot.transform, "BorderRight", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(borderThickness, 0f), borderColor);
+
+        // 상단 식물 이름 & 신뢰도 뱃지 태그
+        GameObject badgeObj = new GameObject("Badge", typeof(RectTransform), typeof(Image));
+        badgeObj.transform.SetParent(boxRoot.transform, false);
+        Image badgeImg = badgeObj.GetComponent<Image>();
+        badgeImg.color = new Color(0.12f, 0.18f, 0.22f, 0.88f);
+        badgeImg.raycastTarget = false;
+
+        RectTransform badgeRt = badgeObj.GetComponent<RectTransform>();
+        badgeRt.anchorMin = new Vector2(0f, 1f);
+        badgeRt.anchorMax = new Vector2(0f, 1f);
+        badgeRt.pivot = new Vector2(0f, 0f);
+        badgeRt.anchoredPosition = new Vector2(0f, 4f);
+        badgeRt.sizeDelta = new Vector2(190f, 38f);
+
+        GameObject badgeTextObj = new GameObject("BadgeText", typeof(RectTransform), typeof(TextMeshProUGUI));
+        badgeTextObj.transform.SetParent(badgeObj.transform, false);
+        TextMeshProUGUI badgeText = badgeTextObj.GetComponent<TextMeshProUGUI>();
+        if (maplestoryBoldFont != null) badgeText.font = maplestoryBoldFont;
+        badgeText.fontSize = 17f;
+        badgeText.color = Color.white;
+        badgeText.alignment = TextAlignmentOptions.Center;
+        badgeText.text = $"🌼 {plantName} {(pred.confidence * 100f):F0}%";
+        badgeText.raycastTarget = false;
+
+        RectTransform textRt = badgeTextObj.GetComponent<RectTransform>();
+        textRt.anchorMin = Vector2.zero;
+        textRt.anchorMax = Vector2.one;
+        textRt.offsetMin = new Vector2(6f, 2f);
+        textRt.offsetMax = new Vector2(-6f, -2f);
+    }
+
+    private static void CreateBorderEdge(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 sizeDelta, Color color)
+    {
+        GameObject edge = new GameObject(name, typeof(RectTransform), typeof(Image));
+        edge.transform.SetParent(parent, false);
+        Image img = edge.GetComponent<Image>();
+        img.color = color;
+        img.raycastTarget = false;
+
+        RectTransform rt = edge.GetComponent<RectTransform>();
+        rt.anchorMin = anchorMin;
+        rt.anchorMax = anchorMax;
+        rt.pivot = pivot;
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = sizeDelta;
     }
 
     private void UpdateAccuracyLabel()
@@ -298,7 +417,10 @@ public class YOLOVisualizer : MonoBehaviour
     private void OnDisable()
     {
         ClearActiveUI();
-        KeepNoticePanelsInactive();
+        if (plantStatusBubble != null)
+            plantStatusBubble.SetActive(false);
+        if (bottomNoticePanel != null)
+            bottomNoticePanel.SetActive(false);
     }
 
     private void KeepNoticePanelsInactive()
