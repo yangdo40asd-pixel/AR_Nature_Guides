@@ -55,9 +55,10 @@ public class LocalDBManager : MonoBehaviour
         if (string.IsNullOrEmpty(newEntry.discoveredDate))
             newEntry.discoveredDate = DateTime.Now.ToString("MM.dd");
 
+        var previous = database.cardSlots[targetSlot];
         database.cardSlots[targetSlot] = newEntry;
-
-        PersistDatabase();
+        try { PersistDatabase(); }
+        catch { database.cardSlots[targetSlot] = previous; throw; }
         Debug.Log($"[로컬 DB] 슬롯 {targetSlot + 1}번 카드에 '{newEntry.plantName}' 저장 완료.");
         return true;
     }
@@ -74,14 +75,7 @@ public class LocalDBManager : MonoBehaviour
     public int GetFilledSlotCount()
     {
         database.EnsureSlotCapacity();
-        int count = 0;
-        for (int i = 0; i < PlantDictionaryConfig.MaxCardSlots; i++)
-        {
-            PlantSaveEntry entry = database.cardSlots[i];
-            if (entry != null && entry.isFilled)
-                count++;
-        }
-        return count;
+        return ExplorerProgress.Count(database.cardSlots);
     }
 
     public bool ContainsPlant(string plantName)
@@ -172,17 +166,7 @@ public class LocalDBManager : MonoBehaviour
         if (legacy?.collectedPlants == null || legacy.collectedPlants.Count == 0)
             return;
 
-        int slot = 0;
-        foreach (PlantSaveEntry legacyEntry in legacy.collectedPlants)
-        {
-            if (slot >= PlantDictionaryConfig.MaxCardSlots)
-                break;
-
-            legacyEntry.isFilled = true;
-            legacyEntry.slotIndex = slot;
-            database.cardSlots[slot] = legacyEntry;
-            slot++;
-        }
+        int slot = database.ImportLegacy(legacy.collectedPlants);
 
         PersistDatabase();
         Debug.Log($"[로컬 DB] 구버전 데이터 {slot}건을 슬롯 방식으로 마이그레이션했습니다.");

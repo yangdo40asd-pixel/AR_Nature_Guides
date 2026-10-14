@@ -21,7 +21,6 @@ public class QuickPlantAskManager : MonoBehaviour
     [Header("폰트")]
     [SerializeField] private TMP_FontAsset maplestoryBoldFont;
 
-    private bool m_QuickButtonsVisible = true;
     private GameObject plantDictionaryPanel;
     private GameObject plantInfoCardPanel;
 
@@ -53,7 +52,7 @@ public class QuickPlantAskManager : MonoBehaviour
 
     public void RefreshVisibility()
     {
-        SetButtonsVisible(IsMainExploreScreen());
+        SetButtonsVisible(false); // Suggestions are part of the dedicated Chat screen.
     }
 
     private void ResolveOverlayPanels()
@@ -77,11 +76,8 @@ public class QuickPlantAskManager : MonoBehaviour
 
     public void SetButtonsVisible(bool visible)
     {
-        if (m_QuickButtonsVisible == visible)
-            return;
-
-        m_QuickButtonsVisible = visible;
-
+        // Apply even if the requested value is unchanged: Start may resolve/create the
+        // actual buttons after AppScreenFlow has already requested hidden state.
         if (btnAskDandelion != null)
             btnAskDandelion.gameObject.SetActive(visible);
         if (btnAskRose != null)
@@ -242,14 +238,13 @@ public class QuickPlantAskManager : MonoBehaviour
 
         Debug.Log($"[QuickPlantAsk] '{plantName}' 빠른 질문: {question}");
 
-        SetButtonsVisible(false);
-
         if (UIManager.Instance != null)
             UIManager.Instance.SetUIState(UIManager.AppState.Processing);
 
         if (CharacterChatController.Instance != null)
         {
             CharacterChatController.Instance.SubmitUserQuestion(question, QuestionSource.QuickButton, plantName);
+            RefreshVisibility();
         }
         else
         {

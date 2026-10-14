@@ -57,7 +57,23 @@ public class PlantDatabase
 
     public void EnsureSlotCapacity()
     {
+        if (cardSlots == null) cardSlots = new List<PlantSaveEntry>();
         while (cardSlots.Count < PlantDictionaryConfig.MaxCardSlots)
             cardSlots.Add(PlantSaveEntry.CreateEmpty(cardSlots.Count));
+    }
+
+    public int ImportLegacy(IEnumerable<PlantSaveEntry> entries)
+    {
+        EnsureSlotCapacity();
+        if (ExplorerProgress.Count(cardSlots) > 0 || entries == null) return 0;
+        int slot = 0;
+        foreach (var entry in entries)
+        {
+            if (entry == null) continue;
+            if (slot >= PlantDictionaryConfig.MaxCardSlots) break;
+            entry.isFilled = true; entry.slotIndex = slot;
+            cardSlots[slot++] = entry;
+        }
+        return slot;
     }
 }

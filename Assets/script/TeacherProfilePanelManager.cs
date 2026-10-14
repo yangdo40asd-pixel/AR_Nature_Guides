@@ -68,26 +68,8 @@ public class TeacherProfilePanelManager : MonoBehaviour
 
     public void Show()
     {
-        EnsurePanelBuilt();
-        if (panelRoot == null)
-            return;
-
-        ApplyFullLayout();
-
-        CloseOtherScreens();
-        MainScreenHudController.HideForOverlay();
-
-        if (QuickPlantAskManager.Instance != null)
-            QuickPlantAskManager.Instance.SetButtonsVisible(false);
-
-        panelRoot.SetActive(true);
-        panelRoot.transform.SetAsLastSibling();
-        m_IsVisible = true;
-
-        if (TTSManager.Instance != null)
-            TTSManager.Instance.Speak("안녕! 나는 자연 선생님이야. 마이크 버튼을 누르고 궁금한 걸 말해봐!");
-
-        RefreshBottomNavigation();
+        // Legacy entry point routes to the explorer profile, not a second chatbot.
+        AppScreenFlow.ShowTeacherProfile();
     }
 
     public void Hide()
@@ -125,10 +107,19 @@ public class TeacherProfilePanelManager : MonoBehaviour
 
     public void SetProcessing(bool processing)
     {
+        IsProcessing = processing;
         if (!m_IsVisible)
             return;
 
         SetStatus(processing ? "선생님이 답을 준비하고 있어요..." : string.Empty);
+    }
+
+    public bool IsProcessing { get; private set; }
+
+    public void CancelListening()
+    {
+        ClearPartialUserRow();
+        SetProcessing(false);
     }
 
     public void SetStatusListening()
@@ -136,7 +127,17 @@ public class TeacherProfilePanelManager : MonoBehaviour
         if (!m_IsVisible)
             return;
 
-        SetStatus("듣고 있어요...");
+        SetListeningFeedback(true);
+        SetStatus("듣고 있어요... 다시 누르면 취소돼요.");
+    }
+
+    public void SetListeningFeedback(bool listening)
+    {
+        if (micButton == null) return;
+        var label = micButton.GetComponentInChildren<TextMeshProUGUI>();
+        if (label != null) label.text = listening ? "취소" : "말하기";
+        if (micButton.image != null)
+            micButton.image.color = listening ? new Color(0.8f, 0.22f, 0.2f) : new Color(0.17f, 0.55f, 0.28f, 0.95f);
     }
 
     public void OnTeacherAnswerReceived(string answer)
@@ -486,7 +487,7 @@ public class TeacherProfilePanelManager : MonoBehaviour
         micButton.onClick.AddListener(() =>
         {
             if (STTManager.Instance != null)
-                STTManager.Instance.StartSpeechRecognition();
+                STTManager.Instance.ToggleSpeechRecognition();
         });
     }
 

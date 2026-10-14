@@ -21,6 +21,7 @@ public class TTSManager : MonoBehaviour
     private string currentUtteranceId;
     private int utteranceSequence;
     private Coroutine editorSpeechCoroutine;
+    private float speechDeadline;
 
     private void Awake()
     {
@@ -43,6 +44,12 @@ public class TTSManager : MonoBehaviour
     {
         while (mainThreadActions.TryDequeue(out Action action))
             action?.Invoke();
+        if (IsSpeaking && Time.realtimeSinceStartup > speechDeadline)
+        {
+            string expiredId = currentUtteranceId;
+            Stop();
+            RaiseSpeechError(expiredId, "음성 재생 완료 신호를 받지 못해 재생을 종료했습니다.");
+        }
     }
 
     private void InitializeNativeTTS()
@@ -120,6 +127,7 @@ public class TTSManager : MonoBehaviour
         Stop();
         string utteranceId = $"character_{++utteranceSequence}";
         currentUtteranceId = utteranceId;
+        speechDeadline = Time.realtimeSinceStartup + Mathf.Clamp(text.Length * 0.35f + 15f, 20f, 180f);
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (!isInitialized || ttsObject == null)
@@ -164,7 +172,10 @@ public class TTSManager : MonoBehaviour
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (ttsObject != null && IsSpeaking)
-            ttsObject.Call<int>("stop");
+        {
+            try { ttsObject.Call<int>("stop"); }
+            catch (Exception ex) { Debug.LogWarning($"[TTS] 네이티브 중단 실패: {ex.Message}"); }
+        }
 #else
         if (editorSpeechCoroutine != null)
         {

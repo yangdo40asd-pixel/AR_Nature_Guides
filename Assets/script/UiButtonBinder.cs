@@ -52,7 +52,7 @@ public static class UiButtonBinder
         {
             if (CharacterChatController.Instance != null)
             {
-                CharacterChatController.Instance.ToggleVisibility();
+                AppScreenFlow.OpenChat();
                 Debug.Log($"[UI] 챗봇 버튼(Btn_AR) 클릭 → 챗봇 {(CharacterChatController.Instance.IsChatbotOpen ? "표시" : "숨김")}");
             }
         });
@@ -60,14 +60,6 @@ public static class UiButtonBinder
         GameObject btnArObj = SceneObjectFinder.Find("Btn_AR");
         if (btnArObj != null)
         {
-            // 기존 자식 오브젝트(3D 큐브 아이콘 등) 완전 삭제
-            for (int i = btnArObj.transform.childCount - 1; i >= 0; i--)
-            {
-                Transform child = btnArObj.transform.GetChild(i);
-                child.gameObject.SetActive(false);
-                Object.Destroy(child.gameObject);
-            }
-
             Image btnImg = btnArObj.GetComponent<Image>();
             if (btnImg != null)
             {
@@ -92,12 +84,14 @@ public static class UiButtonBinder
         Bind("STT_Trigger_Button", () =>
         {
             if (STTManager.Instance != null)
-                STTManager.Instance.StartSpeechRecognition();
+                STTManager.Instance.ToggleSpeechRecognition();
         });
 
         Bind("Btn_Speaker", () =>
         {
-            if (CharacterDirector.Instance != null && !string.IsNullOrWhiteSpace(CharacterDirector.Instance.LastDialogue))
+            if (AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.PlantDetail)
+                TTSManager.Instance?.Speak(NatureScreens.DetailSpeech(AppScreenFlow.SelectedDetail));
+            else if (CharacterDirector.Instance != null && !string.IsNullOrWhiteSpace(CharacterDirector.Instance.LastDialogue))
                 CharacterDirector.Instance.ReplayLastDialogue();
             else if (GeminiManager.Instance != null)
                 GeminiManager.Instance.PlayTTS();
@@ -125,6 +119,8 @@ public static class UiButtonBinder
             return;
         }
 
+        for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+            button.onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(onClick);
     }

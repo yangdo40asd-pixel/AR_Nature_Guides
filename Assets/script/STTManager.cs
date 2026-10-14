@@ -9,12 +9,22 @@ public class STTManager : MonoBehaviour
 
     [Header("STT 실시간 인식 상태")]
     public string lastRecognizedText = "";
-    public bool isListening = false;
+    public volatile bool isListening = false;
 
     private AndroidJavaObject speechRecognizer;
     private AndroidJavaObject recognizerIntent;
     private RecognitionListenerProxy listenerProxy;
     private AndroidJavaObject mainActivity;
+    private volatile int listeningSession;
+    private AppScreenFlow.Screen listeningScreen;
+    private Coroutine editorRecognitionCoroutine;
+    private float listeningDeadline;
+
+    public void ToggleSpeechRecognition()
+    {
+        if (isListening) StopSpeechRecognition();
+        else StartSpeechRecognition();
+    }
 
     private void Awake()
     {
@@ -72,7 +82,7 @@ public class STTManager : MonoBehaviour
                 recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extra.PARTIAL_RESULTS", true); // 실시간 인식 켜기
                 recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extras.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS", 3000); // 말이 완전히 끝난 후 대기 시간 (3초)
                 recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extras.SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS", 3000); // 멈칫할 때 대기 시간 (3초)
-                
+
                 Debug.Log("안드로이드 순정 STT 시스템 초기화 완료.");
             }));
         }
@@ -87,7 +97,8 @@ public class STTManager : MonoBehaviour
     /// </summary>
     public void StartSpeechRecognition()
     {
-        if (isListening) return;
+        if (isListening || AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.Chat) return;
+        if (CharacterDirector.Instance != null && CharacterDirector.Instance.IsAwaitingResponse) return;
 
         // 정확성 및 예외 대비: 컴포넌트나 게임 오브젝트가 비활성 상태이면 코루틴 구동 불가하므로 사전 차단
         if (!isActiveAndEnabled)
@@ -107,6 +118,9 @@ public class STTManager : MonoBehaviour
         PlantContext.CaptureCurrentFrame();
 
         isListening = true;
+        listeningDeadline = Time.realtimeSinceStartup + 30f;
+        int session = ++listeningSession;
+        listeningScreen = AppScreenFlow.CurrentScreen;
         lastRecognizedText = "";
 
         // 현재 어떤 식물에 대해 질문하는지 확인 (중요!)
@@ -120,35 +134,34 @@ public class STTManager : MonoBehaviour
             Debug.Log($"[STT] 현재 인식된 식물: {PlantContext.CurrentPlantName} 에 대해 질문합니다.");
         }
 
-        if (TeacherProfilePanelManager.IsVisible)
-        {
-            if (TeacherProfilePanelManager.Instance != null)
-                TeacherProfilePanelManager.Instance.SetStatusListening();
-        }
-        else
-        {
+
             if (UIManager.Instance != null)
                 UIManager.Instance.SetUIState(UIManager.AppState.Listening);
 
             if (CharacterChatController.Instance != null)
             {
-                CharacterChatController.Instance.SetChatbotOpen(true);
+                CharacterChatController.Instance.RefreshVisibility();
+                CharacterChatController.Instance.SetListeningFeedback(true);
                 CharacterChatController.Instance.SetInputText("듣고 있어요... 🎙️");
+                if (CharacterDirector.Instance != null)
+                    CharacterDirector.Instance.StartListening();
+                else
+                    CharacterChatController.Instance.StartListeningMotion();
             }
-        }
+
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         // 실제 녹음 시작 전 마이크 권한 재검증
         if (!Permission.HasUserAuthorizedPermission(Permission.Microphone))
         {
-            isListening = false;
+            EndListening();
             Debug.LogError("[STT] 마이크 권한이 없어 녹음을 시작할 수 없습니다.");
             if (CharacterChatController.Instance != null)
             {
                 CharacterChatController.Instance.SetInputText(string.Empty);
                 CharacterChatController.Instance.AppendLine("<color=#FF5555>[안내] 마이크 권한이 거부되었습니다. 스마트폰 설정에서 허용해주세요.</color>");
             }
-            if (UIManager.Instance != null) 
+            if (UIManager.Instance != null)
             {
                 UIManager.Instance.UpdateListeningText("<color=#FF0000>마이크 권한이 거부되었습니다.\n스마트폰 설정에서 마이크 권한을 허용해주세요.</color>");
                 // 3초 후 Idle 상태로 복귀하는 코루틴 호출 (UIManager 내부 구조에 따라 즉시 복귀할 수도 있음)
@@ -158,7 +171,7 @@ public class STTManager : MonoBehaviour
 
         if (speechRecognizer == null)
         {
-            isListening = false;
+            EndListening();
             if (CharacterChatController.Instance != null)
             {
                 CharacterChatController.Instance.SetInputText(string.Empty);
@@ -172,6 +185,15 @@ public class STTManager : MonoBehaviour
         {
             try
             {
+                if (session != listeningSession || !isListening)
+                    return;
+                // 인식기마다 세션이 고정된 리스너를 사용해 이전 콜백을 격리한다.
+                speechRecognizer.Call("cancel");
+                speechRecognizer.Call("destroy");
+                using (AndroidJavaClass recognizerClass = new AndroidJavaClass("android.speech.SpeechRecognizer"))
+                    speechRecognizer = recognizerClass.CallStatic<AndroidJavaObject>("createSpeechRecognizer", mainActivity);
+                listenerProxy = new RecognitionListenerProxy(this, session);
+                speechRecognizer.Call("setRecognitionListener", listenerProxy);
                 speechRecognizer.Call("startListening", recognizerIntent);
                 Debug.Log("안드로이드 네이티브 STT 수신 시작");
             }
@@ -181,13 +203,15 @@ public class STTManager : MonoBehaviour
                 Debug.LogError($"[STT] 녹음 시작 실패: {errorMsg}");
                 _mainThreadActions.Enqueue(() =>
                 {
-                    isListening = false;
+                    if (session != listeningSession)
+                        return;
+                    EndListening();
                     if (CharacterChatController.Instance != null)
                     {
                         CharacterChatController.Instance.SetInputText(string.Empty);
                         CharacterChatController.Instance.AppendLine($"<color=#FF5555>[안내] 마이크 초기화 실패: {errorMsg}</color>");
                     }
-                    if (UIManager.Instance != null) 
+                    if (UIManager.Instance != null)
                     {
                         UIManager.Instance.UpdateListeningText($"<color=#FF0000>마이크 초기화 실패:\n{errorMsg}</color>");
                     }
@@ -197,19 +221,19 @@ public class STTManager : MonoBehaviour
 #else
         // [에디터 테스트 가상 분기]: 실기기가 아닐 때 3초 후 가상 결과 전달 및 AI 분석 실행
         Debug.LogWarning("[플랫폼_시뮬레이터] 가상 음성 인식을 시작합니다. (3초 대기)");
-        StartCoroutine(EditorTestRoutine());
+        editorRecognitionCoroutine = StartCoroutine(EditorTestRoutine(session));
 #endif
     }
 
     /// <summary>
     /// 에디터 환경에서 UI 흐름 검증을 위한 가상 지연 코루틴 (안드로이드 네이티브 콜백 OnNativeResults 모방)
-    /// 
+    ///
     /// 개선점:
     /// - PlantContext에 현재 인식된 식물이 있으면 그 식물을 사용
     /// - 다양한 아이 질문 샘플을 사용 (항상 같은 문장만 나오지 않게)
     /// - 실제 STT 흐름과 비슷하게 테스트 가능하도록 만듦
     /// </summary>
-    private System.Collections.IEnumerator EditorTestRoutine()
+    private System.Collections.IEnumerator EditorTestRoutine(int session)
     {
         // 에디터에서는 식물이 인식되지 않은 상태를 가정할 수 있으므로, 테스트를 위해 기본 식물 설정
         if (!PlantContext.HasCurrentPlant)
@@ -232,7 +256,7 @@ public class STTManager : MonoBehaviour
         };
 
         string selectedQuestion = testQuestions[UnityEngine.Random.Range(0, testQuestions.Length)];
-        
+
         // 3초 동안 타이핑되듯 부분 결과 시뮬레이션
         float duration = 3f;
         float elapsed = 0f;
@@ -241,32 +265,44 @@ public class STTManager : MonoBehaviour
             elapsed += Time.deltaTime;
             int charCount = Mathf.FloorToInt((elapsed / duration) * selectedQuestion.Length);
             string partial = selectedQuestion.Substring(0, charCount);
-            OnNativeResults(partial, false);
+            OnNativeResults(partial, false, session);
             yield return null;
         }
 
-        if (TeacherProfilePanelManager.IsVisible)
-        {
-            if (TeacherProfilePanelManager.Instance != null)
-            {
-                TeacherProfilePanelManager.Instance.ConfirmUserSpeech(selectedQuestion);
-                TeacherProfilePanelManager.Instance.SetProcessing(true);
-            }
-
-            if (GeminiManager.Instance != null)
-                GeminiManager.Instance.RequestTeacherConversation(selectedQuestion);
-            yield break;
-        }
-
-        OnNativeResults(selectedQuestion, true);
+        editorRecognitionCoroutine = null;
+        OnNativeResults(selectedQuestion, true, session);
     }
 
     /// <summary>
     /// 음성인식을 명시적으로 중단하는 인터페이스
     /// </summary>
+    private void EndListening()
+    {
+        isListening = false;
+        CharacterChatController.Instance?.SetListeningFeedback(false);
+
+
+        if (CharacterDirector.Instance != null)
+            CharacterDirector.Instance.StopListening();
+        else
+            CharacterChatController.Instance?.StartIdleMotion();
+
+        UIManager.Instance?.SetUIState(UIManager.AppState.Idle);
+    }
+
     public void StopSpeechRecognition()
     {
-        if (!isListening) return;
+        bool wasListening = isListening;
+        ++listeningSession;
+        if (editorRecognitionCoroutine != null)
+        {
+            StopCoroutine(editorRecognitionCoroutine);
+            editorRecognitionCoroutine = null;
+        }
+        EndListening();
+        lastRecognizedText = string.Empty;
+        CharacterChatController.Instance?.SetInputText(string.Empty);
+        if (!wasListening) return;
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (speechRecognizer == null)
@@ -274,10 +310,11 @@ public class STTManager : MonoBehaviour
             isListening = false;
             return;
         }
+        AndroidJavaObject recognizerToCancel = speechRecognizer;
         mainActivity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
         {
-            speechRecognizer.Call("stopListening");
-            isListening = false;
+            try { recognizerToCancel.Call("cancel"); }
+            catch (Exception ex) { Debug.LogWarning($"[STT] 네이티브 취소 실패: {ex.Message}"); }
             Debug.Log("안드로이드 네이티브 STT 수신 중지");
         }));
 #else
@@ -291,54 +328,36 @@ public class STTManager : MonoBehaviour
 
     private void Update()
     {
+        if (isListening && Time.realtimeSinceStartup > listeningDeadline)
+        {
+            StopSpeechRecognition();
+            CharacterChatController.Instance?.AppendLine("[안내] 음성 입력을 종료했어. 마이크를 눌러 다시 말해줄래?");
+        }
         while (_mainThreadActions.TryDequeue(out var action))
         {
             action?.Invoke();
         }
     }
 
-    public void OnNativeResults(string text, bool isFinal)
+    private bool IsCurrentSession(int session)
     {
-        _mainThreadActions.Enqueue(() => 
+        return NatureQuestionGate.AcceptSpeech(isListening, session, listeningSession, (int)AppScreenFlow.CurrentScreen, (int)listeningScreen);
+    }
+
+    public void OnNativeResults(string text, bool isFinal, int session = -1)
+    {
+        int callbackSession = session < 0 ? listeningSession : session;
+        _mainThreadActions.Enqueue(() =>
         {
+            if (!IsCurrentSession(callbackSession))
+                return;
             // 안드로이드가 마지막에 빈칸을 보낼 경우를 대비해, 빈칸이 아닐 때만 덮어씀
             if (!string.IsNullOrWhiteSpace(text))
             {
                 lastRecognizedText = text;
             }
-            
-            if (TeacherProfilePanelManager.IsVisible)
-            {
-                if (!isFinal)
-                {
-                    if (!string.IsNullOrWhiteSpace(text) && TeacherProfilePanelManager.Instance != null)
-                        TeacherProfilePanelManager.Instance.UpdatePartialSpeech(text);
-                    return;
-                }
 
-                isListening = false;
-                string teacherFinalText = string.IsNullOrWhiteSpace(text) ? lastRecognizedText : text;
 
-                if (string.IsNullOrWhiteSpace(teacherFinalText) || teacherFinalText.Length < 2)
-                {
-                    Debug.LogWarning("[STT] 인식 결과가 너무 짧습니다. 다시 시도해 주세요.");
-                    if (TeacherProfilePanelManager.Instance != null)
-                        TeacherProfilePanelManager.Instance.SetProcessing(false);
-                    return;
-                }
-
-                Debug.Log($"[STT 선생님 화면 최종 문장]: {teacherFinalText}");
-
-                if (TeacherProfilePanelManager.Instance != null)
-                {
-                    TeacherProfilePanelManager.Instance.ConfirmUserSpeech(teacherFinalText);
-                    TeacherProfilePanelManager.Instance.SetProcessing(true);
-                }
-
-                if (GeminiManager.Instance != null)
-                    GeminiManager.Instance.RequestTeacherConversation(teacherFinalText);
-                return;
-            }
 
             // 부분 인식 결과 화면 및 챗봇에 실시간 표시
             if (!isFinal && !string.IsNullOrWhiteSpace(text))
@@ -352,7 +371,7 @@ public class STTManager : MonoBehaviour
 
             if (isFinal)
             {
-                isListening = false;
+                EndListening();
 
                 // 방금 들어온 값이 비어있어도, 기존에 안전하게 보관해둔 문장이 있으면 그걸 최종으로 사용!
                 string finalText = string.IsNullOrWhiteSpace(text) ? lastRecognizedText : text;
@@ -363,6 +382,10 @@ public class STTManager : MonoBehaviour
                     Debug.LogWarning("[STT] 인식 결과가 너무 짧습니다. 다시 시도해 주세요.");
                     if (CharacterChatController.Instance != null)
                         CharacterChatController.Instance.SetInputText(string.Empty);
+                    if (CharacterDirector.Instance != null)
+                        CharacterDirector.Instance.StopListening();
+                    else
+                        CharacterChatController.Instance?.StartIdleMotion();
                     if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Idle);
                     return;
                 }
@@ -380,8 +403,8 @@ public class STTManager : MonoBehaviour
                 else if (GeminiManager.Instance != null)
                 {
                     // PlantContext에서 현재 YOLO가 인식한 식물 이름을 가져온다.
-                    string plantName = PlantContext.HasCurrentPlant 
-                        ? PlantContext.CurrentPlantName 
+                    string plantName = PlantContext.HasCurrentPlant
+                        ? PlantContext.CurrentPlantName
                         : "알 수 없는 식물";
 
                     Debug.Log($"[STT] Gemini 호출 → 식물: {plantName}, 질문: {finalText}");
@@ -391,30 +414,22 @@ public class STTManager : MonoBehaviour
         });
     }
 
-    public void OnNativeError(int error)
+    public void OnNativeError(int error, int session = -1)
     {
+        int callbackSession = session < 0 ? listeningSession : session;
         _mainThreadActions.Enqueue(() =>
         {
-            isListening = false;
+            if (!IsCurrentSession(callbackSession))
+                return;
+            EndListening();
 
             // 무슨 에러(error) 코드가 뜨든 상관없이, 이미 수집된 텍스트가 2글자 이상 있다면 자폭하지 않고 강제 성공 처리!
             if (!string.IsNullOrWhiteSpace(lastRecognizedText) && lastRecognizedText.Length >= 2)
             {
                 Debug.LogWarning($"[STT 강제 복구] 안드로이드 STT 에러({error}) 무시. 수집된 문장으로 제미나이 강제 호출: {lastRecognizedText}");
 
-                if (TeacherProfilePanelManager.IsVisible)
-                {
-                    if (TeacherProfilePanelManager.Instance != null)
-                    {
-                        TeacherProfilePanelManager.Instance.ConfirmUserSpeech(lastRecognizedText);
-                        TeacherProfilePanelManager.Instance.SetProcessing(true);
-                    }
 
-                    if (GeminiManager.Instance != null)
-                        GeminiManager.Instance.RequestTeacherConversation(lastRecognizedText);
-                    return;
-                }
-                
+
                 if (UIManager.Instance != null) UIManager.Instance.SetUIState(UIManager.AppState.Processing);
 
                 if (CharacterChatController.Instance != null)
@@ -433,19 +448,17 @@ public class STTManager : MonoBehaviour
 
             Debug.LogError($"안드로이드 STT 자체 에러 발생 (코드: {error})");
 
-            if (TeacherProfilePanelManager.IsVisible)
-            {
-                TeacherProfilePanelManager.Instance?.SetProcessing(false);
-                TeacherProfilePanelManager.Instance?.OnTeacherError("음성을 잘 못 들었어요. 다시 말해줄래?");
-                return;
-            }
+
 
             if (CharacterChatController.Instance != null)
-            {
                 CharacterChatController.Instance.SetInputText(string.Empty);
-            }
 
-            if (UIManager.Instance != null) 
+            if (CharacterDirector.Instance != null)
+                CharacterDirector.Instance.StopListening();
+            else
+                CharacterChatController.Instance?.StartIdleMotion();
+
+            if (UIManager.Instance != null)
             {
                 UIManager.Instance.UpdateListeningText($"<color=#FF0000>음성 인식 종료 (코드: {error})\n다시 시도해 주세요.</color>");
                 StartCoroutine(WaitAndResetUI(3f));
@@ -464,6 +477,9 @@ public class STTManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        ++listeningSession;
+        if (_instance == this)
+            _instance = null;
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (speechRecognizer != null)
         {
@@ -474,6 +490,11 @@ public class STTManager : MonoBehaviour
         }
 #endif
     }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused && isListening) StopSpeechRecognition();
+    }
 }
 
 /// <summary>
@@ -482,10 +503,12 @@ public class STTManager : MonoBehaviour
 public class RecognitionListenerProxy : AndroidJavaProxy
 {
     private STTManager manager;
+    private readonly int session;
 
-    public RecognitionListenerProxy(STTManager manager) : base("android.speech.RecognitionListener")
+    public RecognitionListenerProxy(STTManager manager, int session = 0) : base("android.speech.RecognitionListener")
     {
         this.manager = manager;
+        this.session = session;
     }
 
     public void onReadyForSpeech(AndroidJavaObject @params) { }
@@ -496,19 +519,19 @@ public class RecognitionListenerProxy : AndroidJavaProxy
 
     public void onError(int error)
     {
-        manager.OnNativeError(error);
+        manager.OnNativeError(error, session);
     }
 
     public void onResults(AndroidJavaObject results)
     {
         string finalResult = GetTextFromBundle(results, "results_recognition");
-        manager.OnNativeResults(finalResult, true);
+        manager.OnNativeResults(finalResult, true, session);
     }
 
     public void onPartialResults(AndroidJavaObject partialResults)
     {
         string partialResult = GetTextFromBundle(partialResults, "results_recognition");
-        manager.OnNativeResults(partialResult, false);
+        manager.OnNativeResults(partialResult, false, session);
     }
 
     public void onEvent(int eventType, AndroidJavaObject @params) { }

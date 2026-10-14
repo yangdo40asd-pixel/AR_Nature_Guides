@@ -21,6 +21,28 @@ public class YOLOVisualizer : MonoBehaviour
     private GameObject bottomNoticePanel;
     private GameObject plantDictionaryPanel;
     private GameObject plantInfoCardPanel;
+    private float boxesExpireAt;
+    private Vector3 capturePosition;
+    private Quaternion captureRotation;
+
+    private void Update()
+    {
+        if (active2DBoxes.Count == 0) return;
+        if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.MainExplore)
+        {
+            ClearActiveUI();
+            return;
+        }
+        if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery) return;
+        Camera camera = Camera.main;
+        // 단일 촬영의 박스를 실시간 추적 박스로 오인하지 않도록 이동/시간 경과 시 정리한다.
+        if (Time.unscaledTime >= boxesExpireAt || camera == null ||
+            Vector3.Distance(camera.transform.position, capturePosition) > 0.02f ||
+            Quaternion.Angle(camera.transform.rotation, captureRotation) > 2f)
+            Clear2DBoxes();
+    }
+
+    public void ClearObservationVisuals() => ClearActiveUI();
     
     private void Awake()
     {
@@ -89,6 +111,9 @@ public class YOLOVisualizer : MonoBehaviour
     public void UpdateARVisuals(List<BoundingBoxPrediction> predictions)
     {
         ClearActiveUI();
+        PlantContext.ClearARPlacementPose();
+        if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.MainExplore)
+            return;
 
         if (predictions == null || predictions.Count == 0)
         {
@@ -101,7 +126,9 @@ public class YOLOVisualizer : MonoBehaviour
             else
                 PlantContext.Clear();
 
-            CharacterDirector.Instance?.BeginDetectionTimeout();
+            ObservationSession.Current.Reject();
+            ARPlacementController.Ensure().Begin(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+            CharacterDirector.Instance?.OnDetectFail();
             
             KeepNoticePanelsInactive();
             return;
@@ -124,52 +151,54 @@ public class YOLOVisualizer : MonoBehaviour
         float scaleX = (float)Screen.width / 640f;
         float scaleY = (float)Screen.height / 640f;
 
-        if (hasBest && arRaycastManager != null &&
-            !(GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery))
-        {
-            float bestCenterX = (best.rect.x + best.rect.width * 0.5f) * scaleX;
-            float bestCenterY = (640f - (best.rect.y + best.rect.height * 0.5f)) * scaleY;
-            Vector2 bestScreenPos = new Vector2(bestCenterX, bestCenterY);
-
-            if (arRaycastManager.Raycast(bestScreenPos, raycastHits, UnityEngine.XR.ARSubsystems.TrackableType.PlaneWithinPolygon) &&
-                raycastHits.Count > 0)
-            {
-                PlantContext.SetARPlacementPose(raycastHits[0].pose);
-            }
-        }
-
         // Week 4: 최고 결과 선택 → PlantContext/크롭 확정 → 캐릭터 알림 순서를 보장한다.
         if (hasBest && PlantCatalog.TryGetLabel(best.classIndex, out string bestPlantName))
         {
-            bool accepted = CharacterDirector.Instance == null ||
-                            CharacterDirector.Instance.IsDetectionAccepted(best.confidence);
+            float threshold = CharacterDirector.Instance != null ? CharacterDirector.Instance.DetectionThreshold : 0.4f;
+            bool accepted = ObservationSession.AcceptsDetection(bestPlantName, best.confidence, threshold);
             if (accepted)
             {
                 PlantContext.SetCurrentPlant(bestPlantName, best.confidence, best.rect);
                 YoloAccuracyReport.SetLiveDetection(bestPlantName, best.confidence);
                 UpdateAccuracyLabel();
 
+                ObservationSession.Current.Detect(bestPlantName, best.confidence, threshold);
+                Vector2 targetPoint = new Vector2((best.rect.x + best.rect.width * 0.5f) * scaleX,
+                    (640f - best.rect.y - best.rect.height * 0.5f) * scaleY);
+                ARPlacementController.Ensure().Begin(targetPoint);
                 CharacterDirector.Instance?.OnDetectSuccess(bestPlantName, best.confidence);
                 KeepNoticePanelsInactive();
             }
             else
             {
                 PlantContext.SetCurrentPlant("알 수 없는 식물", best.confidence);
-                CharacterDirector.Instance?.BeginDetectionTimeout();
+                ObservationSession.Current.Reject();
+                ARPlacementController.Ensure().Begin(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+                CharacterDirector.Instance?.OnDetectFail();
             }
         }
         else
         {
             PlantContext.SetCurrentPlant("알 수 없는 식물", 0f);
-            CharacterDirector.Instance?.BeginDetectionTimeout();
+            ObservationSession.Current.Reject();
+            ARPlacementController.Ensure().Begin(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+            CharacterDirector.Instance?.OnDetectFail();
         }
 
         RectTransform container2D = Get2DBoxContainer();
+        boxesExpireAt = Time.unscaledTime + 1.5f;
+        if (Camera.main != null)
+        {
+            capturePosition = Camera.main.transform.position;
+            captureRotation = Camera.main.transform.rotation;
+        }
 
         foreach (var pred in predictions)
         {
             if (!PlantCatalog.TryGetLabel(pred.classIndex, out string plantName))
                 continue;
+            if (!ObservationSession.AcceptsDetection(plantName, pred.confidence,
+                CharacterDirector.Instance != null ? CharacterDirector.Instance.DetectionThreshold : 0.4f)) continue;
 
             // 2D 스크린 공간 바운딩 박스 & 뱃지 렌더링 (카메라 화면 직관적 시각화)
             if (container2D != null)
@@ -177,26 +206,7 @@ public class YOLOVisualizer : MonoBehaviour
                 Spawn2DScreenBox(container2D, plantName, pred);
             }
 
-            // 갤러리 이미지 열람 중이면 AR 공간 평면이 없으므로 AR Raycast 및 3D UI 생성을 생략합니다.
-            if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
-            {
-                continue;
-            }
-
-            // 검출 박스 중심의 화면 좌표 계산
-            float centerX = (pred.rect.x + pred.rect.width * 0.5f) * scaleX;
-            float centerY = (640f - (pred.rect.y + pred.rect.height * 0.5f)) * scaleY; // Y축 반전 보정
-            Vector2 screenPos = new Vector2(centerX, centerY);
-
-            if (TryGetARRaycastPose(screenPos, out Pose placementPose))
-            {
-                SpawnDetectionBox(placementPose, plantName, pred, scaleX, scaleY);
-            }
-            else
-            {
-                SpawnDetectionBox(GetCameraFallbackPose(), plantName, pred, scaleX, scaleY);
-                Debug.LogWarning("[AR] Raycast 실패 → 카메라 전방 fallback 배치");
-            }
+            // 공간 표시는 유효한 평면을 얻은 CharacterARPresenter만 담당한다.
         }
     }
 
@@ -322,6 +332,19 @@ public class YOLOVisualizer : MonoBehaviour
         float anchorMaxX = Mathf.Clamp01(normLeft + normWidth);
         float anchorMinY = Mathf.Clamp01(1f - (normTop + normHeight));
         float anchorMaxY = Mathf.Clamp01(1f - normTop);
+
+        if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery &&
+            PlantContext.LastTextureReference != null)
+        {
+            Texture2D texture = PlantContext.LastTextureReference;
+            float fit = Mathf.Min((float)Screen.width / texture.width, (float)Screen.height / texture.height);
+            float width = texture.width * fit / Screen.width;
+            float height = texture.height * fit / Screen.height;
+            anchorMinX = (1f - width) * 0.5f + anchorMinX * width;
+            anchorMaxX = (1f - width) * 0.5f + anchorMaxX * width;
+            anchorMinY = (1f - height) * 0.5f + anchorMinY * height;
+            anchorMaxY = (1f - height) * 0.5f + anchorMaxY * height;
+        }
 
         GameObject boxRoot = new GameObject($"Box_{plantName}", typeof(RectTransform));
         boxRoot.transform.SetParent(container, false);

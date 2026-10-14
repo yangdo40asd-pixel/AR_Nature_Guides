@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -12,14 +13,14 @@ public enum QuestionSource
 }
 
 /// <summary>
-/// Week 3~5: 화면 중앙 캐릭터 채팅창. 왼쪽 캐릭터 초상화 + 대화 로그 + 하단 텍스트 입력창.
+/// 전용 대화 화면: 선택 식물/사진, 캐릭터, 대화 목록, 텍스트·음성 입력.
 /// </summary>
 public class CharacterChatController : MonoBehaviour
 {
     public static CharacterChatController Instance { get; private set; }
 
     public const string PanelName = "Panel_Character_Chat";
-    public const string IdleGreeting = "[탐험대원] 안녕! 카메라를 식물에 비춰봐. 내가 찾아줄게!";
+    public const string IdleGreeting = "[탐험대원] 안녕! 식물을 비추고 촬영 버튼을 눌러봐. 내가 찾아줄게!";
     private const string LayoutMarkerName = "LayoutVersion_8";
 
     [SerializeField] private GameObject chatPanel;
@@ -28,9 +29,14 @@ public class CharacterChatController : MonoBehaviour
     [SerializeField] private TMP_InputField inputField;
     [SerializeField] private Button sendButton;
     [SerializeField] private Button micButton;
-    [SerializeField] private int maxLines = 10;
+    [SerializeField] private int maxLines = 60;
 
-    private bool isChatbotOpen = true;
+    private bool isChatbotOpen = false;
+    private bool ownsChatPanel;
+    private TextMeshProUGUI contextTitle, activityLabel;
+    private RectTransform inputRowRect, recommendationRect;
+    private RectTransform contextPhotoRoot;
+    private byte[] shownPhoto;
     public bool IsChatbotOpen => isChatbotOpen;
 
     private ScrollRect scrollRect;
@@ -39,7 +45,8 @@ public class CharacterChatController : MonoBehaviour
     private Sprite successSprite;
     private Sprite failSprite;
     private RectTransform thumbnailRect;
-    private Coroutine motionCoroutine;
+    private CharacterMotionController motionController;
+    private CharacterEmotionEffectController effectController;
     private Vector2 thumbnailBasePosition;
     private CharacterAnimation activeExpression = CharacterAnimation.Idle;
 
@@ -69,8 +76,15 @@ public class CharacterChatController : MonoBehaviour
             AppendLine(IdleGreeting);
     }
 
+    private void OnDisable()
+    {
+        StopMotion();
+    }
+
     private void OnDestroy()
     {
+        StopMotion();
+        ReleaseOwnedPanel();
         if (Instance == this)
             Instance = null;
     }
@@ -97,287 +111,120 @@ public class CharacterChatController : MonoBehaviour
 
     private void CreateChatPanelUI()
     {
-        RectTransform cluster = CharacterUiCanvas.EnsureCluster();
-        if (cluster == null)
-        {
-            Debug.LogError("[CharacterChatController] 중앙 클러스터를 만들 수 없습니다.");
-            return;
-        }
-
-        DestroyNamed(cluster.parent, PanelName);
-        DestroyNamed(cluster, CharacterARPresenter.AnchorName);
-
-        Transform existing = cluster.Find(PanelName);
-        if (existing != null && existing.Find(LayoutMarkerName) == null)
-        {
-            DestroyNamed(cluster, PanelName);
-            existing = null;
-        }
-
-        if (existing != null)
-        {
-            chatPanel = existing.gameObject;
-            chatText = existing.GetComponentInChildren<TextMeshProUGUI>(true);
-            scrollRect = existing.GetComponentInChildren<ScrollRect>(true);
-            inputField = existing.GetComponentInChildren<TMP_InputField>(true);
-            sendButton = existing.Find("Chat_Input_Row/Btn_Chat_Send")?.GetComponent<Button>();
-            micButton = existing.Find("Chat_Input_Row/Btn_Chat_Mic")?.GetComponent<Button>();
-            if (micButton != null)
-            {
-                micButton.onClick.RemoveAllListeners();
-                micButton.onClick.AddListener(OnMicButtonClicked);
-            }
-            Transform thumb = existing.Find("CharacterThumbnail");
-            if (thumb != null)
-            {
-                thumbnailImage = thumb.GetComponent<Image>();
-                thumbnailRect = thumb.GetComponent<RectTransform>();
-                CaptureThumbnailBasePosition();
-            }
-            ApplyPanelLayout(chatPanel.GetComponent<RectTransform>());
-            return;
-        }
-
-        GameObject panelObj = new GameObject(PanelName, typeof(RectTransform), typeof(Image));
-        panelObj.transform.SetParent(cluster, false);
-        chatPanel = panelObj;
-
-        Image panelImage = panelObj.GetComponent<Image>();
-        panelImage.color = new Color(1f, 1f, 1f, 0.94f);
-
-        ApplyPanelLayout(panelObj.GetComponent<RectTransform>());
-        new GameObject(LayoutMarkerName, typeof(RectTransform)).transform.SetParent(panelObj.transform, false);
-
-        GameObject thumbObj = new GameObject("CharacterThumbnail", typeof(RectTransform), typeof(Image));
-        thumbObj.transform.SetParent(panelObj.transform, false);
-        thumbnailImage = thumbObj.GetComponent<Image>();
-
-        RectTransform thumbRect = thumbObj.GetComponent<RectTransform>();
-        thumbnailRect = thumbRect;
-        thumbRect.anchorMin = new Vector2(0f, 0.5f);
-        thumbRect.anchorMax = new Vector2(0f, 0.5f);
-        thumbRect.pivot = new Vector2(0f, 0.5f);
-        thumbRect.anchoredPosition = new Vector2(16f, 14f);
-        thumbRect.sizeDelta = new Vector2(120f, 140f);
-        CaptureThumbnailBasePosition();
-
-        thumbnailImage.preserveAspect = true;
-        thumbnailImage.raycastTarget = false;
-        SetPortraitIdle();
-
-        TMP_FontAsset font = Resources.Load<TMP_FontAsset>("MaplestoryBoldSDF");
-
-        // 스크롤 뷰 (메시지 목록)
-        GameObject scrollObj = new GameObject("Chat_Scroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
-        scrollObj.transform.SetParent(panelObj.transform, false);
-
-        RectTransform scrollRt = scrollObj.GetComponent<RectTransform>();
-        scrollRt.anchorMin = Vector2.zero;
-        scrollRt.anchorMax = Vector2.one;
-        scrollRt.offsetMin = new Vector2(148f, 52f); // 하단 입력줄 공간 확보
-        scrollRt.offsetMax = new Vector2(-12f, -10f);
-
-        Image scrollBg = scrollObj.GetComponent<Image>();
-        scrollBg.color = new Color(0.96f, 0.98f, 0.94f, 0.95f);
-
-        scrollRect = scrollObj.GetComponent<ScrollRect>();
-        scrollRect.horizontal = false;
-        scrollRect.movementType = ScrollRect.MovementType.Clamped;
-        scrollRect.scrollSensitivity = 24f;
-
-        GameObject viewportObj = new GameObject("Chat_Viewport", typeof(RectTransform), typeof(RectMask2D));
-        viewportObj.transform.SetParent(scrollObj.transform, false);
-        RectTransform viewportRect = viewportObj.GetComponent<RectTransform>();
-        viewportRect.anchorMin = Vector2.zero;
-        viewportRect.anchorMax = Vector2.one;
-        viewportRect.offsetMin = Vector2.zero;
-        viewportRect.offsetMax = Vector2.zero;
-
-        GameObject contentObj = new GameObject("Chat_Content", typeof(RectTransform), typeof(ContentSizeFitter));
-        contentObj.transform.SetParent(viewportObj.transform, false);
-        RectTransform contentRect = contentObj.GetComponent<RectTransform>();
-        contentRect.anchorMin = new Vector2(0f, 1f);
-        contentRect.anchorMax = new Vector2(1f, 1f);
-        contentRect.pivot = new Vector2(0.5f, 1f);
-        contentRect.anchoredPosition = Vector2.zero;
-        contentRect.sizeDelta = Vector2.zero;
-
-        ContentSizeFitter fitter = contentObj.GetComponent<ContentSizeFitter>();
-        fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        GameObject textObj = new GameObject("Chat_Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        textObj.transform.SetParent(contentObj.transform, false);
-        chatText = textObj.GetComponent<TextMeshProUGUI>();
-
-        RectTransform textRect = textObj.GetComponent<RectTransform>();
-        textRect.anchorMin = new Vector2(0f, 1f);
-        textRect.anchorMax = new Vector2(1f, 1f);
-        textRect.pivot = new Vector2(0.5f, 1f);
-        textRect.offsetMin = new Vector2(8f, 0f);
-        textRect.offsetMax = new Vector2(-8f, 0f);
-
-        chatText.fontSize = 20f;
-        chatText.alignment = TextAlignmentOptions.TopLeft;
-        chatText.color = new Color(0.12f, 0.16f, 0.2f, 1f);
-        chatText.enableWordWrapping = true;
-        chatText.raycastTarget = false;
-        if (font != null) chatText.font = font;
-
-        ContentSizeFitter textFitter = textObj.AddComponent<ContentSizeFitter>();
-        textFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-        textFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        scrollRect.content = contentRect;
-        scrollRect.viewport = viewportRect;
-
-        // 하단 질문 입력 영역 (W5-A)
-        GameObject inputRow = new GameObject("Chat_Input_Row", typeof(RectTransform));
-        inputRow.transform.SetParent(panelObj.transform, false);
-
-        RectTransform inputRowRt = inputRow.GetComponent<RectTransform>();
-        inputRowRt.anchorMin = new Vector2(0f, 0f);
-        inputRowRt.anchorMax = new Vector2(1f, 0f);
-        inputRowRt.pivot = new Vector2(0.5f, 0f);
-        inputRowRt.anchoredPosition = Vector2.zero;
-        inputRowRt.offsetMin = new Vector2(148f, 8f);
-        inputRowRt.offsetMax = new Vector2(-12f, 44f);
-
-        // 입력창
-        GameObject inputObj = new GameObject("Chat_InputField", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
-        inputObj.transform.SetParent(inputRow.transform, false);
-
-        RectTransform inputRt = inputObj.GetComponent<RectTransform>();
-        inputRt.anchorMin = Vector2.zero;
-        inputRt.anchorMax = Vector2.one;
-        inputRt.offsetMin = Vector2.zero;
-        inputRt.offsetMax = new Vector2(-118f, 0f);
-
-        Image inputBg = inputObj.GetComponent<Image>();
-        inputBg.color = new Color(1f, 1f, 1f, 0.98f);
-
-        GameObject textArea = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D));
-        textArea.transform.SetParent(inputObj.transform, false);
-        RectTransform textAreaRt = textArea.GetComponent<RectTransform>();
-        textAreaRt.anchorMin = Vector2.zero;
-        textAreaRt.anchorMax = Vector2.one;
-        textAreaRt.offsetMin = new Vector2(8f, 2f);
-        textAreaRt.offsetMax = new Vector2(-8f, -2f);
-
-        GameObject placeholderObj = new GameObject("Placeholder", typeof(RectTransform), typeof(TextMeshProUGUI));
-        placeholderObj.transform.SetParent(textArea.transform, false);
-        TextMeshProUGUI placeholderText = placeholderObj.GetComponent<TextMeshProUGUI>();
-        placeholderText.text = "캐릭터에게 질문해 보세요...";
-        placeholderText.fontSize = 17f;
-        placeholderText.color = new Color(0.55f, 0.55f, 0.55f, 0.9f);
-        placeholderText.alignment = TextAlignmentOptions.MidlineLeft;
-        if (font != null) placeholderText.font = font;
-
-        RectTransform placeholderRt = placeholderObj.GetComponent<RectTransform>();
-        placeholderRt.anchorMin = Vector2.zero;
-        placeholderRt.anchorMax = Vector2.one;
-        placeholderRt.offsetMin = Vector2.zero;
-        placeholderRt.offsetMax = Vector2.zero;
-
-        GameObject inputTextObj = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        inputTextObj.transform.SetParent(textArea.transform, false);
-        TextMeshProUGUI inputText = inputTextObj.GetComponent<TextMeshProUGUI>();
-        inputText.fontSize = 17f;
-        inputText.color = new Color(0.12f, 0.16f, 0.2f, 1f);
-        inputText.alignment = TextAlignmentOptions.MidlineLeft;
-        if (font != null) inputText.font = font;
-
-        RectTransform textInputRt = inputTextObj.GetComponent<RectTransform>();
-        textInputRt.anchorMin = Vector2.zero;
-        textInputRt.anchorMax = Vector2.one;
-        textInputRt.offsetMin = Vector2.zero;
-        textInputRt.offsetMax = Vector2.zero;
-
-        inputField = inputObj.GetComponent<TMP_InputField>();
-        inputField.textViewport = textAreaRt;
-        inputField.textComponent = inputText;
-        inputField.placeholder = placeholderText;
-        if (font != null) inputField.fontAsset = font;
-        inputField.pointSize = 17f;
-        inputField.characterLimit = 100;
-        inputField.lineType = TMP_InputField.LineType.SingleLine;
-        inputField.onSubmit.AddListener(OnSubmitInput);
-
-        // 마이크(음성 질문) 버튼
-        GameObject micBtnObj = new GameObject("Btn_Chat_Mic", typeof(RectTransform), typeof(Image), typeof(Button));
-        micBtnObj.transform.SetParent(inputRow.transform, false);
-
-        RectTransform micBtnRt = micBtnObj.GetComponent<RectTransform>();
-        micBtnRt.anchorMin = new Vector2(1f, 0f);
-        micBtnRt.anchorMax = new Vector2(1f, 1f);
-        micBtnRt.pivot = new Vector2(1f, 0.5f);
-        micBtnRt.anchoredPosition = new Vector2(-60f, 0f);
-        micBtnRt.sizeDelta = new Vector2(50f, 0f);
-
-        Image micBtnImg = micBtnObj.GetComponent<Image>();
-        micBtnImg.color = new Color(0.24f, 0.55f, 0.92f, 1f);
-
-        micButton = micBtnObj.GetComponent<Button>();
-        micButton.onClick.AddListener(OnMicButtonClicked);
-
-        GameObject micTextObj = new GameObject("Mic_Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        micTextObj.transform.SetParent(micBtnObj.transform, false);
-        TextMeshProUGUI micText = micTextObj.GetComponent<TextMeshProUGUI>();
-        micText.text = "음성";
-        micText.fontSize = 17f;
-        micText.color = Color.white;
-        micText.alignment = TextAlignmentOptions.Center;
-        if (font != null) micText.font = font;
-
-        RectTransform micTextRt = micTextObj.GetComponent<RectTransform>();
-        micTextRt.anchorMin = Vector2.zero;
-        micTextRt.anchorMax = Vector2.one;
-        micTextRt.offsetMin = Vector2.zero;
-        micTextRt.offsetMax = Vector2.zero;
-
-        // 전송 버튼
-        GameObject sendBtnObj = new GameObject("Btn_Chat_Send", typeof(RectTransform), typeof(Image), typeof(Button));
-        sendBtnObj.transform.SetParent(inputRow.transform, false);
-
-        RectTransform sendBtnRt = sendBtnObj.GetComponent<RectTransform>();
-        sendBtnRt.anchorMin = new Vector2(1f, 0f);
-        sendBtnRt.anchorMax = new Vector2(1f, 1f);
-        sendBtnRt.pivot = new Vector2(1f, 0.5f);
-        sendBtnRt.anchoredPosition = Vector2.zero;
-        sendBtnRt.sizeDelta = new Vector2(56f, 0f);
-
-        Image sendBtnImg = sendBtnObj.GetComponent<Image>();
-        sendBtnImg.color = new Color(0.22f, 0.65f, 0.35f, 1f);
-
-        sendButton = sendBtnObj.GetComponent<Button>();
-        sendButton.onClick.AddListener(OnSendButtonClicked);
-
-        GameObject sendTextObj = new GameObject("Send_Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        sendTextObj.transform.SetParent(sendBtnObj.transform, false);
-        TextMeshProUGUI sendText = sendTextObj.GetComponent<TextMeshProUGUI>();
-        sendText.text = "전송";
-        sendText.fontSize = 17f;
-        sendText.color = Color.white;
-        sendText.alignment = TextAlignmentOptions.Center;
-        if (font != null) sendText.font = font;
-
-        RectTransform sendTextRt = sendTextObj.GetComponent<RectTransform>();
-        sendTextRt.anchorMin = Vector2.zero;
-        sendTextRt.anchorMax = Vector2.one;
-        sendTextRt.offsetMin = Vector2.zero;
-        sendTextRt.offsetMax = Vector2.zero;
+        ReleaseOwnedPanel();
+        HideLegacyPanels();
+        RectTransform root = NatureUiTheme.Panel(PanelName, CharacterUiCanvas.Ensure().transform, NatureUiTheme.Background, false);
+        chatPanel = root.gameObject; ownsChatPanel = true; ApplyPanelLayout(root);
+        RectTransform safe = NatureUiTheme.Rect("Chat_SafeArea", root); NatureUiTheme.Stretch(safe); safe.gameObject.AddComponent<SafeAreaLayout>();
+        var back = NatureUiTheme.Button(safe, "뒤로", AppScreenFlow.GoBack, false);
+        var backRect = (RectTransform)back.transform; backRect.anchorMin = backRect.anchorMax = new Vector2(0, 1);
+        backRect.pivot = new Vector2(0, 1); backRect.anchoredPosition = new Vector2(32, -28); backRect.sizeDelta = new Vector2(110, 72);
+        var title = NatureUiTheme.Text("Chat_Title", safe, "자연 친구와 이야기", 42);
+        title.rectTransform.anchorMin = new Vector2(0, 1); title.rectTransform.anchorMax = Vector2.one;
+        title.rectTransform.offsetMin = new Vector2(174, -110); title.rectTransform.offsetMax = new Vector2(-32, -28);
+        thumbnailRect = NatureUiTheme.Rect("CharacterThumbnail", safe);
+        thumbnailRect.anchorMin = thumbnailRect.anchorMax = new Vector2(0, 1); thumbnailRect.pivot = new Vector2(0, 1);
+        thumbnailRect.anchoredPosition = new Vector2(48, -145); thumbnailRect.sizeDelta = new Vector2(130, 145);
+        thumbnailImage = thumbnailRect.gameObject.AddComponent<Image>(); thumbnailImage.preserveAspect = true; thumbnailImage.raycastTarget = false;
+        CaptureThumbnailBasePosition(); SetPortraitIdle();
+        contextTitle = NatureUiTheme.Text("Chat_Target", safe, "", 32);
+        contextTitle.rectTransform.anchorMin = new Vector2(0, 1); contextTitle.rectTransform.anchorMax = Vector2.one;
+        contextTitle.rectTransform.offsetMin = new Vector2(216, -300); contextTitle.rectTransform.offsetMax = new Vector2(-210, -156);
+        contextPhotoRoot = NatureUiTheme.Rect("Selected_Plant_Photo", safe);
+        contextPhotoRoot.anchorMin = contextPhotoRoot.anchorMax = Vector2.one;
+        contextPhotoRoot.pivot = Vector2.one; contextPhotoRoot.anchoredPosition = new Vector2(-36, -150);
+        contextPhotoRoot.sizeDelta = new Vector2(145, 145);
+        NatureUiTheme.Scroll(safe, 325, 290, out scrollRect);
+        // Compatibility reference for existing test adapters, not the visible message list.
+        chatText = NatureUiTheme.Text("Chat_Log_Model", safe, "", 24); chatText.gameObject.SetActive(false);
+        recommendationRect = NatureUiTheme.Row(safe, 64);
+        recommendationRect.anchorMin = Vector2.zero; recommendationRect.anchorMax = new Vector2(1, 0);
+        recommendationRect.offsetMin = new Vector2(32, 158); recommendationRect.offsetMax = new Vector2(-32, 222);
+        NatureUiTheme.Button(recommendationRect, "어떤 특징이 있어?", () => SubmitUserQuestion(
+            PlantContext.HasCurrentPlant ? "이 식물은 어떤 특징이 있어?" : "꽃은 왜 피는 거야?", QuestionSource.QuickButton), false);
+        NatureUiTheme.Button(recommendationRect, "어디에서 자라?", () => SubmitUserQuestion(
+            PlantContext.HasCurrentPlant ? "이 식물은 어디에서 자라?" : "식물이 자라려면 무엇이 필요해?", QuestionSource.QuickButton), false);
+        activityLabel = NatureUiTheme.Text("Chat_Activity", safe, "", 24, NatureUiTheme.Muted);
+        activityLabel.rectTransform.anchorMin = Vector2.zero; activityLabel.rectTransform.anchorMax = new Vector2(1, 0);
+        activityLabel.rectTransform.offsetMin = new Vector2(36, 232); activityLabel.rectTransform.offsetMax = new Vector2(-36, 282);
+        inputRowRect = NatureUiTheme.Rect("Chat_Input_Row", safe);
+        inputRowRect.anchorMin = Vector2.zero; inputRowRect.anchorMax = new Vector2(1, 0);
+        inputRowRect.offsetMin = new Vector2(32, 32); inputRowRect.offsetMax = new Vector2(-32, 132);
+        var inputRect = NatureUiTheme.Panel("Chat_InputField", inputRowRect, Color.white);
+        NatureUiTheme.Stretch(inputRect, 0, 0, 240, 0);
+        var area = NatureUiTheme.Rect("Text Area", inputRect); NatureUiTheme.Stretch(area, 18, 12, 18, 12);
+        area.gameObject.AddComponent<RectMask2D>();
+        var placeholder = NatureUiTheme.Text("Placeholder", area, "궁금한 것을 적어 주세요", 28, NatureUiTheme.Muted);
+        NatureUiTheme.Stretch(placeholder.rectTransform); placeholder.alignment = TextAlignmentOptions.MidlineLeft;
+        var value = NatureUiTheme.Text("Input_Text", area, "", 28); NatureUiTheme.Stretch(value.rectTransform); value.alignment = TextAlignmentOptions.MidlineLeft;
+        inputField = inputRect.gameObject.AddComponent<TMP_InputField>(); inputField.targetGraphic = inputRect.GetComponent<Graphic>();
+        inputField.textViewport = area; inputField.textComponent = value; inputField.placeholder = placeholder;
+        inputField.fontAsset = NatureUiTheme.Font; inputField.pointSize = 28; inputField.characterLimit = 500;
+        inputField.lineType = TMP_InputField.LineType.SingleLine; inputField.onSubmit.AddListener(OnSubmitInput);
+        micButton = NatureUiTheme.Button(inputRowRect, "음성", OnMicButtonClicked, false);
+        RectTransform mic = (RectTransform)micButton.transform; mic.anchorMin = new Vector2(1, 0); mic.anchorMax = Vector2.one;
+        mic.offsetMin = new Vector2(-226, 0); mic.offsetMax = new Vector2(-120, 0);
+        sendButton = NatureUiTheme.Button(inputRowRect, "전송", OnSendButtonClicked);
+        RectTransform send = (RectTransform)sendButton.transform; send.anchorMin = new Vector2(1, 0); send.anchorMax = Vector2.one;
+        send.offsetMin = new Vector2(-106, 0); send.offsetMax = Vector2.zero;
+        chatPanel.SetActive(AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Chat);
     }
 
-    private static void ApplyPanelLayout(RectTransform panelRect)
+    private void ReleaseOwnedPanel()
     {
-        if (panelRect == null)
-            return;
+        if (chatPanel != null)
+        {
+            chatPanel.SetActive(false);
+            if (ownsChatPanel)
+            {
+                if (Application.isPlaying) Destroy(chatPanel);
+                else DestroyImmediate(chatPanel);
+            }
+        }
+        chatPanel = null; ownsChatPanel = false;
+    }
 
-        panelRect.anchorMin = new Vector2(0.5f, 0.5f);
-        panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.anchoredPosition = Vector2.zero;
-        panelRect.sizeDelta = new Vector2(640f, 250f);
+    private void HideLegacyPanels()
+    {
+        // Old test panels can be serialized in the scene independently of this
+        // controller. Only our owned, full-screen panel may ever be displayed.
+        foreach (var rect in FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (rect.name == PanelName && rect.gameObject != chatPanel)
+                rect.gameObject.SetActive(false);
+    }
+
+    private static void ApplyPanelLayout(RectTransform panelRect) => NatureUiTheme.Stretch(panelRect);
+
+    private void Update()
+    {
+        if (chatPanel == null || !chatPanel.activeInHierarchy) return;
+        bool listening = STTManager.Instance != null && STTManager.Instance.isListening;
+        bool pending = CharacterDirector.Instance != null && CharacterDirector.Instance.IsAwaitingResponse;
+        string target = PlantCatalog.Normalize(PlantContext.CurrentPlantName);
+        contextTitle.text = target == null ? "무엇이 궁금한가요?\n자연과 식물 이야기를 나눠요." : target + "에 대해 이야기하고 있어요.";
+        byte[] photo = target == null ? null : PlantContext.LastCapturedJpgBytes;
+        if (!ReferenceEquals(photo, shownPhoto))
+        {
+            NatureUiTheme.Clear(contextPhotoRoot); shownPhoto = photo;
+            if (photo != null && photo.Length > 0)
+            {
+                var image = NatureUiTheme.Photo(contextPhotoRoot, Convert.ToBase64String(photo), 145);
+                NatureUiTheme.Stretch((RectTransform)image.transform.parent);
+            }
+        }
+        contextPhotoRoot.gameObject.SetActive(photo != null && photo.Length > 0);
+        contextTitle.rectTransform.offsetMax = new Vector2(photo != null ? -210 : -40, -156);
+        activityLabel.text = listening ? "듣고 있어요. 음성 버튼을 다시 누르면 취소돼요." : pending ? "답변을 준비하고 있어요…" : "";
+        sendButton.interactable = !pending && !listening;
+        micButton.interactable = !pending;
+        inputField.interactable = !pending && !listening;
+        float available = ((RectTransform)inputRowRect.parent).rect.height;
+        float lift = Screen.width > 0 && TouchScreenKeyboard.visible ?
+            Mathf.Clamp(TouchScreenKeyboard.area.height / CharacterUiCanvas.Ensure().scaleFactor, 0, Mathf.Max(0, available - 740)) : 0;
+        inputRowRect.offsetMin = new Vector2(32, 32 + lift); inputRowRect.offsetMax = new Vector2(-32, 132 + lift);
+        recommendationRect.offsetMin = new Vector2(32, 158 + lift); recommendationRect.offsetMax = new Vector2(-32, 222 + lift);
+        activityLabel.rectTransform.offsetMin = new Vector2(36, 232 + lift); activityLabel.rectTransform.offsetMax = new Vector2(-36, 282 + lift);
+        ((RectTransform)scrollRect.transform).offsetMin = new Vector2(32, 290 + lift);
     }
 
     private static void DestroyNamed(Transform parent, string objectName)
@@ -416,79 +263,164 @@ public class CharacterChatController : MonoBehaviour
     public void SetPortraitSprout() => SetPortraitSuccess();
     public void SetPortraitDetective() => SetPortraitFail();
 
+    public void SetPortraitForRole(CharacterDirector.CrewRole role)
+    {
+        switch (role)
+        {
+            case CharacterDirector.CrewRole.Explorer:
+                SetPortraitExplorer();
+                break;
+            case CharacterDirector.CrewRole.Sprout:
+                SetPortraitSprout();
+                break;
+            case CharacterDirector.CrewRole.Detective:
+                SetPortraitDetective();
+                break;
+        }
+    }
+
+    private void EnsureMotionController()
+    {
+        if (motionController != null)
+            return;
+
+        if (thumbnailRect != null)
+        {
+            motionController = thumbnailRect.GetComponent<CharacterMotionController>();
+            if (motionController == null)
+                motionController = thumbnailRect.gameObject.AddComponent<CharacterMotionController>();
+
+            motionController.Initialize(thumbnailRect);
+        }
+        else
+        {
+            motionController = GetComponent<CharacterMotionController>();
+            if (motionController == null)
+                motionController = gameObject.AddComponent<CharacterMotionController>();
+        }
+    }
+
+    private void EnsureEffectController()
+    {
+        if (effectController != null || thumbnailRect == null) return;
+        GameObject go = new GameObject("Character_Effects", typeof(RectTransform), typeof(CharacterEmotionEffectController));
+        go.transform.SetParent(thumbnailRect.parent, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+        rect.sizeDelta = new Vector2(110f, 140f);
+        rect.anchoredPosition = thumbnailBasePosition + new Vector2(60f, 0f);
+        effectController = go.GetComponent<CharacterEmotionEffectController>();
+        effectController.Initialize(rect);
+    }
+
+    public CharacterEffect ActiveEffect => effectController != null ? effectController.ActiveEffect : CharacterEffect.None;
+
+    public void SetEffect(CharacterEffect effect)
+    {
+        EnsureEffectController();
+        effectController?.SetBaseEffect(effect);
+    }
+
+    public void SuppressEffects(bool value)
+    {
+        EnsureEffectController();
+        effectController?.SetSuppressed(value);
+    }
+
+    private void PlayEffectForReaction(CharacterReaction reaction)
+    {
+        EnsureEffectController();
+        if (reaction == CharacterReaction.Celebrate) effectController?.PlayOnce(CharacterEffect.Celebrate);
+        if (reaction == CharacterReaction.Encourage) effectController?.PlayOnce(CharacterEffect.Encourage);
+    }
+
     public void PlayExpression(CharacterAnimation animation)
     {
         activeExpression = animation;
-        StartMotionLoop(speaking: false);
+        EnsureMotionController();
+
+        switch (animation)
+        {
+            case CharacterAnimation.Think:
+                SetEffect(CharacterEffect.Thinking);
+                motionController?.SetBaseMotion(CharacterBaseMotion.Thinking);
+                break;
+            case CharacterAnimation.Wave:
+                motionController?.PlayReaction(CharacterReaction.Wave);
+                break;
+            case CharacterAnimation.Nod:
+                motionController?.PlayReaction(CharacterReaction.Nod);
+                break;
+            case CharacterAnimation.Celebrate:
+                PlayEffectForReaction(CharacterReaction.Celebrate);
+                motionController?.PlayReaction(CharacterReaction.Celebrate);
+                break;
+            case CharacterAnimation.Encourage:
+                PlayEffectForReaction(CharacterReaction.Encourage);
+                motionController?.PlayReaction(CharacterReaction.Encourage);
+                break;
+            case CharacterAnimation.Idle:
+            default:
+                SetEffect(CharacterEffect.None);
+                motionController?.SetBaseMotion(CharacterBaseMotion.Idle);
+                break;
+        }
+    }
+
+    public void PlayReaction(CharacterReaction reaction, float duration = -1f, Action onComplete = null)
+    {
+        PlayEffectForReaction(reaction);
+        EnsureMotionController();
+        motionController?.PlayReaction(reaction, duration, onComplete);
     }
 
     public void StartSpeakingMotion()
     {
-        StartMotionLoop(speaking: true);
+        SetEffect(CharacterEffect.None);
+        EnsureMotionController();
+        motionController?.SetBaseMotion(CharacterBaseMotion.Speaking);
+    }
+
+    public void StartListeningMotion()
+    {
+        SetEffect(CharacterEffect.Listening);
+        EnsureMotionController();
+        motionController?.SetBaseMotion(CharacterBaseMotion.Listening);
     }
 
     public void StartIdleMotion()
     {
+        SetEffect(CharacterEffect.None);
         activeExpression = CharacterAnimation.Idle;
-        StartMotionLoop(speaking: false);
+        EnsureMotionController();
+        motionController?.SetBaseMotion(CharacterBaseMotion.Idle);
     }
 
     public void StopMotion()
     {
-        if (motionCoroutine != null)
-        {
-            StopCoroutine(motionCoroutine);
-            motionCoroutine = null;
-        }
-
-        ResetThumbnailTransform();
-    }
-
-    private void StartMotionLoop(bool speaking)
-    {
-        StopMotion();
-        if (!isActiveAndEnabled || thumbnailRect == null || chatPanel == null || !chatPanel.activeInHierarchy)
-            return;
-
-        motionCoroutine = StartCoroutine(AnimatePortrait(speaking));
-    }
-
-    private IEnumerator AnimatePortrait(bool speaking)
-    {
-        float elapsed = 0f;
-        while (true)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float speed = speaking ? 9f : (activeExpression == CharacterAnimation.Think ? 3.5f : 2f);
-            float wave = Mathf.Sin(elapsed * speed);
-            float scaleAmount = speaking ? 0.045f : 0.018f;
-            float verticalAmount = speaking ? 3f : 2f;
-            float rotation = 0f;
-
-            if (activeExpression == CharacterAnimation.Wave)
-                rotation = wave * 3.5f;
-            else if (activeExpression == CharacterAnimation.Nod)
-                verticalAmount = speaking ? 5f : 4f;
-            else if (activeExpression == CharacterAnimation.Celebrate)
-                scaleAmount += 0.025f;
-            else if (activeExpression == CharacterAnimation.Encourage)
-                rotation = wave * 1.5f;
-
-            thumbnailRect.localScale = Vector3.one * (1f + Mathf.Max(0f, wave) * scaleAmount);
-            thumbnailRect.anchoredPosition = thumbnailBasePosition + Vector2.up * (wave * verticalAmount);
-            thumbnailRect.localRotation = Quaternion.Euler(0f, 0f, rotation);
-            yield return null;
-        }
+        EnsureMotionController();
+        motionController?.StopAllMotion();
+        effectController?.StopEffects();
     }
 
     private void CaptureThumbnailBasePosition()
     {
         if (thumbnailRect != null)
+        {
             thumbnailBasePosition = thumbnailRect.anchoredPosition;
+            EnsureMotionController();
+            motionController?.CaptureBaseTransform();
+        }
     }
 
     private void ResetThumbnailTransform()
     {
+        if (motionController != null)
+        {
+            motionController.ResetTransform();
+            return;
+        }
+
         if (thumbnailRect == null)
             return;
 
@@ -515,8 +447,9 @@ public class CharacterChatController : MonoBehaviour
         if (chatPanel == null || chatText == null)
             CreateChatPanelUI();
 
+        if (message.StartsWith("[안내]") && chatHistory.Count > 0 && chatHistory[chatHistory.Count - 1] == message) return;
         chatHistory.Add(message);
-        while (chatHistory.Count > maxLines)
+        while (chatHistory.Count > Mathf.Max(1, maxLines))
             chatHistory.RemoveAt(0);
 
         RefreshDisplay();
@@ -530,8 +463,7 @@ public class CharacterChatController : MonoBehaviour
         }
     }
 
-    private string lastSubmittedQuestion = "";
-    private float lastSubmittedTime = -10f;
+    private readonly NatureQuestionGate questionGate = new NatureQuestionGate();
 
     public void AppendUserMessage(string message)
     {
@@ -569,6 +501,7 @@ public class CharacterChatController : MonoBehaviour
     /// </summary>
     public bool SubmitUserQuestion(string questionText, QuestionSource source, string targetPlantName = null)
     {
+        if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.Chat) return false;
         if (string.IsNullOrWhiteSpace(questionText))
             return false;
 
@@ -576,30 +509,12 @@ public class CharacterChatController : MonoBehaviour
         if (trimmed.Length < 1)
             return false;
 
-        // 음성 인식 중복 및 충돌 방지: 음성 수신 중일 때 텍스트 전송 차단
-        if (source == QuestionSource.Text && STTManager.Instance != null && STTManager.Instance.isListening)
-        {
-            Debug.LogWarning("[CharacterChatController] 음성 인식 중에는 텍스트 전송이 제한됩니다.");
-            return false;
-        }
-
-        // Thinking 상태일 때 중복 전송 방지
-        if (CharacterDirector.Instance != null &&
-            CharacterDirector.Instance.CurrentState == CharacterDirector.CharacterState.Thinking)
-        {
-            Debug.LogWarning("[CharacterChatController] 이미 질문을 처리 중입니다. 중복 요청 방지.");
-            return false;
-        }
-
-        // 짧은 시간 내 동일 질문 중복 방지 (STT 중복 콜백 / 연속 클릭 방어)
-        if (trimmed == lastSubmittedQuestion && (Time.unscaledTime - lastSubmittedTime) < 2f)
-        {
-            Debug.LogWarning($"[CharacterChatController] 동일한 질문 중복 전송 방지: '{trimmed}'");
-            return false;
-        }
-
-        lastSubmittedQuestion = trimmed;
-        lastSubmittedTime = Time.unscaledTime;
+        CharacterDirector director = CharacterDirector.Instance;
+        if (director == null) director = GetComponent<CharacterDirector>() ?? FindAnyObjectByType<CharacterDirector>();
+        if (!questionGate.TrySubmit(trimmed, source == QuestionSource.Speech,
+            STTManager.Instance != null && STTManager.Instance.isListening,
+            director != null && (director.IsAwaitingResponse || director.CurrentState == CharacterDirector.CharacterState.Thinking),
+            Time.unscaledTime)) return false;
 
         // 사용자 질문을 채팅창에 즉시 기록
         AppendUserMessage(trimmed);
@@ -609,7 +524,7 @@ public class CharacterChatController : MonoBehaviour
 
         if (!string.IsNullOrWhiteSpace(targetPlantName))
         {
-            PlantContext.UpdateResolvedPlantName(targetPlantName, 1f);
+            PlantContext.SelectNamedPlant(targetPlantName);
         }
 
         string plantName = PlantContext.HasCurrentPlant && PlantContext.CurrentPlantName != "알 수 없는 식물"
@@ -621,12 +536,14 @@ public class CharacterChatController : MonoBehaviour
         if (GeminiManager.Instance != null)
         {
             Debug.Log($"[CharacterChatController] 공통 질문 요청 전송 ({source}): 식물={plantName}, 질문='{trimmed}'");
-            GeminiManager.Instance.RequestPlantInfo(plantName, trimmed);
+            if (PlantCatalog.Normalize(PlantContext.CurrentPlantName) == null)
+                GeminiManager.Instance.RequestTeacherConversation(trimmed);
+            else GeminiManager.Instance.RequestPlantInfo(plantName, trimmed);
         }
         else
         {
             Debug.LogError("[CharacterChatController] GeminiManager 인스턴스를 찾을 수 없습니다.");
-            CharacterDirector.Instance?.OnDetectFail();
+            CharacterDirector.Instance?.HandleLocalError("답변 기능을 준비하지 못했어. 앱을 다시 열어줄래?");
         }
 
         return true;
@@ -634,27 +551,35 @@ public class CharacterChatController : MonoBehaviour
 
     public void Clear()
     {
+        questionGate.Reset();
         chatHistory.Clear();
         RefreshDisplay();
     }
 
     private void RefreshDisplay()
     {
-        if (chatText == null)
-            return;
-
+        if (chatText == null || scrollRect == null) return;
         chatText.text = string.Join("\n", chatHistory);
+        NatureUiTheme.Clear(scrollRect.content);
+        foreach (string message in chatHistory)
+        {
+            bool user = message.Contains("[나]");
+            var card = NatureUiTheme.Panel(user ? "User_Message" : "Character_Message", scrollRect.content,
+                user ? NatureUiTheme.Pale : Color.white);
+            NatureUiTheme.Vertical(card, 24, 10);
+            string plain = System.Text.RegularExpressions.Regex.Replace(message, "<.*?>", "");
+            var text = NatureUiTheme.Text("Message", card, plain, 29);
+            text.alignment = user ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft;
+        }
         Canvas.ForceUpdateCanvases();
-        if (scrollRect != null)
-            scrollRect.verticalNormalizedPosition = 0f;
+        scrollRect.verticalNormalizedPosition = 0f;
     }
 
     private void OnMicButtonClicked()
     {
         if (STTManager.Instance != null)
         {
-            Debug.Log("[CharacterChatController] 음성 질문 버튼 클릭 → STT 시작");
-            STTManager.Instance.StartSpeechRecognition();
+            STTManager.Instance.ToggleSpeechRecognition();
         }
         else
         {
@@ -662,19 +587,66 @@ public class CharacterChatController : MonoBehaviour
         }
     }
 
+    public void SetListeningFeedback(bool listening)
+    {
+        if (micButton == null) return;
+        var label = micButton.GetComponentInChildren<TextMeshProUGUI>();
+        if (label != null) label.text = listening ? "취소" : "음성";
+        if (micButton.targetGraphic != null)
+            micButton.targetGraphic.color = listening ? new Color(0.8f, 0.22f, 0.2f) : new Color(0.24f, 0.55f, 0.92f);
+    }
+
     public void ToggleVisibility()
     {
-        SetChatbotOpen(!isChatbotOpen);
+        if (AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Chat) AppScreenFlow.GoBack();
+        else AppScreenFlow.OpenChat();
     }
 
     public void SetChatbotOpen(bool open)
     {
-        isChatbotOpen = open;
-        RefreshVisibility();
+        // Explicit legacy callers use the same page navigation, never an overlay.
+        if (open && AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.Chat) AppScreenFlow.OpenChat();
+        else if (!open && AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Chat) AppScreenFlow.GoBack();
+        else RefreshVisibility();
+    }
+
+    public void RestoreCurrentStateMotion()
+    {
+        if (CharacterDirector.Instance == null)
+        {
+            StartIdleMotion();
+            return;
+        }
+
+        SetPortraitForRole(CharacterDirector.Instance.CurrentRole);
+
+        switch (CharacterDirector.Instance.CurrentState)
+        {
+            case CharacterDirector.CharacterState.Speaking:
+                StartSpeakingMotion();
+                break;
+            case CharacterDirector.CharacterState.Listening:
+                StartListeningMotion();
+                break;
+            case CharacterDirector.CharacterState.Thinking:
+                SetEffect(CharacterEffect.Thinking);
+                activeExpression = CharacterAnimation.Think;
+                EnsureMotionController();
+                motionController?.SetBaseMotion(CharacterBaseMotion.Thinking);
+                break;
+            case CharacterDirector.CharacterState.Hidden:
+                StopMotion();
+                break;
+            case CharacterDirector.CharacterState.Idle:
+            default:
+                StartIdleMotion();
+                break;
+        }
     }
 
     public void SetVisible(bool visible)
     {
+        visible = visible && AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Chat;
         if (chatPanel == null)
             CreateChatPanelUI();
 
@@ -683,7 +655,7 @@ public class CharacterChatController : MonoBehaviour
 
         if (visible)
         {
-            StartIdleMotion();
+            RestoreCurrentStateMotion();
         }
         else
         {
@@ -694,8 +666,10 @@ public class CharacterChatController : MonoBehaviour
 
     public void RefreshVisibility()
     {
-        bool screenAllows = AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.MainExplore ||
-                            AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Dictionary;
-        SetVisible(screenAllows && isChatbotOpen);
+        HideLegacyPanels();
+        isChatbotOpen = AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Chat;
+        SetVisible(isChatbotOpen);
+        if (isChatbotOpen && chatHistory.Count == 0)
+            AppendLine("[탐험대원] 안녕! 자연과 식물에 대해 무엇이든 물어봐.");
     }
 }

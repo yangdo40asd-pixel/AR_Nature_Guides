@@ -182,8 +182,7 @@ public static class GeminiRequestPolicy
     {
         return !isFallback &&
                PlantCatalog.Normalize(resolvedPlantName) != null &&
-               (requestType == GeminiRequestType.Recognition ||
-                requestType == GeminiRequestType.Detail);
+               requestType == GeminiRequestType.Recognition;
     }
 }
 

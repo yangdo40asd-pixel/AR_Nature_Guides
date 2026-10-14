@@ -14,6 +14,7 @@ public class SimpleYOLLOInference : MonoBehaviour
 
     private Model m_RuntimeModel;
     private Worker m_Worker;
+    public bool IsReady => m_Worker != null && outputParser != null && visualizer != null;
 
     void Start()
     {
@@ -50,7 +51,16 @@ public class SimpleYOLLOInference : MonoBehaviour
     /// </summary>
     public void ExecuteInference(Texture2D cameraTexture)
     {
-        if (cameraTexture == null || m_Worker == null) return;
+        ObservationSession.Current.Begin(GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery
+            ? ObservationSource.Gallery : ObservationSource.Camera);
+        ARPlacementController.Instance?.ResetPlacement();
+        CharacterChatController.Instance?.Clear();
+        if (cameraTexture == null || !IsReady)
+        {
+            ObservationSession.Current.Fail("분석 준비가 되지 않았어요. 잠시 후 다시 찍어 주세요.", true);
+            CharacterDirector.Instance?.HandleLocalError("분석 준비가 되지 않았어. 잠시 후 다시 찍어줄래?");
+            return;
+        }
 
         // 최신 입력 텍스트 레퍼런스 캐싱
         PlantContext.LastTextureReference = cameraTexture;
@@ -78,6 +88,7 @@ public class SimpleYOLLOInference : MonoBehaviour
                 {
                     visualizer.UpdateARVisuals(results);
                 }
+                else ObservationSession.Current.Fail("인식 결과 화면을 준비하지 못했어요. 다시 시작해 주세요.", true);
 
                 // [디버그 피드백 추가] 갤러리 이미지 분석 결과 UI 출력
                 if (UIManager.Instance != null && GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
@@ -88,11 +99,17 @@ public class SimpleYOLLOInference : MonoBehaviour
                         UIManager.Instance.UpdateListeningText($"<color=#00FF00>YOLO 분석 완료:\n{results.Count}개의 식물을 찾았습니다!</color>");
                 }
             }
+            else
+            {
+                ObservationSession.Current.Fail("분석 결과를 읽지 못했어요. 다시 찍어 주세요.", true);
+            }
         }
         catch (System.Exception e)
         {
+            ObservationSession.Current.Fail("사진 분석 중 문제가 생겼어요. 다시 찍어 주세요.", true);
             string errorMsg = e.Message;
             Debug.LogError($"[SimpleYOLLOInference] 통합 파이프라인 구동 중 오류 발생: {errorMsg}");
+            CharacterDirector.Instance?.HandleLocalError("사진 분석 중 문제가 생겼어. 다시 찍어줄래?");
             
             // [에러 피드백 추가] 오류 시 UI에 직접 에러 문구 표시
             if (UIManager.Instance != null)

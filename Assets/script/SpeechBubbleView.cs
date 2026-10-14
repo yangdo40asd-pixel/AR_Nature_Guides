@@ -138,6 +138,7 @@ public class SpeechBubbleView : MonoBehaviour
 
     public void Show()
     {
+        if (NatureScreens.Instance != null) { Hide(); return; } // AR dialogue now follows the world character.
         if (bubbleRoot != null)
             bubbleRoot.SetActive(true);
 

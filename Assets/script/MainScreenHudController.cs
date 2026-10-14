@@ -10,7 +10,6 @@ public static class MainScreenHudController
     {
         "Btn_AR",
         "Btn_Capture_Main",
-        "Bottom_Bar_Panel",
         "Btn_Gallery_Open",
         "Btn_Refresh",
         "Btn_Menu_Leaf",
@@ -19,6 +18,9 @@ public static class MainScreenHudController
 
     private static readonly string[] AlwaysInactiveObjectNames =
     {
+        "Bottom_Bar_Panel",
+        "Btn_Ask_Dandelion",
+        "Btn_Ask_Rose",
         "Plant_Status_Bubble",
         "Bottom_Notice_Panel",
         "Status_Feedback_Panel",
@@ -40,7 +42,7 @@ public static class MainScreenHudController
             if (target == null)
                 continue;
 
-            target.SetActive(visible);
+            target.SetActive(visible && (objectName != "Text_Accuracy" || Application.isEditor));
         }
 
         if (visible)

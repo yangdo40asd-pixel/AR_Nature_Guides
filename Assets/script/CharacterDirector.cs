@@ -15,11 +15,19 @@ public class CharacterDirector : MonoBehaviour
         Hidden,
         Idle,
         Detected,
+        Listening,
         Thinking,
         Speaking,
         Success,
         Fail,
         Error
+    }
+
+    public enum CrewRole
+    {
+        Explorer,   // 탐험대원 (char_idle)
+        Sprout,     // 새싹 요정 (char_success)
+        Detective   // 식물 탐정 (char_fail)
     }
 
     public const string CrewExplorer = "탐험대원";
@@ -28,7 +36,14 @@ public class CharacterDirector : MonoBehaviour
 
     public static CharacterDirector Instance { get; private set; }
     public CharacterState CurrentState { get; private set; } = CharacterState.Hidden;
+    public CrewRole CurrentRole { get; private set; } = CrewRole.Explorer;
     public string LastDialogue { get; private set; } = string.Empty;
+
+    public void SetRole(CrewRole role)
+    {
+        CurrentRole = role;
+        CharacterChatController.Instance?.SetPortraitForRole(role);
+    }
 
     [Header("Detection Settings")]
     [SerializeField] private float successConfidenceThreshold = 0.4f;
@@ -39,9 +54,9 @@ public class CharacterDirector : MonoBehaviour
     [SerializeField] private string thinkingMessage = "잠깐만! 이 식물을 살펴보고 있어...";
     [SerializeField] private string[] failMessages =
     {
-        "음~ 돋보기로 봐도 잘 안 보여! 꽃이 화면 가운데 오도록 다시 비춰줄래?",
-        "사건 현장 조사 중! 식물에 조금 더 가까이 다가가 볼까?",
-        "단서가 부족해! 꽃이 잘 보이게 밝은 곳에서 다시 비춰줘!"
+        "음~ 잘 안 보여! 꽃이 화면 가운데 오도록 다시 찍어줄래?",
+        "식물에 조금 더 가까이 다가가서 촬영 버튼을 눌러볼까?",
+        "단서가 부족해! 꽃이 잘 보이게 밝은 곳에서 다시 찍어줘!"
     };
 
     private float lastDetectionTime;
@@ -49,6 +64,32 @@ public class CharacterDirector : MonoBehaviour
     private readonly RecognitionRequestGate recognitionRequestGate = new RecognitionRequestGate();
     private bool ttsEventsSubscribed;
     private bool awaitingCharacterSpeech;
+    private string activeCharacterUtteranceId;
+    private bool awaitingResponse;
+    public bool IsAwaitingResponse => awaitingResponse;
+    private float responseDeadline;
+    private GeminiRequestType activeRequestType;
+    public int ConversationId { get; private set; }
+    public string ObservationPlant { get; private set; }
+    public bool IsCurrentConversation(int id) => id == ConversationId;
+
+    private void BeginConversation(string plantName, GeminiRequestType requestType)
+    {
+        ConversationId++;
+        ObservationPlant = plantName;
+        activeRequestType = requestType;
+        awaitingResponse = true;
+        responseDeadline = Time.realtimeSinceStartup + 25f;
+        awaitingCharacterSpeech = false;
+        activeCharacterUtteranceId = null;
+        TTSManager.Instance?.Stop();
+        GeminiManager.Instance?.CancelPendingConversationRequests();
+
+    }
+
+    public string ActiveCharacterUtteranceId => activeCharacterUtteranceId;
+    public bool IsAwaitingCharacterSpeech => awaitingCharacterSpeech;
+    public void SpeakCharacterDialogueForTest(string dialogue) => SpeakCharacterDialogue(dialogue);
 
     private void Awake()
     {
@@ -59,6 +100,14 @@ public class CharacterDirector : MonoBehaviour
         }
 
         Instance = this;
+    }
+
+    /// <summary>
+    /// 에디터 모드 및 단위 테스트에서 싱글톤 인스턴스를 주입하거나 해제하기 위한 메서드.
+    /// </summary>
+    public static void SetInstanceForTest(CharacterDirector instance)
+    {
+        Instance = instance;
     }
 
     private void Start()
@@ -80,8 +129,17 @@ public class CharacterDirector : MonoBehaviour
 
     private void Update()
     {
+        if (editorTestButtons != null)
+            editorTestButtons.SetActive(AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.MainExplore);
         if (!ttsEventsSubscribed)
             TrySubscribeTtsEvents();
+
+        if (awaitingResponse && Time.realtimeSinceStartup > responseDeadline)
+        {
+            GeminiManager.Instance?.CancelPendingConversationRequests();
+            HandleLocalError("답변을 기다리는 시간이 길어졌어. 잠시 후 다시 물어봐 줄래?");
+            return;
+        }
 
         if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.MainExplore)
             return;
@@ -95,14 +153,29 @@ public class CharacterDirector : MonoBehaviour
 
     public bool IsDetectionAccepted(float confidence)
     {
-        return confidence >= successConfidenceThreshold;
+        return !float.IsNaN(confidence) && !float.IsInfinity(confidence) && confidence >= successConfidenceThreshold;
     }
+    public float DetectionThreshold => successConfidenceThreshold;
 
     /// <summary>
     /// PlantContext와 크롭 이미지가 확정된 다음 호출한다.
     /// </summary>
+    public void RetryRecognition()
+    {
+        if (awaitingResponse || !ObservationSession.Current.HasPlant) return;
+        recognitionRequestGate.Reset();
+        ObservationSession.Current.RetryDescription();
+        OnDetectSuccess(ObservationSession.Current.PlantName, PlantContext.LastConfidence);
+    }
+
     public void OnDetectSuccess(string plantName, float confidence)
     {
+        if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.MainExplore || CurrentState == CharacterState.Listening)
+            return;
+        if (awaitingResponse && (activeRequestType == GeminiRequestType.Question || ObservationPlant == plantName))
+            return;
+        if (CurrentState == CharacterState.Speaking && ObservationPlant == plantName)
+            return;
         lastDetectionTime = Time.time;
         isWatchingForTimeout = false;
 
@@ -124,8 +197,8 @@ public class CharacterDirector : MonoBehaviour
             return;
         }
 
-        CharacterChatController.Instance?.SetChatbotOpen(true);
         SetState(CharacterState.Detected);
+        BeginConversation(plantName, GeminiRequestType.Recognition);
         ShowThinking();
 
         if (GeminiManager.Instance == null)
@@ -140,6 +213,8 @@ public class CharacterDirector : MonoBehaviour
 
     public void BeginDetectionTimeout()
     {
+        if (awaitingResponse || CurrentState == CharacterState.Listening || CurrentState == CharacterState.Speaking)
+            return;
         if (isWatchingForTimeout)
             return;
 
@@ -149,13 +224,17 @@ public class CharacterDirector : MonoBehaviour
 
     public void BeginQuestion()
     {
+        // 공통 채팅 경로와 Gemini 진입점의 연속 호출을 같은 질문으로 취급한다.
+        if (awaitingResponse && activeRequestType == GeminiRequestType.Question && CurrentState == CharacterState.Thinking)
+            return;
         isWatchingForTimeout = false;
-        GeminiManager.Instance?.CancelCharacterRecognition();
+        BeginConversation(PlantContext.CurrentPlantName, GeminiRequestType.Question);
         ShowThinking();
     }
 
-    public void ApplyCharacterResponse(PlantCharacterResponse response, GeminiRequestType requestType)
+    public void ApplyCharacterResponse(PlantCharacterResponse response, GeminiRequestType requestType = GeminiRequestType.Recognition, bool isFallback = false)
     {
+        awaitingResponse = false;
         if (response == null)
         {
             HandleLocalError("답을 정리하지 못했어. 다시 한번 물어봐 줄래?");
@@ -163,13 +242,41 @@ public class CharacterDirector : MonoBehaviour
         }
 
         response.ApplySafeDefaults(PlantContext.CurrentPlantName);
+        if (isFallback)
+        {
+            HandleLocalError(response.dialogue);
+            return;
+        }
+
         LastDialogue = response.dialogue;
 
+        // 먼저 패널을 열어 비활성 썸네일에서 일회성 반응이 소실되지 않게 한다.
+
+        // 정상 응답은 항상 새싹 요정 역할로 일원화
+        SetRole(CrewRole.Sprout);
+        CharacterARPresenter.Instance?.SetWorldState(CharacterBaseMotion.Idle);
+        if (requestType == GeminiRequestType.Recognition)
+        {
+            CharacterChatController.Instance?.PlayReaction(CharacterReaction.Celebrate);
+            // Placement owns the one-shot world celebration; a later network answer must not replay it.
+        }
         ApplyEmotion(response.Emotion);
-        CharacterChatController.Instance?.PlayExpression(response.Animation);
+        if (requestType != GeminiRequestType.Recognition && response.Animation == CharacterAnimation.Idle)
+        {
+            CharacterChatController.Instance?.PlayReaction(CharacterReaction.Appear);
+        }
+        else if (requestType != GeminiRequestType.Recognition)
+        {
+            CharacterChatController.Instance?.PlayExpression(response.Animation);
+            CharacterReaction reaction = response.Animation == CharacterAnimation.Wave ? CharacterReaction.Wave :
+                response.Animation == CharacterAnimation.Nod ? CharacterReaction.Nod :
+                response.Animation == CharacterAnimation.Celebrate ? CharacterReaction.Celebrate :
+                response.Animation == CharacterAnimation.Encourage ? CharacterReaction.Encourage : CharacterReaction.None;
+            CharacterARPresenter.Instance?.PlayWorldReaction(reaction);
+        }
 
         EnsureSpeechBubble();
-        if (SpeechBubbleView.Instance != null)
+        if (SpeechBubbleView.Instance != null && AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Chat)
         {
             SpeechBubbleView.Instance.SetAutoHide(false);
             SpeechBubbleView.Instance.ShowWithText(LastDialogue);
@@ -177,42 +284,60 @@ public class CharacterDirector : MonoBehaviour
 
         string prefix = $"[{CrewSprout}] ";
         CharacterChatController.Instance?.AppendLine(prefix + LastDialogue);
-        CharacterARPresenter.Instance?.ShowSprout();
 
-        CharacterChatController.Instance?.SetChatbotOpen(true);
         SetState(CharacterState.Success);
         if (TTSManager.Instance != null)
-            SpeakCharacterDialogue(LastDialogue);
+            SpeakCharacterDialogue(requestType == GeminiRequestType.Recognition ? ObservationSession.Current.Bubble : LastDialogue);
         else
             CompleteSpeaking();
     }
 
     public void OnDetectFail()
     {
+        awaitingResponse = false;
+        ConversationId++;
+        ObservationSession.Current.Reject();
+        ARPlacementController.Ensure().RefreshRole();
         lastDetectionTime = Time.time;
         isWatchingForTimeout = false;
         GeminiManager.Instance?.CancelCharacterRecognition();
 
         string message = GetRandomMessage(failMessages);
         LastDialogue = message;
+        SetRole(CrewRole.Detective);
         SetState(CharacterState.Fail);
 
-        CharacterARPresenter.Instance?.ShowDetective();
-
         EnsureSpeechBubble();
-        SpeechBubbleView.Instance?.ShowWithText(message);
+        if (AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Chat) SpeechBubbleView.Instance?.ShowWithText(message);
         CharacterChatController.Instance?.AppendLine($"[{CrewDetective}] {message}");
+
+        CharacterChatController.Instance?.PlayReaction(CharacterReaction.FailShake);
 
         if (TTSManager.Instance != null)
             SpeakCharacterDialogue(message);
+        else
+            CompleteSpeaking();
+    }
+
+    public void PauseSpeech()
+    {
+        awaitingCharacterSpeech = false;
+        activeCharacterUtteranceId = null;
+        TTSManager.Instance?.Stop();
+        if (!awaitingResponse) SetState(CharacterState.Idle);
     }
 
     public void ReplayLastDialogue()
     {
+        if (awaitingResponse || CurrentState == CharacterState.Listening) return;
+        CharacterARPresenter.Instance?.CancelDeparture();
         if (string.IsNullOrWhiteSpace(LastDialogue))
             return;
 
-        SpeakCharacterDialogue(LastDialogue);
+        if (TTSManager.Instance != null)
+            TTSManager.Instance.Speak(LastDialogue);
+        else
+            CompleteSpeaking();
     }
 
     /// <summary>
@@ -226,40 +351,70 @@ public class CharacterDirector : MonoBehaviour
 
     public void ResetForHome()
     {
+        ConversationId++;
+        awaitingResponse = false;
+        CharacterARPresenter.Instance?.HideWorld();
         isWatchingForTimeout = false;
         recognitionRequestGate.Reset();
         LastDialogue = string.Empty;
         awaitingCharacterSpeech = false;
+        activeCharacterUtteranceId = null;
 
         GeminiManager.Instance?.CancelCharacterRecognition();
         TTSManager.Instance?.Stop();
         CharacterChatController.Instance?.StopMotion();
         SpeechBubbleView.Instance?.Hide();
-        CharacterARPresenter.Instance?.ShowExplorer();
+        SetRole(CrewRole.Explorer);
         SetState(CharacterState.Hidden);
     }
 
     public void ResetToExplorer()
     {
+        ConversationId++;
+        awaitingResponse = false;
+        CharacterARPresenter.Instance?.HideWorld();
         isWatchingForTimeout = false;
         recognitionRequestGate.Reset();
         LastDialogue = string.Empty;
         awaitingCharacterSpeech = false;
+        activeCharacterUtteranceId = null;
 
         GeminiManager.Instance?.CancelCharacterRecognition();
         TTSManager.Instance?.Stop();
         CharacterChatController.Instance?.StopMotion();
         CharacterChatController.Instance?.StartIdleMotion();
-        CharacterARPresenter.Instance?.ShowExplorer();
+        SetRole(CrewRole.Explorer);
         SpeechBubbleView.Instance?.Hide();
         SetState(CharacterState.Idle);
     }
 
+    public void StartListening()
+    {
+        BeginConversation(PlantContext.CurrentPlantName, GeminiRequestType.Question);
+        awaitingResponse = false;
+        SetRole(CrewRole.Explorer);
+        SetState(CharacterState.Listening);
+        CharacterChatController.Instance?.StartListeningMotion();
+        CharacterARPresenter.Instance?.SetWorldState(CharacterBaseMotion.Listening);
+    }
+
+    public void StopListening()
+    {
+        if (CurrentState == CharacterState.Listening)
+        {
+            SetState(CharacterState.Idle);
+            CharacterChatController.Instance?.StartIdleMotion();
+            CharacterARPresenter.Instance?.SetWorldState(CharacterBaseMotion.Idle);
+
+        }
+    }
+
     private void ShowThinking()
     {
+        SetRole(CrewRole.Explorer);
         SetState(CharacterState.Thinking);
-        CharacterARPresenter.Instance?.ShowExplorer();
         CharacterChatController.Instance?.PlayExpression(CharacterAnimation.Think);
+        // Chat thinking does not change the observation's AR role.
 
         EnsureSpeechBubble();
         if (SpeechBubbleView.Instance != null)
@@ -271,30 +426,28 @@ public class CharacterDirector : MonoBehaviour
 
     private void ApplyEmotion(CharacterEmotion emotion)
     {
-        switch (emotion)
-        {
-            case CharacterEmotion.Happy:
-            case CharacterEmotion.Surprised:
-            default:
-                CharacterARPresenter.Instance?.ShowSprout();
-                break;
-            case CharacterEmotion.Sad:
-                CharacterARPresenter.Instance?.ShowDetective();
-                break;
-        }
+        // 감정(emotion)은 캐릭터 역할 자체를 바꾸지 않고 일회성 표정/리액션 힌트로만 분리한다.
+        // 역할(Role)은 사건(정상 응답: Sprout, 실패/오류: Detective, 분석/대기: Explorer)에 의해서만 결정된다.
     }
 
-    private void HandleLocalError(string message)
+    public void HandleLocalError(string message)
     {
+        awaitingResponse = false;
+        if (activeRequestType == GeminiRequestType.Recognition) ObservationSession.Current.Fail(message);
         LastDialogue = message;
+        SetRole(CrewRole.Detective);
         SetState(CharacterState.Error);
-        CharacterARPresenter.Instance?.ShowFail();
         CharacterChatController.Instance?.StopMotion();
         CharacterChatController.Instance?.AppendLine($"[안내] {message}");
 
         EnsureSpeechBubble();
         SpeechBubbleView.Instance?.ShowWithText(message);
-        SpeakCharacterDialogue(message);
+        CharacterChatController.Instance?.PlayReaction(CharacterReaction.Encourage);
+
+        if (TTSManager.Instance != null)
+            SpeakCharacterDialogue(message);
+        else
+            CompleteSpeaking();
     }
 
     private void SetState(CharacterState state)
@@ -330,8 +483,10 @@ public class CharacterDirector : MonoBehaviour
         if (!awaitingCharacterSpeech)
             return;
 
+        activeCharacterUtteranceId = utteranceId;
         SetState(CharacterState.Speaking);
         CharacterChatController.Instance?.StartSpeakingMotion();
+        CharacterARPresenter.Instance?.SetWorldState(CharacterBaseMotion.Speaking);
         SpeechBubbleView.Instance?.SetAutoHide(false);
     }
 
@@ -340,6 +495,14 @@ public class CharacterDirector : MonoBehaviour
         if (!awaitingCharacterSpeech)
             return;
 
+        if (!string.IsNullOrEmpty(activeCharacterUtteranceId) &&
+            !string.IsNullOrEmpty(utteranceId) &&
+            utteranceId != activeCharacterUtteranceId)
+        {
+            return;
+        }
+
+        activeCharacterUtteranceId = null;
         awaitingCharacterSpeech = false;
         CompleteSpeaking();
     }
@@ -349,6 +512,14 @@ public class CharacterDirector : MonoBehaviour
         if (!awaitingCharacterSpeech)
             return;
 
+        if (!string.IsNullOrEmpty(activeCharacterUtteranceId) &&
+            !string.IsNullOrEmpty(utteranceId) &&
+            utteranceId != activeCharacterUtteranceId)
+        {
+            return;
+        }
+
+        activeCharacterUtteranceId = null;
         awaitingCharacterSpeech = false;
         Debug.LogWarning($"[CharacterDirector] TTS 오류: {error}");
         CompleteSpeaking();
@@ -357,20 +528,33 @@ public class CharacterDirector : MonoBehaviour
     private void SpeakCharacterDialogue(string dialogue)
     {
         if (TTSManager.Instance == null || string.IsNullOrWhiteSpace(dialogue))
+        {
+            CompleteSpeaking();
             return;
+        }
 
+        TrySubscribeTtsEvents();
         // Speak 내부 QUEUE_FLUSH로 이전 완료 이벤트가 먼저 발생할 수 있으므로
         // 이전 발화를 명시적으로 정리한 뒤 새 발화를 캐릭터 소유로 표시한다.
         TTSManager.Instance.Stop();
         awaitingCharacterSpeech = true;
-        TTSManager.Instance.Speak(dialogue);
+        activeCharacterUtteranceId = null;
+        if (!NatureVoiceSettings.Dispatch(dialogue, ExplorerPreferences.AutoVoice, false, text => TTSManager.Instance.Speak(text)))
+        {
+            awaitingCharacterSpeech = false;
+            activeCharacterUtteranceId = null;
+            CompleteSpeaking();
+        }
     }
 
     private void CompleteSpeaking()
     {
+        QuickPlantAskManager.Instance?.RefreshVisibility();
         CharacterChatController.Instance?.StartIdleMotion();
         // 발화 종료 후에도 마지막 발화 캐릭터(새싹 요정 / 식물 탐정)의 초상화를 화면에 유지한다.
         SetState(CharacterState.Idle);
+        CharacterARPresenter.Instance?.SetWorldState(CharacterBaseMotion.Idle);
+
 
         if (SpeechBubbleView.Instance != null)
             SpeechBubbleView.Instance.SetAutoHide(true, 5f);
@@ -409,13 +593,20 @@ public class CharacterDirector : MonoBehaviour
     [ContextMenu("Test Success Detection")]
     public void TestSuccessDetection()
     {
+        PrepareSimulation();
         PlantContext.SetCurrentPlant("튤립", 0.95f);
+        ObservationSession.Current.Detect("튤립", 0.95f);
         OnDetectSuccess("튤립", 0.95f);
     }
 
     [ContextMenu("Test Character JSON")]
     public void TestCharacterResponse()
     {
+        PrepareSimulation();
+        PlantContext.SetCurrentPlant("튤립", 0.95f);
+        ObservationSession.Current.Detect("튤립", 0.95f);
+        ObservationSession.Current.Resolve(ObservationSession.Current.Id,
+            new PlantSaveEntry { plantName = "튤립", isFilled = true, description = "봄에 알록달록 피어나는 꽃이야. (테스트 데이터)" });
         PlantCharacterResponse response = new PlantCharacterResponse
         {
             plantName = "튤립",
@@ -430,12 +621,21 @@ public class CharacterDirector : MonoBehaviour
     [ContextMenu("Test Fail Detection")]
     public void TestFailDetection()
     {
+        PrepareSimulation();
         OnDetectFail();
+    }
+
+    private GameObject editorTestButtons;
+    private void PrepareSimulation()
+    {
+        // Explicit debug action only. No fake world position and no JSON-test DB write.
+        AppScreenFlow.ShowMainExplore();
+        ObservationSession.Current.Begin(ObservationSource.General);
     }
 
     private void CreateEditorTestButtons()
     {
-        RectTransform cluster = CharacterUiCanvas.EnsureCluster();
+        RectTransform cluster = CharacterUiCanvas.Ensure().transform as RectTransform;
         if (cluster == null)
             return;
 
@@ -444,13 +644,13 @@ public class CharacterDirector : MonoBehaviour
             Object.Destroy(old.gameObject);
 
         GameObject root = new GameObject("Week4_Editor_Test_Buttons", typeof(RectTransform));
+        editorTestButtons = root;
         root.transform.SetParent(cluster, false);
 
         RectTransform rootRect = root.GetComponent<RectTransform>();
-        rootRect.anchorMin = new Vector2(0.5f, 0.5f);
-        rootRect.anchorMax = new Vector2(0.5f, 0.5f);
-        rootRect.pivot = new Vector2(0.5f, 0.5f);
-        rootRect.anchoredPosition = new Vector2(-80f, 771f);
+        rootRect.anchorMin = rootRect.anchorMax = new Vector2(0.5f, 1f);
+        rootRect.pivot = new Vector2(0.5f, 1f);
+        rootRect.anchoredPosition = new Vector2(0f, -150f);
         rootRect.sizeDelta = new Vector2(480f, 60f);
 
         CreateTestButton(root.transform, "Btn_Test_Success", "Gemini 요청", new Vector2(-160f, 0f), TestSuccessDetection);

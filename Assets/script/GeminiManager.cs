@@ -13,7 +13,7 @@ public class GeminiManager : MonoBehaviour
     public static GeminiManager Instance => _instance;
 
     [Header("API Settings")]
-    [SerializeField] private string apiKey = "AQ.Ab8RN6LxJSG3zP1g9KPxK-v9YHK12v_diDiaeh7jH_5UUXcGXA";
+    [SerializeField] private string apiKey = ""; // Local gemini_config.json or GEMINI_API_KEY supplies the key.
     private const string ApiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
     [Header("YOLO 신뢰도 임계값")]
@@ -50,6 +50,30 @@ public class GeminiManager : MonoBehaviour
 
     private string lastSpokenText = "";
     private Coroutine recognitionRequestCoroutine;
+    private Coroutine questionRequestCoroutine;
+    private Coroutine teacherRequestCoroutine;
+    private int screenRequestGeneration;
+    private int seasonImageGeneration;
+    private readonly System.Collections.Generic.Dictionary<string, Sprite> ownedSeasonSprites = new System.Collections.Generic.Dictionary<string, Sprite>();
+
+    private bool IsCurrentScreenRequest(int generation, AppScreenFlow.Screen sourceScreen)
+    {
+        return generation == screenRequestGeneration; // Root transitions cancel; child screens share the same request owner.
+    }
+
+    public void CancelPendingConversationRequests()
+    {
+        ++screenRequestGeneration;
+        CancelCharacterRecognition();
+        if (questionRequestCoroutine != null)
+            StopCoroutine(questionRequestCoroutine);
+        if (teacherRequestCoroutine != null)
+            StopCoroutine(teacherRequestCoroutine);
+        questionRequestCoroutine = null;
+        teacherRequestCoroutine = null;
+        if (statusFeedbackPanel != null)
+            statusFeedbackPanel.SetActive(false);
+    }
 
     [Serializable]
     private class GeminiRuntimeConfig
@@ -141,6 +165,19 @@ public class GeminiManager : MonoBehaviour
         if (winterText == null) winterText = FindSeasonText("Winter_Slot");
     }
 
+    private void OnDestroy()
+    {
+        ++seasonImageGeneration;
+        foreach (Sprite sprite in ownedSeasonSprites.Values)
+        {
+            if (sprite == null) continue;
+            Destroy(sprite.texture);
+            Destroy(sprite);
+        }
+        ownedSeasonSprites.Clear();
+        if (_instance == this) _instance = null;
+    }
+
     private TextMeshProUGUI FindSeasonText(string slotName)
     {
         if (plantInfoCardPanel == null)
@@ -201,34 +238,8 @@ public class GeminiManager : MonoBehaviour
 
     public void DisplayCachedPlantInfo(PlantSaveEntry entry)
     {
-        if (entry == null) return;
-
-        if (plantInfoCardPanel != null) plantInfoCardPanel.SetActive(true);
-        if (plantDictionaryPanel != null) plantDictionaryPanel.SetActive(false);
-        RefreshOverlayUiState();
-
-        if (plantNameText != null)
-            plantNameText.text = entry.plantName;
-
-        if (scientificNameText != null)
-            scientificNameText.text = string.IsNullOrEmpty(entry.scientificName) ? "미발견 고유 학명" : entry.scientificName;
-
-        if (bloomSeasonText != null)
-            bloomSeasonText.text = string.IsNullOrEmpty(entry.bloomSeason) ? "개화 시기 정보 미해금" : entry.bloomSeason;
-
-        if (descriptionText != null)
-            descriptionText.text = string.IsNullOrEmpty(entry.description) ? "카메라 탐험을 통해 이 식물의 도장을 깨보세요!" : entry.description;
-
-        if (ecologyInfoText != null)
-            ecologyInfoText.text = string.IsNullOrEmpty(entry.ecologyInfo) ? "생태 정보 미해금 상태" : entry.ecologyInfo;
-
-        if (springText != null) springText.text = string.IsNullOrEmpty(entry.springInfo) ? "미해금" : entry.springInfo;
-        if (summerText != null) summerText.text = string.IsNullOrEmpty(entry.summerInfo) ? "미해금" : entry.summerInfo;
-        if (autumnText != null) autumnText.text = string.IsNullOrEmpty(entry.autumnInfo) ? "미해금" : entry.autumnInfo;
-        if (winterText != null) winterText.text = string.IsNullOrEmpty(entry.winterInfo) ? "미해금" : entry.winterInfo;
-
-        UpdateCategoryTag(entry.plantName, entry.primarySeason, entry.bloomSeason);
-        LoadSeasonalImages(entry.scientificName);
+        if (entry == null || !entry.isFilled) return;
+        AppScreenFlow.OpenDetail(entry);
     }
 
     public void ClosePlantInfoPanel()
@@ -241,7 +252,7 @@ public class GeminiManager : MonoBehaviour
         if (string.IsNullOrWhiteSpace(plantName))
             return;
 
-        PlantContext.UpdateResolvedPlantName(plantName, 1f);
+        PlantContext.SelectNamedPlant(plantName);
 
         if (UIManager.Instance != null)
             UIManager.Instance.SetUIState(UIManager.AppState.Processing);
@@ -302,21 +313,25 @@ public class GeminiManager : MonoBehaviour
         string activeApiKey = ActiveApiKey;
         if (string.IsNullOrEmpty(activeApiKey) || activeApiKey.StartsWith("YOUR_"))
         {
-            TeacherProfilePanelManager.Instance?.OnTeacherError("API 키가 설정되지 않았어요.");
+            CharacterDirector.Instance?.HandleLocalError("API 키가 설정되지 않았어요.");
             return;
         }
 
         if (Application.internetReachability == NetworkReachability.NotReachable)
         {
-            TeacherProfilePanelManager.Instance?.OnTeacherError("인터넷에 연결되어 있지 않아요. 연결 후 다시 말해줄래?");
+            CharacterDirector.Instance?.HandleLocalError("인터넷에 연결되어 있지 않아요. 연결 후 다시 말해줄래?");
             return;
         }
 
-        StartCoroutine(SendTeacherConversationPost(userQuestion, activeApiKey));
+        if (teacherRequestCoroutine != null)
+            StopCoroutine(teacherRequestCoroutine);
+        teacherRequestCoroutine = StartCoroutine(SendTeacherConversationPost(userQuestion, activeApiKey));
     }
 
     private IEnumerator SendTeacherConversationPost(string userQuestion, string activeApiKey)
     {
+        int generation = screenRequestGeneration;
+        AppScreenFlow.Screen sourceScreen = AppScreenFlow.CurrentScreen;
         string plantHint = PlantContext.HasCurrentPlant && PlantContext.CurrentPlantName != "알 수 없는 식물"
             ? $"현재 아이가 보고 있는 식물: {PlantContext.CurrentPlantName}."
             : "현재 특정 식물이 인식되지 않았을 수 있어.";
@@ -339,7 +354,11 @@ public class GeminiManager : MonoBehaviour
             request.downloadHandler = new DownloadHandlerBuffer();
             request.SetRequestHeader("Content-Type", "application/json");
 
+            request.timeout = 20;
             yield return request.SendWebRequest();
+
+            if (!IsCurrentScreenRequest(generation, sourceScreen))
+                yield break;
 
             if (request.result == UnityWebRequest.Result.Success)
             {
@@ -348,7 +367,7 @@ public class GeminiManager : MonoBehaviour
             else
             {
                 Debug.LogError($"[Gemini] 선생님 대화 API 실패 (Key: {MaskApiKey(activeApiKey)}): HTTP {request.responseCode}, {request.error}");
-                TeacherProfilePanelManager.Instance?.OnTeacherError("잠시 답을 못 들었어요. 다시 말해줄래?");
+                CharacterDirector.Instance?.HandleLocalError("잠시 답을 못 들었어요. 다시 말해줄래?");
             }
         }
     }
@@ -360,7 +379,7 @@ public class GeminiManager : MonoBehaviour
             GeminiResponse response = JsonUtility.FromJson<GeminiResponse>(jsonResponse);
             if (response.candidates == null || response.candidates.Length == 0)
             {
-                TeacherProfilePanelManager.Instance?.OnTeacherError("답을 이해하지 못했어요. 다시 말해줄래?");
+                CharacterDirector.Instance?.HandleLocalError("답을 이해하지 못했어요. 다시 말해줄래?");
                 return;
             }
 
@@ -370,17 +389,19 @@ public class GeminiManager : MonoBehaviour
 
             if (string.IsNullOrWhiteSpace(answer))
             {
-                TeacherProfilePanelManager.Instance?.OnTeacherError("답을 만들지 못했어요. 다시 말해줄래?");
+                CharacterDirector.Instance?.HandleLocalError("답을 만들지 못했어요. 다시 말해줄래?");
                 return;
             }
 
             lastSpokenText = StripForTts(answer);
-            TeacherProfilePanelManager.Instance?.OnTeacherAnswerReceived(answer);
+            CharacterDirector.Instance?.ApplyCharacterResponse(
+                new PlantCharacterResponse { dialogue = answer, emotion = "happy", animation = "nod" },
+                GeminiRequestType.Question);
         }
         catch (Exception ex)
         {
             Debug.LogError($"[Gemini] 선생님 대화 파싱 실패: {ex.Message}");
-            TeacherProfilePanelManager.Instance?.OnTeacherError("답을 정리하지 못했어요. 다시 말해줄래?");
+            CharacterDirector.Instance?.HandleLocalError("답을 정리하지 못했어요. 다시 말해줄래?");
         }
     }
 
@@ -426,7 +447,10 @@ public class GeminiManager : MonoBehaviour
         }
 
         if (voiceSearchPanel != null) voiceSearchPanel.SetActive(false);
-        if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(true);
+        if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(false); // Current screen owns pending feedback.
+
+        if (requestType == GeminiRequestType.Question && questionRequestCoroutine != null)
+            StopCoroutine(questionRequestCoroutine);
 
         Coroutine runner = StartCoroutine(SendGeminiPost(
             plantName,
@@ -439,6 +463,8 @@ public class GeminiManager : MonoBehaviour
 
         if (requestType == GeminiRequestType.Recognition)
             recognitionRequestCoroutine = runner;
+        else if (requestType == GeminiRequestType.Question)
+            questionRequestCoroutine = runner;
     }
 
     private IEnumerator SendGeminiPost(
@@ -450,6 +476,10 @@ public class GeminiManager : MonoBehaviour
         GeminiRequestType requestType = GeminiRequestType.Detail,
         string activeApiKey = null)
     {
+        int generation = screenRequestGeneration;
+        AppScreenFlow.Screen sourceScreen = AppScreenFlow.CurrentScreen;
+        int observation = ObservationSession.Current.Id;
+        int conversation = CharacterDirector.Instance != null ? CharacterDirector.Instance.ConversationId : -1;
         if (string.IsNullOrWhiteSpace(activeApiKey))
             activeApiKey = ActiveApiKey;
 
@@ -495,6 +525,13 @@ public class GeminiManager : MonoBehaviour
             "  \"emotion\": \"neutral, happy, curious, surprised, sad, thinking 중 하나\",\n" +
             "  \"animation\": \"idle, wave, nod, think, celebrate, encourage 중 하나\"\n" +
             "}";
+
+        if (requestType == GeminiRequestType.Question && PlantCatalog.Normalize(plantName) != null)
+        {
+            nameInstruction = $"[질문 대상]: {plantName}\n" +
+                "지금 선택된 식물에 대한 질문이야. 첨부 사진은 참고 자료이며 재인식하거나 질문 대상을 다른 식물로 바꾸지 마. " +
+                "사진이 없으면 사진을 본 것처럼 말하지 말고, 지정된 식물 이름과 도감 기록으로 답해.";
+        }
 
         string questionPart = "";
         if (!string.IsNullOrWhiteSpace(userQuestion))
@@ -587,7 +624,15 @@ public class GeminiManager : MonoBehaviour
             request.SetRequestHeader("Content-Type", "application/json");
 
             Debug.Log("Gemini API 서버로 분석 요청 전송 중...");
+            request.timeout = 20;
             yield return request.SendWebRequest();
+
+            if (!IsCurrentScreenRequest(generation, sourceScreen))
+                yield break;
+            if (observation != ObservationSession.Current.Id) yield break;
+            if ((requestType == GeminiRequestType.Recognition || requestType == GeminiRequestType.Question) &&
+                conversation >= 0 && CharacterDirector.Instance != null && !CharacterDirector.Instance.IsCurrentConversation(conversation))
+                yield break;
 
             if (statusFeedbackPanel != null) statusFeedbackPanel.SetActive(false);
 
@@ -635,6 +680,8 @@ public class GeminiManager : MonoBehaviour
 
         if (requestType == GeminiRequestType.Recognition)
             recognitionRequestCoroutine = null;
+        else if (requestType == GeminiRequestType.Question)
+            questionRequestCoroutine = null;
     }
 
     private void TriggerOfflineFallback(
@@ -751,8 +798,22 @@ public class GeminiManager : MonoBehaviour
         GeminiRequestType requestType,
         bool isFallback)
     {
-        string resolvedPlantName = ResolvePlantName(requestedPlantName, parsedData.plantName, yoloConfidence);
+        if (requestType == GeminiRequestType.Recognition && !isFallback &&
+            PlantCatalog.Normalize(parsedData.plantName) == null)
+        {
+            ObservationSession.Current.Reject();
+            PlantContext.UpdateResolvedPlantName("알 수 없는 식물");
+            CharacterDirector.Instance?.OnDetectFail();
+            return;
+        }
+        string resolvedPlantName = requestType == GeminiRequestType.Question && PlantCatalog.Normalize(requestedPlantName) != null
+            ? requestedPlantName : ResolvePlantName(requestedPlantName, parsedData.plantName, yoloConfidence);
         parsedData.plantName = resolvedPlantName;
+        if (requestType == GeminiRequestType.Recognition)
+        {
+            if (isFallback) ObservationSession.Current.Fail("설명을 가져오지 못했어요. 다시 연결해 볼까요?");
+            else ObservationSession.Current.Resolve(ObservationSession.Current.Id, BuildPlantSaveEntry(resolvedPlantName, parsedData));
+        }
         PlantContext.UpdateResolvedPlantName(resolvedPlantName);
 
         bool showDetailCard = GeminiRequestPolicy.ShouldShowDetailCard(requestType);
@@ -765,7 +826,7 @@ public class GeminiManager : MonoBehaviour
             ApplyDetailCard(resolvedPlantName, parsedData, loadSeasonImages);
 
         if (saveToDictionary)
-            SaveToDictionary(resolvedPlantName, parsedData);
+            ObservationSession.Current.SetSaved(SaveToDictionary(resolvedPlantName, parsedData));
 
         lastSpokenText = StripForTts(string.IsNullOrWhiteSpace(parsedData.dialogue)
             ? CreateSpokenText(resolvedPlantName, parsedData, userQuestion)
@@ -774,7 +835,7 @@ public class GeminiManager : MonoBehaviour
         if (requestType == GeminiRequestType.Recognition || requestType == GeminiRequestType.Question)
         {
             if (CharacterDirector.Instance != null)
-                CharacterDirector.Instance.ApplyCharacterResponse(parsedData, requestType);
+                CharacterDirector.Instance.ApplyCharacterResponse(parsedData, requestType, isFallback);
             else if (TTSManager.Instance != null)
                 TTSManager.Instance.Speak(lastSpokenText);
         }
@@ -787,66 +848,31 @@ public class GeminiManager : MonoBehaviour
 
     private void ApplyDetailCard(string resolvedPlantName, PlantCharacterResponse parsedData, bool loadSeasonImages)
     {
-        if (plantInfoCardPanel != null) plantInfoCardPanel.SetActive(true);
-        if (plantDictionaryPanel != null) plantDictionaryPanel.SetActive(false);
-        RefreshOverlayUiState();
-
-        if (plantNameText != null) plantNameText.text = resolvedPlantName;
-
-        if (descriptionText != null && descriptionText == ecologyInfoText)
-        {
-            descriptionText.text = $"<color=#A0A0A0>학명: {parsedData.scientificName}</color>\n" +
-                                   $"<color=#A0A0A0>개화 시기: {parsedData.bloomSeason}</color>\n\n" +
-                                   $"{parsedData.description}\n\n" +
-                                   $"[생태 정보]\n{parsedData.ecologyInfo}";
-        }
-        else
-        {
-            if (scientificNameText != null) scientificNameText.text = parsedData.scientificName;
-            if (bloomSeasonText != null) bloomSeasonText.text = parsedData.bloomSeason;
-            if (descriptionText != null) descriptionText.text = parsedData.description;
-            if (ecologyInfoText != null) ecologyInfoText.text = parsedData.ecologyInfo;
-        }
-
-        if (springText != null) springText.text = parsedData.springInfo;
-        if (summerText != null) summerText.text = parsedData.summerInfo;
-        if (autumnText != null) autumnText.text = parsedData.autumnInfo;
-        if (winterText != null) winterText.text = parsedData.winterInfo;
-
-        UpdateCategoryTag(resolvedPlantName, parsedData.primarySeason, parsedData.bloomSeason);
-        if (loadSeasonImages)
-            LoadSeasonalImages(parsedData.scientificName);
+        AppScreenFlow.OpenDetail(BuildPlantSaveEntry(resolvedPlantName, parsedData));
     }
 
-    private void SaveToDictionary(string resolvedPlantName, PlantCharacterResponse parsedData)
+    private ObservationSaveState SaveToDictionary(string resolvedPlantName, PlantCharacterResponse parsedData)
     {
-        if (LocalDBManager.Instance == null)
+        var db = LocalDBManager.Instance;
+        var decision = NatureRecordPolicy.BeforeWrite(db != null, db != null && db.ContainsPlant(resolvedPlantName),
+            db != null ? db.GetFilledSlotCount() : 0);
+        if (decision != ObservationSaveState.None) return decision;
+        try
         {
-            Debug.LogWarning("LocalDBManager 인스턴스를 찾을 수 없습니다.");
-            return;
+            return LocalDBManager.Instance.SaveExpandedPlant(BuildPlantSaveEntry(resolvedPlantName, parsedData))
+                ? ObservationSaveState.Saved : ObservationSaveState.Failed;
         }
-
-        if (LocalDBManager.Instance.ContainsPlant(resolvedPlantName))
+        catch (Exception ex)
         {
-            Debug.Log($"[GeminiManager] '{resolvedPlantName}'은 이미 도감에 있어 중복 저장하지 않습니다.");
-            return;
+            Debug.LogWarning("[Gemini] 기록 저장 실패: " + ex.GetType().Name);
+            return ObservationSaveState.Failed;
         }
-
-        PlantSaveEntry entry = BuildPlantSaveEntry(resolvedPlantName, parsedData);
-        bool saved = LocalDBManager.Instance.SaveExpandedPlant(entry);
-        if (!saved)
-        {
-            Debug.LogWarning("[GeminiManager] 도감 카드가 가득 차서 이번 식물은 저장되지 않았습니다.");
-            return;
-        }
-
-        PlantDictionaryUI dictionaryUI = FindAnyObjectByType<PlantDictionaryUI>(FindObjectsInactive.Include);
-        if (dictionaryUI != null && dictionaryUI.isActiveAndEnabled)
-            dictionaryUI.RefreshDictionary();
     }
 
     public void PlayTTS()
     {
+        if ((CharacterDirector.Instance != null && CharacterDirector.Instance.IsAwaitingResponse) ||
+            (STTManager.Instance != null && STTManager.Instance.isListening)) return;
         if (TTSManager.Instance != null && !string.IsNullOrEmpty(lastSpokenText))
         {
             TTSManager.Instance.Speak(lastSpokenText);
@@ -858,6 +884,7 @@ public class GeminiManager : MonoBehaviour
     {
         return new PlantSaveEntry
         {
+            isFilled = true,
             plantName = plantName,
             scientificName = parsedData.scientificName,
             bloomSeason = parsedData.bloomSeason,
@@ -914,22 +941,30 @@ public class GeminiManager : MonoBehaviour
 
     public void ResetSeasonalImages()
     {
+        ++seasonImageGeneration;
         ApplyPlaceholder("Spring_Slot", springPlaceholder);
         ApplyPlaceholder("Summer_Slot", summerPlaceholder);
         ApplyPlaceholder("Autumn_Slot", autumnPlaceholder);
         ApplyPlaceholder("Winter_Slot", winterPlaceholder);
+        foreach (Sprite sprite in ownedSeasonSprites.Values)
+        {
+            if (sprite == null) continue;
+            Destroy(sprite.texture);
+            Destroy(sprite);
+        }
+        ownedSeasonSprites.Clear();
     }
 
     private void ApplyPlaceholder(string slotName, Sprite placeholder)
     {
         Image img = FindSeasonImage(slotName);
         if (img == null) return;
-        if (placeholder != null)
-            img.sprite = placeholder;
+        img.sprite = placeholder;
     }
 
     private Image FindSeasonImage(string slotName)
     {
+        if (NatureScreens.Instance != null) return NatureScreens.Instance.FindSeasonImage(slotName);
         if (plantInfoCardPanel != null)
         {
             Transform[] allChildren = plantInfoCardPanel.GetComponentsInChildren<Transform>(true);
@@ -950,6 +985,7 @@ public class GeminiManager : MonoBehaviour
 
     private IEnumerator SearchAndLoadSeasonImage(string slotName, string query, Sprite fallbackSprite)
     {
+        int generation = seasonImageGeneration;
         string searchQuery = query + " filetype:jpg OR filetype:png";
         string searchUrl = "https://commons.wikimedia.org/w/api.php?action=query&list=search" +
                            "&srnamespace=6&format=json&utf8=1&srsearch=" + Uri.EscapeDataString(searchQuery);
@@ -957,7 +993,9 @@ public class GeminiManager : MonoBehaviour
         using (UnityWebRequest searchReq = UnityWebRequest.Get(searchUrl))
         {
             searchReq.SetRequestHeader("User-Agent", "AR_Nature_Guides/1.0");
+            searchReq.timeout = 15;
             yield return searchReq.SendWebRequest();
+            if (generation != seasonImageGeneration) yield break;
 
             if (searchReq.result != UnityWebRequest.Result.Success)
             {
@@ -980,7 +1018,9 @@ public class GeminiManager : MonoBehaviour
             using (UnityWebRequest infoReq = UnityWebRequest.Get(infoUrl))
             {
                 infoReq.SetRequestHeader("User-Agent", "AR_Nature_Guides/1.0");
+                infoReq.timeout = 15;
                 yield return infoReq.SendWebRequest();
+                if (generation != seasonImageGeneration) yield break;
 
                 if (infoReq.result != UnityWebRequest.Result.Success)
                 {
@@ -1010,11 +1050,17 @@ public class GeminiManager : MonoBehaviour
                 using (UnityWebRequest imgReq = UnityWebRequestTexture.GetTexture(imageUrl))
                 {
                     imgReq.SetRequestHeader("User-Agent", "AR_Nature_Guides/1.0");
+                    imgReq.timeout = 15;
                     yield return imgReq.SendWebRequest();
 
                     if (imgReq.result == UnityWebRequest.Result.Success)
                     {
                         Texture2D texture = DownloadHandlerTexture.GetContent(imgReq);
+                        if (generation != seasonImageGeneration)
+                        {
+                            Destroy(texture);
+                            yield break;
+                        }
                         Image targetImg = FindSeasonImage(slotName);
                         if (targetImg != null)
                         {
@@ -1022,13 +1068,15 @@ public class GeminiManager : MonoBehaviour
                                 texture,
                                 new Rect(0, 0, texture.width, texture.height),
                                 new Vector2(0.5f, 0.5f));
+                            ownedSeasonSprites[slotName] = targetImg.sprite;
                             Debug.Log($"[WikiSearch] '{slotName}' 실제 이미지 로드 완료: {query}");
                         }
+                        else Destroy(texture);
                     }
                     else
                     {
                         Debug.LogWarning($"[WikiSearch] 텍스처 다운로드 실패 → 플레이스홀더 표시: {imgReq.error}");
-                        ApplyPlaceholder(slotName, fallbackSprite);
+                        if (generation == seasonImageGeneration) ApplyPlaceholder(slotName, fallbackSprite);
                     }
                 }
             }

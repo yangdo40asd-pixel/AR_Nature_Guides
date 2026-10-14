@@ -1,0 +1,18 @@
+# Unity 미실행 코드 검사
+
+프로젝트 루트에서 실행:
+
+```powershell
+dotnet run --project Tools/CodeOnlyChecks/CodeOnlyChecks.csproj -- .
+dotnet build Assembly-CSharp-Editor.csproj --no-restore --verbosity quiet /clp:ErrorsOnly -t:Rebuild
+dotnet build Assembly-CSharp.csproj --no-restore --verbosity quiet /clp:ErrorsOnly -t:Rebuild /p:DefineConstants=UNITY_ANDROID
+```
+
+- .NET 10 SDK, Unity 6000.4.5f1의 관리 DLL, 기존 생성된 csproj/Library 참조가 필요하다. 다른 설치 위치에서는 `-p:UnityManaged="설치경로/Editor/Data/Managed/UnityEngine"`를 지정한다.
+- **14개 정책 테스트**는 실제 소스 PlantCatalog/PlantCharacterResponse의 순수 로직을 연결해서 실행한다. Unity 네이티브 API와 JSON 역직렬화는 실행하지 않는다.
+- **20개 정적 연결 검사**는 Roslyn으로 실제 메서드를 읽어 촬영/갤러리 분리, 선택 식물 문맥, 마이크 토글, 지연 콜백 차단, 정리 경로를 확인한다. UI 클릭이나 실행 통합 테스트가 아니다.
+- **24개 추가 순수 로직 검사**는 ObservationSession 등의 운영 파일을 링크하며, **54개 계획 ID 검사**는 로직 실행/정적 검사/혼합을 구분한다. 합계 112개(일부 회귀 범위 중복). 상세 범위와 결과는 UI_AR_개편_검증결과.md 참고.
+- Unity 프로세스, 카메라, 마이크, Gemini API, 사용자 도감 DB에 접근하지 않는다.
+- **UI 의존성 검사 5개**는 UiComponentChecks.cs에서 커스텀 Graphic의 CanvasRenderer 필수 선언·생성 순서를 확인한다. 앞선 112개와 합쳐 현재 117개이며, 실제 Unity 생성/종료 수명주기를 실행하는 검사는 아니다.
+- **탐험 화면 회귀 검사 32개**는 ExploreUiChecks.cs에서 7개 화면 크기의 카드/버튼 배치 계산, 긴 본문 높이 제한, AR 말풍선 경계, 닫기/재열기/지연 응답/새 촬영 상태, 사진 인식 성공 캐릭터의 표시 조건을 검사한다. 레거시 채팅창 비활성·수명 관리, 아이콘 복구, 빠른 질문 버튼 초기 숨김 및 기존 버튼 연결 보존은 정적 검사다. 전체 합계는 149개이며 실제 화면 렌더링·터치 검사는 포함하지 않는다.
+- 컴파일/정적 검사 통과는 APK 빌드, AR 좌표 정합성, 기기 권한 및 음성 동작을 보증하지 않는다. 최종 실기기 확인은 별도로 수행한다.

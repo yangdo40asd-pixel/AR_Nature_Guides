@@ -30,7 +30,8 @@ public class DemoFeatureBootstrap : MonoBehaviour
 
         try { EnsureComponent<QuickPlantAskManager>(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] QuickPlantAskManager 부착 오류: {ex}"); }
         try { EnsureComponent<BottomNavVisibilityManager>(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] BottomNavVisibilityManager 부착 오류: {ex}"); }
-        try { EnsureComponent<TeacherProfilePanelManager>(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] TeacherProfilePanelManager 부착 오류: {ex}"); }
+        NatureScreens.Ensure();
+        ARPlacementController.Ensure();
         try { EnsureAccuracyEvaluator(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] AccuracyEvaluator 부착 오류: {ex}"); }
         try { EnsureAccuracyLabel(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] AccuracyLabel 부착 오류: {ex}"); }
     }

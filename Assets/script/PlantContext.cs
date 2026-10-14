@@ -31,6 +31,7 @@ public static class PlantContext
     public static Pose? LastARPlacementPose { get; private set; }
 
     public static bool HasARPlacementPose => LastARPlacementPose.HasValue;
+    public static string ARPlacementPlantName { get; private set; }
 
     /// <summary>
     /// 현재 감지된 식물이 있는지 여부
@@ -64,9 +65,16 @@ public static class PlantContext
         CaptureCurrentFrame();
     }
 
-    public static void SetARPlacementPose(Pose pose)
+    public static void SetARPlacementPose(Pose pose, string plantName = null)
     {
         LastARPlacementPose = pose;
+        ARPlacementPlantName = plantName ?? CurrentPlantName;
+    }
+
+    public static void ClearARPlacementPose()
+    {
+        LastARPlacementPose = null;
+        ARPlacementPlantName = null;
     }
 
     /// <summary>
@@ -77,6 +85,7 @@ public static class PlantContext
         if (string.IsNullOrEmpty(plantName))
             return;
 
+        if (CurrentPlantName != plantName) ClearARPlacementPose();
         CurrentPlantName = plantName;
         if (confidence >= 0f)
             LastConfidence = confidence;
@@ -91,7 +100,7 @@ public static class PlantContext
     {
         if (LastTextureReference == null)
         {
-            LastCapturedJpgBytes = null;
+            // 도감 사진은 Texture2D 없이 저장된 JPEG 바이트로 유지한다.
             return;
         }
 
@@ -105,6 +114,19 @@ public static class PlantContext
         {
             Debug.LogError($"[PlantContext] 화면 인코딩 중 오류 발생: {e.Message}");
             LastCapturedJpgBytes = null;
+        }
+    }
+
+    /// <summary>도감/명시적 식물 질문은 이전 카메라 사진과 공간 위치를 상속하지 않는다.</summary>
+    public static void SelectNamedPlant(string plantName, string savedPhotoBase64 = null)
+    {
+        Clear();
+        UpdateResolvedPlantName(plantName, 1f);
+        if (string.IsNullOrWhiteSpace(savedPhotoBase64)) return;
+        try { LastCapturedJpgBytes = System.Convert.FromBase64String(savedPhotoBase64); }
+        catch (System.FormatException)
+        {
+            Debug.LogWarning("[PlantContext] 도감 사진을 읽을 수 없어 식물 이름으로 질문합니다.");
         }
     }
 
@@ -187,7 +209,7 @@ public static class PlantContext
         CurrentPlantName = null;
         LastConfidence = 0f;
         LastBoundingBox640 = null;
-        LastARPlacementPose = null;
+        ClearARPlacementPose();
         LastTextureReference = null;
         LastCapturedJpgBytes = null;
         if (clearGallery && GalleryManager.Instance != null)

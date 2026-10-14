@@ -66,6 +66,7 @@ public class BottomNavVisibilityManager : MonoBehaviour
 
     private bool ShouldShowBottomNav()
     {
+        if (NatureScreens.Instance != null) return false;
         if (IsPlantInfoCardOpen())
             return false;
 
