@@ -19,10 +19,15 @@ public class STTManager : MonoBehaviour
     private AppScreenFlow.Screen listeningScreen;
     private Coroutine editorRecognitionCoroutine;
     private float listeningDeadline;
+    private readonly NaturePermissionRequest microphoneRequest = new NaturePermissionRequest();
+    private PermissionCallbacks microphoneCallbacks;
+    private bool nativeReady, nativeInitializing;
+    private float nativePrepareDeadline;
+    private volatile bool destroyed;
 
     public void ToggleSpeechRecognition()
     {
-        if (isListening) StopSpeechRecognition();
+        if (isListening || microphoneRequest.Pending) StopSpeechRecognition();
         else StartSpeechRecognition();
     }
 
@@ -32,23 +37,49 @@ public class STTManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    private void Start()
+    private void PrepareMicrophone()
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
-        // 유니티 빌드 시스템이 마이크 권한을 매니페스트에 자동 추가하도록 강제하는 더미 코드
-        _ = UnityEngine.Microphone.devices;
-
-        // 앱 실행 시 안드로이드 런타임 마이크 권한 요청 (권한이 없을 경우 팝업 호출)
-        if (!Permission.HasUserAuthorizedPermission(Permission.Microphone))
+        if (nativeInitializing) return;
+        int id = microphoneRequest.Begin();
+        if (id < 0) return;
+        CharacterChatController.Instance?.SetListeningFeedback(true);
+        try
         {
-            Permission.RequestUserPermission(Permission.Microphone);
+            if (Permission.HasUserAuthorizedPermission(Permission.Microphone)) MicrophonePermissionResult(id, true);
+            else
+            {
+                microphoneCallbacks = new PermissionCallbacks();
+                microphoneCallbacks.PermissionGranted += _ => MicrophonePermissionResult(id, true);
+                microphoneCallbacks.PermissionDenied += _ => MicrophonePermissionResult(id, false);
+                microphoneCallbacks.PermissionDeniedAndDontAskAgain += _ => MicrophonePermissionResult(id, false);
+                Permission.RequestUserPermission(Permission.Microphone, microphoneCallbacks);
+            }
         }
-
-        InitializeNativeSTT();
+        catch (Exception) { FinishMicrophonePreparation(id, false); }
 #endif
     }
-
-    private void InitializeNativeSTT()
+    private void MicrophonePermissionResult(int id, bool granted)
+    {
+        if (this == null || id != microphoneRequest.Generation || !microphoneRequest.Pending) return;
+        microphoneCallbacks = null;
+        if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.Chat || !isActiveAndEnabled)
+        { microphoneRequest.Cancel(); CharacterChatController.Instance?.SetListeningFeedback(false); return; }
+        if (!granted) { FinishMicrophonePreparation(id, false); return; }
+        if (nativeReady) { FinishMicrophonePreparation(id, true); return; }
+        if (nativeInitializing) return;
+        nativeInitializing = true; nativePrepareDeadline = Time.realtimeSinceStartup + 10;
+        InitializeNativeSTT(id);
+    }
+    private void FinishMicrophonePreparation(int id, bool success)
+    {
+        if (this == null || !microphoneRequest.Complete(id, isActiveAndEnabled && AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Chat)) return;
+        microphoneCallbacks = null;
+        CharacterChatController.Instance?.SetListeningFeedback(false);
+        if (success) StartSpeechRecognition();
+        else CharacterChatController.Instance?.AppendLine("[안내] 음성 입력을 준비하지 못했어. 설정에서 마이크 권한과 음성 인식 앱을 확인해 줘. 글자로도 질문할 수 있어!");
+    }
+    private void InitializeNativeSTT(int requestId)
     {
         try
         {
@@ -60,12 +91,14 @@ public class STTManager : MonoBehaviour
             // 안드로이드 SpeechRecognizer는 반드시 메인 UI 스레드에서 생성 및 호출되어야 합니다.
             mainActivity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
             {
+                if (destroyed) return;
+                try
+                {
                 using (AndroidJavaClass speechRecognizerClass = new AndroidJavaClass("android.speech.SpeechRecognizer"))
                 {
                     if (!speechRecognizerClass.CallStatic<bool>("isRecognitionAvailable", mainActivity))
                     {
-                        Debug.LogError("이 안드로이드 기기에서는 시스템 STT 기능을 지원하지 않습니다.");
-                        return;
+                        throw new InvalidOperationException("System speech recognition unavailable");
                     }
                     speechRecognizer = speechRecognizerClass.CallStatic<AndroidJavaObject>("createSpeechRecognizer", mainActivity);
                 }
@@ -84,11 +117,23 @@ public class STTManager : MonoBehaviour
                 recognizerIntent.Call<AndroidJavaObject>("putExtra", "android.speech.extras.SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS", 3000); // 멈칫할 때 대기 시간 (3초)
 
                 Debug.Log("안드로이드 순정 STT 시스템 초기화 완료.");
+                _mainThreadActions.Enqueue(() =>
+                {
+                    nativeInitializing = false; nativeReady = true;
+                    FinishMicrophonePreparation(requestId, true);
+                });
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning("[STT] " + ex.Message);
+                    _mainThreadActions.Enqueue(() => { nativeInitializing = false; FinishMicrophonePreparation(requestId, false); });
+                }
             }));
         }
         catch (Exception ex)
         {
             Debug.LogError($"네이티브 STT 인프라 초기화 실패: {ex.Message}");
+            nativeInitializing = false; FinishMicrophonePreparation(requestId, false);
         }
     }
 
@@ -106,6 +151,11 @@ public class STTManager : MonoBehaviour
             Debug.LogWarning("[STTManager] 컴포넌트 또는 게임오브젝트가 비활성화되어 있어 음성 인식을 시작할 수 없습니다.");
             return;
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!nativeReady || !Permission.HasUserAuthorizedPermission(Permission.Microphone))
+        { PrepareMicrophone(); return; }
+#endif
 
         // TTS가 말하고 있는 도중 마이크를 누르면 TTS를 즉시 정지해 음성 충돌을 방지한다 (W5-B-2).
         if (TTSManager.Instance != null && TTSManager.Instance.IsSpeaking)
@@ -292,6 +342,7 @@ public class STTManager : MonoBehaviour
 
     public void StopSpeechRecognition()
     {
+        microphoneRequest.Cancel(); microphoneCallbacks = null;
         bool wasListening = isListening;
         ++listeningSession;
         if (editorRecognitionCoroutine != null)
@@ -328,6 +379,11 @@ public class STTManager : MonoBehaviour
 
     private void Update()
     {
+        if (microphoneRequest.Pending && nativeInitializing && Time.realtimeSinceStartup > nativePrepareDeadline)
+        {
+            // Cancel auto-start, but do not create a second native initialization while the first is outstanding.
+            FinishMicrophonePreparation(microphoneRequest.Generation, false);
+        }
         if (isListening && Time.realtimeSinceStartup > listeningDeadline)
         {
             StopSpeechRecognition();
@@ -477,6 +533,7 @@ public class STTManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        destroyed = true; microphoneRequest.Cancel(); microphoneCallbacks = null;
         ++listeningSession;
         if (_instance == this)
             _instance = null;

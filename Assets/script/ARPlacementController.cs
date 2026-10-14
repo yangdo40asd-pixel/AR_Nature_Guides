@@ -40,9 +40,9 @@ public class ARPlacementController : MonoBehaviour
     }
     private void ResolveManagers()
     {
-        if (raycaster == null) raycaster = FindAnyObjectByType<ARRaycastManager>();
-        if (planes == null) planes = FindAnyObjectByType<ARPlaneManager>();
-        if (anchors == null) anchors = FindAnyObjectByType<ARAnchorManager>();
+        if (raycaster == null) raycaster = FindAnyObjectByType<ARRaycastManager>(FindObjectsInactive.Include);
+        if (planes == null) planes = FindAnyObjectByType<ARPlaneManager>(FindObjectsInactive.Include);
+        if (anchors == null) anchors = FindAnyObjectByType<ARAnchorManager>(FindObjectsInactive.Include);
     }
     private bool TryPlace(Vector2 position)
     {

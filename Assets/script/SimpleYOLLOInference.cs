@@ -16,8 +16,10 @@ public class SimpleYOLLOInference : MonoBehaviour
     private Worker m_Worker;
     public bool IsReady => m_Worker != null && outputParser != null && visualizer != null;
 
-    void Start()
+    System.Collections.IEnumerator Start()
     {
+        // Let the title render once before synchronous model allocation.
+        yield return null;
         InitializeEngine();
 
         // 런타임 에러 방지를 위한 컴포넌트 자동 탐색 예외 처리

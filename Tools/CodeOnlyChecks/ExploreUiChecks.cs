@@ -58,7 +58,7 @@ internal static class ExploreUiChecks
         session.SetSaved(ObservationSaveState.Saved); session.SetPlacement(true);
         Check(!visibility.IsOpen(session.Id) && session.Detail != null && session.PlacementValid &&
             session.SaveState == ObservationSaveState.Saved, "late response/save/AR placement do not reopen or erase dismissed result");
-        var navigation = new NatureNavigation(); navigation.Open(NatureScreen.Chat); navigation.Back();
+        var navigation = new NatureNavigation(); navigation.Root(NatureScreen.MainExplore); navigation.Open(NatureScreen.Chat); navigation.Back();
         Check(!visibility.IsOpen(session.Id) && navigation.Current == NatureScreen.MainExplore, "child screen return preserves dismissed result");
         visibility.Reopen();
         Check(visibility.IsOpen(session.Id) && session.Detail.plantName == "민들레", "reopen retains plant details");

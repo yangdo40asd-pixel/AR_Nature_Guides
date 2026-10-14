@@ -44,7 +44,7 @@ public class YoloAccuracyEvaluator : MonoBehaviour
 
         if (accuracyText == null)
         {
-            GameObject labelObj = GameObject.Find("Text_Accuracy");
+            GameObject labelObj = SceneObjectFinder.Find("Text_Accuracy");
             if (labelObj != null)
                 accuracyText = labelObj.GetComponent<TextMeshProUGUI>();
         }

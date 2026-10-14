@@ -8,6 +8,8 @@
   <ItemGroup>
     <Compile Include="../../Assets/script/PlantCatalog.cs" Link="Production/PlantCatalog.cs" />
     <Compile Include="../../Assets/script/ObservationSession.cs" Link="Production/ObservationSession.cs" />
+    <Compile Include="../../Assets/script/TitleScreenPolicy.cs" Link="Production/TitleScreenPolicy.cs" />
+    <Compile Include="../../Assets/Editor/NatureAndroidPermissions.cs" Link="Production/NatureAndroidPermissions.cs" />
     <Compile Include="../../Assets/script/PlantData.cs" Link="Production/PlantData.cs" />
     <Compile Include="../../Assets/script/PlantCharacterResponse.cs" Link="Production/PlantCharacterResponse.cs" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(UnityManaged)/UnityEngine.CoreModule.dll" />

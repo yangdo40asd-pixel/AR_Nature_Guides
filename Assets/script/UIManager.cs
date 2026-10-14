@@ -31,7 +31,7 @@ public class UIManager : MonoBehaviour
     private void Start()
     {
         UiButtonBinder.BindAll();
-        AppScreenFlow.NavigateTo(AppScreenFlow.Screen.MainExplore);
+        AppScreenFlow.InitializeForLaunch();
     }
 
     public void OnCaptureButtonClickedPublic() => OnCaptureButtonClicked();
@@ -76,6 +76,7 @@ public class UIManager : MonoBehaviour
 
     private void OnRefreshButtonClicked()
     {
+        if (AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Title) return;
         Debug.Log("[UIManager] 새로고침 버튼 클릭됨 -> 컨텍스트 초기화 및 갤러리 이미지 제거");
 
         if (FlowerARDisplayManager.Instance != null)
@@ -89,6 +90,7 @@ public class UIManager : MonoBehaviour
         CharacterDirector.Instance?.ResetToExplorer();
 
         AppScreenFlow.NavigateTo(AppScreenFlow.Screen.MainExplore);
+        AppStartupController.Instance?.RetryCamera();
     }
 
     public void ChangeTabToHome() => AppScreenFlow.NavigateTo(AppScreenFlow.Screen.MainExplore);

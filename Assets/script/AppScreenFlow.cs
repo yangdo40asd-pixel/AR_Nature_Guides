@@ -3,13 +3,42 @@ using UnityEngine;
 /// <summary>Root tabs end an observation; detail/chat are child screens and preserve it.</summary>
 public static class AppScreenFlow
 {
-    public enum Screen { MainExplore, Dictionary, TeacherProfile, Chat, PlantDetail }
+    public enum Screen { MainExplore = 0, Dictionary = 1, TeacherProfile = 2, Chat = 3, PlantDetail = 4, Title = 5 }
     private static readonly NatureNavigation navigation = new NatureNavigation();
+    private static bool launchInitialized;
     public static Screen CurrentScreen => (Screen)navigation.Current;
     public static PlantSaveEntry SelectedDetail { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetLaunch()
+    {
+        navigation.Root(NatureScreen.Title);
+        launchInitialized = false;
+        SelectedDetail = null;
+        ObservationSession.Current.End();
+    }
+    public static void InitializeForLaunch()
+    {
+        if (launchInitialized) return;
+        launchInitialized = true;
+        navigation.Root(NatureScreen.Title);
+        AppStartupController.Ensure();
+        TitleScreenView.Ensure().Show();
+        RefreshOverlayUi();
+    }
+    public static void StartExploration()
+    {
+        // Only the startup owner may open the initial exploration root.
+        if (CurrentScreen != Screen.Title || AppStartupController.Instance == null || !AppStartupController.Instance.HasEntered) return;
+        navigation.Root(NatureScreen.MainExplore);
+        SelectedDetail = null;
+        RefreshOverlayUi();
+        TitleScreenView.Instance?.Hide();
+    }
+
     public static void NavigateTo(Screen screen)
     {
+        if (CurrentScreen == Screen.Title || screen == Screen.Title) return;
         if (screen == Screen.Chat) { OpenChat(); return; }
         if (screen == Screen.PlantDetail) { OpenDetail(ObservationSession.Current.Detail); return; }
         PrepareScreenTransition(screen);
@@ -23,7 +52,7 @@ public static class AppScreenFlow
 
     public static void OpenDetail(PlantSaveEntry entry)
     {
-        if (entry == null) return;
+        if (entry == null || CurrentScreen == Screen.Title) return;
         PauseInput();
         if (CurrentScreen == Screen.Dictionary)
         {
@@ -41,12 +70,14 @@ public static class AppScreenFlow
     }
     public static void OpenChat()
     {
+        if (CurrentScreen == Screen.Title) return;
         PauseInput();
         navigation.Open(NatureScreen.Chat);
         RefreshOverlayUi();
     }
     public static void GoBack()
     {
+        if (CurrentScreen == Screen.Title) return;
         PauseInput();
         navigation.Back();
         if (CurrentScreen == Screen.Dictionary)

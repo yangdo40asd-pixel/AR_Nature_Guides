@@ -12,7 +12,11 @@ public class DemoFeatureBootstrap : MonoBehaviour
     private static void Bootstrap()
     {
         if (FindAnyObjectByType<DemoFeatureBootstrap>(FindObjectsInactive.Include) != null)
+        {
+            // Also covers Play Mode with both scene/domain reload disabled.
+            AppScreenFlow.InitializeForLaunch();
             return;
+        }
 
         SimpleYOLLOInference inference = FindAnyObjectByType<SimpleYOLLOInference>(FindObjectsInactive.Include);
         GameObject host = inference != null ? inference.gameObject : new GameObject("DemoFeatureBootstrap");
@@ -25,6 +29,7 @@ public class DemoFeatureBootstrap : MonoBehaviour
 
     private void Awake()
     {
+        AppScreenFlow.InitializeForLaunch();
         // Week 3: 캐릭터 시스템 우선 부착 (최우선 실행)
         try { EnsureWeek3CharacterSystem(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] 캐릭터 시스템 부착 오류: {ex}"); }
 
@@ -34,6 +39,7 @@ public class DemoFeatureBootstrap : MonoBehaviour
         ARPlacementController.Ensure();
         try { EnsureAccuracyEvaluator(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] AccuracyEvaluator 부착 오류: {ex}"); }
         try { EnsureAccuracyLabel(); } catch (System.Exception ex) { Debug.LogError($"[DemoFeatureBootstrap] AccuracyLabel 부착 오류: {ex}"); }
+        AppScreenFlow.RefreshOverlayUi();
     }
     
     private void EnsureWeek3CharacterSystem()
@@ -65,18 +71,11 @@ public class DemoFeatureBootstrap : MonoBehaviour
 
     private void EnsureAccuracyLabel()
     {
-        if (GameObject.Find("Text_Accuracy") != null)
+        if (SceneObjectFinder.Find("Text_Accuracy") != null)
             return;
 
-        Canvas canvas = null;
-        foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
-        {
-            if (c.renderMode == RenderMode.ScreenSpaceOverlay && c.gameObject.activeInHierarchy)
-            {
-                canvas = c;
-                break;
-            }
-        }
+        // Keep diagnostics out of the title canvas (which is disabled after starting).
+        Canvas canvas = SceneObjectFinder.Find("AR_UI_Canvas")?.GetComponent<Canvas>();
 
         if (canvas == null)
             return;

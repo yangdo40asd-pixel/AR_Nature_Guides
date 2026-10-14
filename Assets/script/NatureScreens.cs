@@ -22,7 +22,7 @@ public class NatureScreens : MonoBehaviour
     private int revision = -1;
     private readonly Dictionary<string, Image> seasonImages = new Dictionary<string, Image>();
     private readonly List<Sprite> actionIconSprites = new List<Sprite>();
-    private AppScreenFlow.Screen screen;
+    private AppScreenFlow.Screen screen = AppScreenFlow.Screen.Title;
     public static NatureScreens Ensure()
     {
         if (Instance == null) new GameObject("Nature_Screens").AddComponent<NatureScreens>();
@@ -66,6 +66,7 @@ public class NatureScreens : MonoBehaviour
         bubbleText.enableAutoSizing = true; bubbleText.fontSizeMin = 22; bubbleText.fontSizeMax = 27;
         bubbleText.maxVisibleLines = 2; bubbleText.overflowMode = TextOverflowModes.Ellipsis;
         page.gameObject.SetActive(false); bubble.gameObject.SetActive(false); reopenResult.gameObject.SetActive(false);
+        result.gameObject.SetActive(false); actionDock.gameObject.SetActive(false);
     }
     private void CreateActionDock()
     {
@@ -206,6 +207,13 @@ public class NatureScreens : MonoBehaviour
     public void Show(AppScreenFlow.Screen value)
     {
         screen = value;
+        if (value == AppScreenFlow.Screen.Title)
+        {
+            page.gameObject.SetActive(false); RefreshResultVisibility();
+            bubble.gameObject.SetActive(false);
+            if (galleryCharacter != null) galleryCharacter.gameObject.SetActive(false);
+            return;
+        }
         page.gameObject.SetActive(value != AppScreenFlow.Screen.MainExplore && value != AppScreenFlow.Screen.Chat);
         RefreshResultVisibility();
         bubble.gameObject.SetActive(false);
@@ -223,6 +231,7 @@ public class NatureScreens : MonoBehaviour
     }
     private void Update()
     {
+        if (screen == AppScreenFlow.Screen.Title) return;
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             if (screen == AppScreenFlow.Screen.Chat || screen == AppScreenFlow.Screen.PlantDetail) AppScreenFlow.GoBack();
@@ -364,7 +373,7 @@ public class NatureScreens : MonoBehaviour
         heading.GetComponent<RectTransform>().sizeDelta = Vector2.zero;
         var headingLayout = heading.gameObject.AddComponent<LayoutElement>();
         headingLayout.minWidth = headingLayout.preferredWidth = 0; headingLayout.flexibleWidth = 1;
-        string status = !session.Active ? "꽃이나 잎을 비추고 아래 촬영 버튼을 눌러 주세요." :
+        string status = !session.Active ? AppStartupController.ExplorationNotice :
             session.Notice ?? (session.DescriptionPending ? "설명을 준비하고 있어요…" : session.Bubble);
         NatureUiTheme.Text("Result_Status", resultContent, status, 25, NatureUiTheme.Muted);
         string placement = session.CanPlace && !session.PlacementValid ? "주변 바닥을 비춘 뒤, 캐릭터가 설 자리를 눌러 주세요." : "";

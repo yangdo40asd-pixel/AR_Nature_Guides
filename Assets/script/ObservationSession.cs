@@ -4,7 +4,7 @@ using System.Collections.Generic;
 public enum ObservationSource { Camera, Gallery, Saved, General }
 public enum ObservationOutcome { Empty, Analyzing, Candidate, Recognized, NotFound, Error }
 public enum ObservationSaveState { None, Saved, AlreadySaved, Full, Failed }
-public enum NatureScreen { MainExplore, Dictionary, Profile, Chat, Detail }
+public enum NatureScreen { MainExplore = 0, Dictionary = 1, Profile = 2, Chat = 3, Detail = 4, Title = 5 }
 
 /// <summary>A capture outlives individual questions and child screens. No Unity/native dependencies.</summary>
 public sealed class ObservationSession
@@ -83,10 +83,10 @@ public sealed class ObservationSession
 public sealed class NatureNavigation
 {
     private readonly Stack<NatureScreen> history = new Stack<NatureScreen>();
-    public NatureScreen Current { get; private set; } = NatureScreen.MainExplore;
+    public NatureScreen Current { get; private set; } = NatureScreen.Title;
     public void Root(NatureScreen screen) { history.Clear(); Current = screen; }
-    public void Open(NatureScreen screen) { if (screen == Current) return; history.Push(Current); Current = screen; }
-    public void Back() => Current = history.Count > 0 ? history.Pop() : NatureScreen.MainExplore;
+    public void Open(NatureScreen screen) { if (Current == NatureScreen.Title || screen == Current) return; history.Push(Current); Current = screen; }
+    public void Back() { if (Current != NatureScreen.Title) Current = history.Count > 0 ? history.Pop() : NatureScreen.MainExplore; }
     public static bool IsChild(NatureScreen screen) => screen == NatureScreen.Chat || screen == NatureScreen.Detail;
 }
 

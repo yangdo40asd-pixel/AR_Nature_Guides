@@ -78,3 +78,4 @@ RefactorChecks.Run();
 PlanChecks.Run(root);
 UiComponentChecks.Run(root);
 ExploreUiChecks.Run(root);
+TitleScreenChecks.Run(root);

@@ -178,7 +178,7 @@ internal static class PlanChecks
             E(calls==0,"no request"); E(Has("STTManager","StopSpeechRecognition","++listeningSession") &&
               Has("STTManager","IsCurrentSession","NatureQuestionGate.AcceptSpeech"),"runtime guard"); });
         Test("T04-06", "logic+source", "same observation reply survives child return without auto navigation", () => {
-            var s=Candidate(); int id=s.Id; var n=new NatureNavigation(); n.Open(NatureScreen.Chat); n.Back();
+            var s=Candidate(); int id=s.Id; var n=new NatureNavigation(); n.Root(NatureScreen.MainExplore); n.Open(NatureScreen.Chat); n.Back();
             E(s.Resolve(id,Entry()) && n.Current==NatureScreen.MainExplore,"child retained");
             E(Not("CharacterDirector","ApplyCharacterResponse","OpenChat","SetChatbotOpen(true)") &&
               Has("GeminiManager","IsCurrentScreenRequest","generation == screenRequestGeneration"),"no source screen lock"); });
@@ -280,7 +280,7 @@ internal static class PlanChecks
 
         Test("TC-02", "logic", "successful observation -> detail -> chat -> camera retains record/role", () => {
             var s=Candidate(); s.SetPlacement(true); s.Resolve(s.Id,Entry()); s.SetSaved(ObservationSaveState.Saved);
-            var n=new NatureNavigation(); n.Open(NatureScreen.Detail); n.Open(NatureScreen.Chat); n.Back(); n.Back();
+            var n=new NatureNavigation(); n.Root(NatureScreen.MainExplore); n.Open(NatureScreen.Detail); n.Open(NatureScreen.Chat); n.Back(); n.Back();
             E(s.Role=="Sprout" && s.PlacementValid && s.SaveState==ObservationSaveState.Saved && n.Current==NatureScreen.MainExplore,"success chain"); });
         Test("TC-03", "logic", "not found -> new capture -> success excludes old result", () => {
             var s=Candidate(); s.Reject(); int old=s.Id; s.SetPlacement(true);
@@ -292,7 +292,7 @@ internal static class PlanChecks
             var gallery=Candidate(ObservationSource.Gallery); gallery.Resolve(gallery.Id,Entry()); E(!gallery.CanPlace && gallery.HasPlant,"gallery");
             s.SetSaved(ObservationSaveState.Full); E(new NatureQuestionGate().TrySubmit("Q",false,false,s.DescriptionPending,1),"full can question"); });
         Test("TC-05", "logic", "20 rounds of child navigation and fresh capture ownership", () => {
-            var s=new ObservationSession(); var n=new NatureNavigation();
+            var s=new ObservationSession(); var n=new NatureNavigation(); n.Root(NatureScreen.MainExplore);
             for(int i=0;i<20;i++) { int old=s.Id; s.Begin(ObservationSource.Camera); s.Detect("민들레",.9f); int id=s.Id;
                 n.Open(NatureScreen.Detail); n.Open(NatureScreen.Chat); n.Back(); n.Back();
                 E(s.Resolve(id,Entry()) && !s.Resolve(old,Entry("튤립")) && n.Current==NatureScreen.MainExplore,"round "+i);

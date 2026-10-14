@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.XR.ARFoundation;
-using UnityEngine.Android;
 
 /// <summary>촬영 시 카메라 배경만 복사한다. AR 카메라는 멈추지 않으며 분석 사진은 다음 촬영까지 보관한다.</summary>
 public class ARFrameProvider : MonoBehaviour
@@ -12,21 +11,14 @@ public class ARFrameProvider : MonoBehaviour
     private Texture2D observationTexture;
     private float lastFrameTime = -999f;
     private float lastCaptureTime = -999f;
+    public bool HasRecentFrame => cameraManager != null && cameraManager.enabled && Time.unscaledTime - lastFrameTime < 1f;
 
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
-        if (cameraManager == null) cameraManager = FindAnyObjectByType<ARCameraManager>();
+        if (cameraManager == null) cameraManager = FindAnyObjectByType<ARCameraManager>(FindObjectsInactive.Include);
         if (yoloInference == null) yoloInference = FindAnyObjectByType<SimpleYOLLOInference>();
-    }
-
-    private void Start()
-    {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        if (!Permission.HasUserAuthorizedPermission(Permission.Camera))
-            Permission.RequestUserPermission(Permission.Camera);
-#endif
     }
 
     private void OnEnable()
