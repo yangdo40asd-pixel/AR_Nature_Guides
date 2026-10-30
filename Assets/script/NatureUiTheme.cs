@@ -157,6 +157,24 @@ public class SafeAreaLayout : MonoBehaviour
 public static class ExplorerPreferences
 {
     private const string VoiceKey = "Nature_AutoVoice";
+    private static float voiceSaveAt = -1;
+    private static readonly NatureVoicePreferenceStore voice = new NatureVoicePreferenceStore(
+        (key,fallback)=>PlayerPrefs.GetFloat(key,fallback),key=>PlayerPrefs.GetString(key,""),
+        (key,value)=>PlayerPrefs.SetFloat(key,value),(key,value)=>PlayerPrefs.SetString(key,value),key=>PlayerPrefs.DeleteKey(key));
+    public static float VoicePitch { get => voice.Pitch; set { voice.Pitch=value; QueueVoiceSave(); } }
+    public static float VoiceRate { get => voice.Rate; set { voice.Rate=value; QueueVoiceSave(); } }
+    public static string VoiceId => voice.Id;
+    public static string VoiceEngine => voice.Engine;
+    public static void SelectVoice(string engine, string id)
+    { voice.Select(engine,id); QueueVoiceSave(); }
+    private static void QueueVoiceSave() { voiceSaveAt = Time.unscaledTime + .4f; }
+    public static void FlushVoiceSave(bool force = false)
+    { if (voiceSaveAt >= 0 && (force || Time.unscaledTime >= voiceSaveAt)) { PlayerPrefs.Save(); voiceSaveAt = -1; } }
+    public static void ResetVoiceOptions()
+    {
+        voice.Reset();
+        QueueVoiceSave(); FlushVoiceSave(true);
+    }
     private static readonly NatureVoiceSettings settings = new NatureVoiceSettings(
         () => PlayerPrefs.GetInt(VoiceKey, 1),
         value => { PlayerPrefs.SetInt(VoiceKey, value); PlayerPrefs.Save(); });

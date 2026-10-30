@@ -79,3 +79,7 @@ PlanChecks.Run(root);
 UiComponentChecks.Run(root);
 ExploreUiChecks.Run(root);
 TitleScreenChecks.Run(root);
+ChatChecks.Run(root);
+VoiceChecks.Run(root);
+EffectChecks.Run(root);
+IntegrationChecks.Run(root);

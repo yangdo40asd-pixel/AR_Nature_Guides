@@ -249,6 +249,8 @@ public class CharacterDirector : MonoBehaviour
         }
 
         LastDialogue = response.dialogue;
+        if (requestType == GeminiRequestType.Question)
+            CharacterChatController.Instance?.AddGeminiAssistantMessage(LastDialogue);
 
         // 먼저 패널을 열어 비활성 썸네일에서 일회성 반응이 소실되지 않게 한다.
 
@@ -325,6 +327,17 @@ public class CharacterDirector : MonoBehaviour
         activeCharacterUtteranceId = null;
         TTSManager.Instance?.Stop();
         if (!awaitingResponse) SetState(CharacterState.Idle);
+    }
+
+    public void CancelPendingQuestion()
+    {
+        if (!awaitingResponse || activeRequestType != GeminiRequestType.Question) return;
+        ConversationId++;
+        awaitingResponse = false;
+        isWatchingForTimeout = false;
+        GeminiManager.Instance?.CancelPendingConversationRequests();
+        PauseSpeech();
+        SetState(CharacterState.Idle);
     }
 
     public void ReplayLastDialogue()
@@ -480,6 +493,7 @@ public class CharacterDirector : MonoBehaviour
 
     private void HandleSpeechStarted(string utteranceId)
     {
+        if (NatureVoicePolicy.IsPreview(utteranceId)) return;
         if (!awaitingCharacterSpeech)
             return;
 
@@ -492,6 +506,7 @@ public class CharacterDirector : MonoBehaviour
 
     private void HandleSpeechCompleted(string utteranceId)
     {
+        if (NatureVoicePolicy.IsPreview(utteranceId)) return;
         if (!awaitingCharacterSpeech)
             return;
 
@@ -509,6 +524,7 @@ public class CharacterDirector : MonoBehaviour
 
     private void HandleSpeechError(string utteranceId, string error)
     {
+        if (NatureVoicePolicy.IsPreview(utteranceId)) return;
         if (!awaitingCharacterSpeech)
             return;
 

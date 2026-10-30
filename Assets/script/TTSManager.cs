@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class TTSManager : MonoBehaviour
@@ -22,6 +23,13 @@ public class TTSManager : MonoBehaviour
     private int utteranceSequence;
     private Coroutine editorSpeechCoroutine;
     private float speechDeadline;
+    private readonly List<NatureVoiceOption> voiceOptions = new List<NatureVoiceOption>();
+    private readonly Dictionary<string,AndroidJavaObject> nativeVoices = new Dictionary<string,AndroidJavaObject>();
+    public IReadOnlyList<NatureVoiceOption> VoiceOptions => voiceOptions;
+    public string VoiceEngine { get; private set; } = "";
+    public string VoiceNotice { get; private set; } = "음성을 준비하고 있어요…";
+    public bool CanPreview => isInitialized && Application.platform == RuntimePlatform.Android && !Application.isEditor;
+    public bool IsPreviewing => IsSpeaking && NatureVoicePolicy.IsPreview(currentUtteranceId);
 
     private void Awake()
     {
@@ -37,11 +45,13 @@ public class TTSManager : MonoBehaviour
         InitializeNativeTTS();
 #else
         isInitialized = true;
+        VoiceNotice = "목소리 선택과 미리 듣기는 Android 휴대폰에서 사용할 수 있어요.";
 #endif
     }
 
     private void Update()
     {
+        ExplorerPreferences.FlushVoiceSave();
         while (mainThreadActions.TryDequeue(out Action action))
             action?.Invoke();
         if (IsSpeaking && Time.realtimeSinceStartup > speechDeadline)
@@ -69,6 +79,7 @@ public class TTSManager : MonoBehaviour
         catch (Exception ex)
         {
             isInitialized = false;
+            VoiceNotice = "휴대폰 음성 기능을 준비하지 못했어요.";
             Debug.LogError($"네이티브 TTS 인프라 초기화 실패: {ex.Message}");
         }
     }
@@ -81,14 +92,9 @@ public class TTSManager : MonoBehaviour
             {
                 isInitialized = true;
 
-                using (AndroidJavaClass localeClass = new AndroidJavaClass("java.util.Locale"))
-                {
-                    AndroidJavaObject koreanLocale = localeClass.GetStatic<AndroidJavaObject>("KOREAN");
-                    ttsObject.Call<int>("setLanguage", koreanLocale);
-                }
-
-                ttsObject.Call<int>("setPitch", 1.2f);
-                ttsObject.Call<int>("setSpeechRate", 0.9f);
+                try { LoadVoiceOptions(); }
+                catch (Exception ex) { Debug.LogWarning("[TTS] 음성 목록을 조회하지 못해 기본 한국어 음성을 사용합니다: " + ex.GetType().Name); }
+                isInitialized = ApplyVoicePreferences();
 
                 // Unity의 AndroidJavaProxy가 구현할 수 있는 공식 인터페이스를 사용한다.
                 // 발화 시작은 speak 성공 직후, 완료는 네이티브 listener에서 전달한다.
@@ -99,6 +105,7 @@ public class TTSManager : MonoBehaviour
             catch (Exception ex)
             {
                 isInitialized = false;
+                VoiceNotice = "한국어 음성을 준비하지 못했어요. 휴대폰 음성 설정을 확인해 주세요.";
                 Debug.LogError($"[TTS] 초기 설정 실패: {ex.Message}");
             }
         });
@@ -109,6 +116,7 @@ public class TTSManager : MonoBehaviour
         mainThreadActions.Enqueue(() =>
         {
             isInitialized = false;
+            VoiceNotice = "음성을 준비하지 못했어요. 휴대폰 음성 설정을 확인해 주세요.";
             Debug.LogError($"안드로이드 네이티브 TTS 시스템 엔진 가동 실패 (코드: {status})");
         });
     }
@@ -118,6 +126,93 @@ public class TTSManager : MonoBehaviour
     /// </summary>
     public void Speak(string text)
     {
+        SpeakInternal(text, false);
+    }
+
+    public void TogglePreview()
+    {
+        if (IsPreviewing) { Stop(); return; }
+        if (!CanPreview) return;
+        CharacterDirector.Instance?.PauseSpeech();
+        SpeakInternal("안녕! 나와 함께 식물의 비밀을 알아볼까?", true);
+    }
+
+    public bool ApplyVoicePreferences()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (ttsObject == null) return false;
+        try
+        {
+        var applied = NatureVoicePolicy.Apply(new NativeVoiceEngine(this), voiceOptions, VoiceEngine,
+            ExplorerPreferences.VoiceEngine, ExplorerPreferences.VoiceId, ExplorerPreferences.VoicePitch, ExplorerPreferences.VoiceRate);
+        VoiceNotice = applied.Notice;
+        if (applied.Ready && (ExplorerPreferences.VoiceId != applied.Voice || ExplorerPreferences.VoiceEngine != VoiceEngine ||
+            ExplorerPreferences.VoicePitch != applied.Pitch || ExplorerPreferences.VoiceRate != applied.Rate))
+        {
+            ExplorerPreferences.SelectVoice(VoiceEngine, applied.Voice);
+            ExplorerPreferences.VoicePitch = applied.Pitch; ExplorerPreferences.VoiceRate = applied.Rate;
+        }
+        isInitialized = applied.Ready;
+        return applied.Ready;
+        }
+        catch (Exception ex)
+        {
+            VoiceNotice = "목소리를 적용하지 못했어요. 휴대폰 음성 설정을 확인해 주세요.";
+            isInitialized = false;
+            Debug.LogWarning("[TTS] 음성 설정 적용 실패: " + ex.GetType().Name);
+            return false;
+        }
+#else
+        return true;
+#endif
+    }
+
+    private void LoadVoiceOptions()
+    {
+        foreach (var voice in nativeVoices.Values) voice.Dispose();
+        nativeVoices.Clear(); voiceOptions.Clear();
+        VoiceEngine = ttsObject.Call<string>("getDefaultEngine") ?? "";
+        var candidates = new List<NatureVoiceOption>();
+        using (var set = ttsObject.Call<AndroidJavaObject>("getVoices"))
+        {
+            if (set == null) return;
+            using (var iterator = set.Call<AndroidJavaObject>("iterator"))
+                while (iterator.Call<bool>("hasNext"))
+                {
+                    var voice = iterator.Call<AndroidJavaObject>("next");
+                    string id = voice.Call<string>("getName");
+                    string language;
+                    using (var locale = voice.Call<AndroidJavaObject>("getLocale")) language = locale.Call<string>("getLanguage");
+                    bool installed = true;
+                    using (var features = voice.Call<AndroidJavaObject>("getFeatures"))
+                        if (features != null) installed = !features.Call<bool>("contains", "notInstalled");
+                    if (!string.IsNullOrWhiteSpace(id) && !nativeVoices.ContainsKey(id))
+                    {
+                        nativeVoices.Add(id,voice);
+                        candidates.Add(new NatureVoiceOption(VoiceEngine,id,language,voice.Call<bool>("isNetworkConnectionRequired"),installed));
+                    }
+                    else voice.Dispose();
+                }
+        }
+        voiceOptions.AddRange(NatureVoicePolicy.Available(candidates, VoiceEngine));
+    }
+
+    private sealed class NativeVoiceEngine : INatureVoiceEngine
+    {
+        private readonly TTSManager owner;
+        public NativeVoiceEngine(TTSManager owner) { this.owner = owner; }
+        public bool SetKorean()
+        {
+            using(var cls = new AndroidJavaClass("java.util.Locale"))
+            using(var locale = cls.GetStatic<AndroidJavaObject>("KOREAN")) return owner.ttsObject.Call<int>("setLanguage",locale) >= 0;
+        }
+        public bool SelectVoice(string id) => owner.nativeVoices.TryGetValue(id,out var voice) && owner.ttsObject.Call<int>("setVoice",voice) == 0;
+        public bool SetPitch(float value) => owner.ttsObject.Call<int>("setPitch",value) == 0;
+        public bool SetRate(float value) => owner.ttsObject.Call<int>("setSpeechRate",value) == 0;
+    }
+
+    private void SpeakInternal(string text, bool preview)
+    {
         if (string.IsNullOrWhiteSpace(text))
         {
             RaiseSpeechError(string.Empty, "전달된 텍스트가 비어 있습니다.");
@@ -125,9 +220,9 @@ public class TTSManager : MonoBehaviour
         }
 
         Stop();
-        string utteranceId = $"character_{++utteranceSequence}";
+        string utteranceId = (preview ? "preview_" : "character_") + (++utteranceSequence);
         currentUtteranceId = utteranceId;
-        speechDeadline = Time.realtimeSinceStartup + Mathf.Clamp(text.Length * 0.35f + 15f, 20f, 180f);
+        speechDeadline = Time.realtimeSinceStartup + Mathf.Clamp(text.Length * 0.35f * NatureVoicePolicy.DefaultRate / ExplorerPreferences.VoiceRate + 15f, 20f, 300f);
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (!isInitialized || ttsObject == null)
@@ -138,6 +233,7 @@ public class TTSManager : MonoBehaviour
 
         try
         {
+            if (!ApplyVoicePreferences()) { RaiseSpeechError(utteranceId,VoiceNotice); return; }
             // API 21+ 4-인자 오버로드. utteranceId가 완료 listener로 전달된다.
             int result;
             using (AndroidJavaObject parameters = new AndroidJavaObject("android.os.Bundle"))
@@ -220,13 +316,17 @@ public class TTSManager : MonoBehaviour
     {
         IsSpeaking = false;
         currentUtteranceId = null;
+        VoiceNotice = error;
         Debug.LogError($"[TTS] 출력 실패: {error}");
         OnSpeechError?.Invoke(utteranceId, error);
     }
 
     private void OnDestroy()
     {
+        ExplorerPreferences.FlushVoiceSave(true);
         Stop();
+        foreach (var voice in nativeVoices.Values) voice.Dispose();
+        nativeVoices.Clear();
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (ttsObject != null)
         {
@@ -238,6 +338,9 @@ public class TTSManager : MonoBehaviour
         if (_instance == this)
             _instance = null;
     }
+
+    private void OnApplicationPause(bool paused) { if (paused) { Stop(); ExplorerPreferences.FlushVoiceSave(true); } }
+    private void OnDisable() { Stop(); ExplorerPreferences.FlushVoiceSave(true); }
 }
 
 /// <summary>

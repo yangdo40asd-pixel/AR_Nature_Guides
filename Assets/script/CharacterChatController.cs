@@ -41,6 +41,50 @@ public class CharacterChatController : MonoBehaviour
 
     private ScrollRect scrollRect;
     private readonly List<string> chatHistory = new List<string>();
+    private readonly List<GeminiChatMessage> geminiHistory = new List<GeminiChatMessage>();
+    private readonly List<string> renderedMessages = new List<string>();
+    private bool scrollToLatest;
+    private int appliedRecommendationDirection = -1;
+    private readonly Button[] recommendationButtons = new Button[2];
+    private NatureChatSuggestion[] recommendations;
+    private int recommendationVersion = -1;
+    private string recommendationAnswer;
+
+    private void RefreshRecommendations()
+    {
+        if (recommendations != null && recommendationVersion == conversation.Version && recommendationAnswer == conversation.LastAnswer) return;
+        recommendations = NatureChatPolicy.Suggestions(conversation);
+        recommendationVersion = conversation.Version; recommendationAnswer = conversation.LastAnswer;
+        for (int i = 0; i < recommendationButtons.Length; i++)
+        {
+            if (recommendationButtons[i] == null) continue;
+            var label = recommendationButtons[i].GetComponentInChildren<TextMeshProUGUI>();
+            label.text = recommendations[i].Label; label.enableAutoSizing = false; label.fontSize = 30;
+        }
+    }
+
+    private void PrepareEntry()
+    {
+        SynchronizeConversation();
+        if (!conversation.Greeted)
+        {
+            conversation.MarkGreeted();
+            if (chatHistory.Count == 0) AppendLine("[탐험대원] " + NatureChatPolicy.Greeting(conversation));
+        }
+        RefreshRecommendations();
+    }
+    private readonly NatureChatSession conversation = new NatureChatSession();
+    public NatureChatSession Conversation => conversation;
+
+    public void SynchronizeConversation()
+    {
+        var session = ObservationSession.Current;
+        bool previous = conversation.Initialized;
+        if (!conversation.Synchronize(session.Id, session.Source, session.Outcome, PlantContext.CurrentPlantName)) return;
+        if (previous) CharacterDirector.Instance?.CancelPendingQuestion();
+        questionGate.Reset(); chatHistory.Clear(); geminiHistory.Clear();
+        if (chatText != null) RefreshDisplay();
+    }
     private Sprite idleSprite;
     private Sprite successSprite;
     private Sprite failSprite;
@@ -72,8 +116,6 @@ public class CharacterChatController : MonoBehaviour
         SetPortraitIdle();
         StartIdleMotion();
 
-        if (chatHistory.Count == 0)
-            AppendLine(IdleGreeting);
     }
 
     private void OnDisable()
@@ -140,10 +182,16 @@ public class CharacterChatController : MonoBehaviour
         recommendationRect = NatureUiTheme.Row(safe, 64);
         recommendationRect.anchorMin = Vector2.zero; recommendationRect.anchorMax = new Vector2(1, 0);
         recommendationRect.offsetMin = new Vector2(32, 158); recommendationRect.offsetMax = new Vector2(-32, 222);
-        NatureUiTheme.Button(recommendationRect, "어떤 특징이 있어?", () => SubmitUserQuestion(
-            PlantContext.HasCurrentPlant ? "이 식물은 어떤 특징이 있어?" : "꽃은 왜 피는 거야?", QuestionSource.QuickButton), false);
-        NatureUiTheme.Button(recommendationRect, "어디에서 자라?", () => SubmitUserQuestion(
-            PlantContext.HasCurrentPlant ? "이 식물은 어디에서 자라?" : "식물이 자라려면 무엇이 필요해?", QuestionSource.QuickButton), false);
+        for (int i = 0; i < recommendationButtons.Length; i++)
+        {
+            int slot = i;
+            recommendationButtons[i] = NatureUiTheme.Button(recommendationRect, "질문", () =>
+            {
+                RefreshRecommendations();
+                if (recommendations != null) SubmitUserQuestion(recommendations[slot].Question, QuestionSource.QuickButton);
+            }, false);
+        }
+        recommendations = null;
         activityLabel = NatureUiTheme.Text("Chat_Activity", safe, "", 24, NatureUiTheme.Muted);
         activityLabel.rectTransform.anchorMin = Vector2.zero; activityLabel.rectTransform.anchorMax = new Vector2(1, 0);
         activityLabel.rectTransform.offsetMin = new Vector2(36, 232); activityLabel.rectTransform.offsetMax = new Vector2(-36, 282);
@@ -154,12 +202,12 @@ public class CharacterChatController : MonoBehaviour
         NatureUiTheme.Stretch(inputRect, 0, 0, 240, 0);
         var area = NatureUiTheme.Rect("Text Area", inputRect); NatureUiTheme.Stretch(area, 18, 12, 18, 12);
         area.gameObject.AddComponent<RectMask2D>();
-        var placeholder = NatureUiTheme.Text("Placeholder", area, "궁금한 것을 적어 주세요", 28, NatureUiTheme.Muted);
+        var placeholder = NatureUiTheme.Text("Placeholder", area, "궁금한 것을 적어 주세요", 34, NatureUiTheme.Muted);
         NatureUiTheme.Stretch(placeholder.rectTransform); placeholder.alignment = TextAlignmentOptions.MidlineLeft;
-        var value = NatureUiTheme.Text("Input_Text", area, "", 28); NatureUiTheme.Stretch(value.rectTransform); value.alignment = TextAlignmentOptions.MidlineLeft;
+        var value = NatureUiTheme.Text("Input_Text", area, "", 36); NatureUiTheme.Stretch(value.rectTransform); value.alignment = TextAlignmentOptions.MidlineLeft;
         inputField = inputRect.gameObject.AddComponent<TMP_InputField>(); inputField.targetGraphic = inputRect.GetComponent<Graphic>();
         inputField.textViewport = area; inputField.textComponent = value; inputField.placeholder = placeholder;
-        inputField.fontAsset = NatureUiTheme.Font; inputField.pointSize = 28; inputField.characterLimit = 500;
+        inputField.fontAsset = NatureUiTheme.Font; inputField.pointSize = 36; inputField.characterLimit = 500;
         inputField.lineType = TMP_InputField.LineType.SingleLine; inputField.onSubmit.AddListener(OnSubmitInput);
         micButton = NatureUiTheme.Button(inputRowRect, "음성", OnMicButtonClicked, false);
         RectTransform mic = (RectTransform)micButton.transform; mic.anchorMin = new Vector2(1, 0); mic.anchorMax = Vector2.one;
@@ -168,6 +216,9 @@ public class CharacterChatController : MonoBehaviour
         RectTransform send = (RectTransform)sendButton.transform; send.anchorMin = new Vector2(1, 0); send.anchorMax = Vector2.one;
         send.offsetMin = new Vector2(-106, 0); send.offsetMax = Vector2.zero;
         chatPanel.SetActive(AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Chat);
+        renderedMessages.Clear();
+        appliedRecommendationDirection = -1;
+        RefreshDisplay();
     }
 
     private void ReleaseOwnedPanel()
@@ -198,10 +249,12 @@ public class CharacterChatController : MonoBehaviour
     private void Update()
     {
         if (chatPanel == null || !chatPanel.activeInHierarchy) return;
+        PrepareEntry();
         bool listening = STTManager.Instance != null && STTManager.Instance.isListening;
         bool pending = CharacterDirector.Instance != null && CharacterDirector.Instance.IsAwaitingResponse;
-        string target = PlantCatalog.Normalize(PlantContext.CurrentPlantName);
-        contextTitle.text = target == null ? "무엇이 궁금한가요?\n자연과 식물 이야기를 나눠요." : target + "에 대해 이야기하고 있어요.";
+        string target = conversation.Plant;
+        contextTitle.text = target == null ? "자연과 식물 이야기를 나눠요." : target +
+            (conversation.Entry == NatureChatEntry.Candidate ? "로 보여요. 확인 중이에요." : "에 대해 이야기하고 있어요.");
         byte[] photo = target == null ? null : PlantContext.LastCapturedJpgBytes;
         if (!ReferenceEquals(photo, shownPhoto))
         {
@@ -218,13 +271,25 @@ public class CharacterChatController : MonoBehaviour
         sendButton.interactable = !pending && !listening;
         micButton.interactable = !pending;
         inputField.interactable = !pending && !listening;
+        foreach (var button in recommendationButtons) if (button != null) button.interactable = !pending && !listening;
         float available = ((RectTransform)inputRowRect.parent).rect.height;
-        float lift = Screen.width > 0 && TouchScreenKeyboard.visible ?
-            Mathf.Clamp(TouchScreenKeyboard.area.height / CharacterUiCanvas.Ensure().scaleFactor, 0, Mathf.Max(0, available - 740)) : 0;
+        float keyboard = Screen.width > 0 && TouchScreenKeyboard.visible ? TouchScreenKeyboard.area.height / CharacterUiCanvas.Ensure().scaleFactor : 0;
+        var layout = NatureChatLayout.Measure(((RectTransform)inputRowRect.parent).rect.width, available, keyboard);
+        float lift = layout.Lift;
         inputRowRect.offsetMin = new Vector2(32, 32 + lift); inputRowRect.offsetMax = new Vector2(-32, 132 + lift);
-        recommendationRect.offsetMin = new Vector2(32, 158 + lift); recommendationRect.offsetMax = new Vector2(-32, 222 + lift);
-        activityLabel.rectTransform.offsetMin = new Vector2(36, 232 + lift); activityLabel.rectTransform.offsetMax = new Vector2(-36, 282 + lift);
-        ((RectTransform)scrollRect.transform).offsetMin = new Vector2(32, 290 + lift);
+        recommendationRect.offsetMin = new Vector2(32, 146 + lift); recommendationRect.offsetMax = new Vector2(-32, 146 + lift + layout.RecommendationHeight);
+        activityLabel.rectTransform.offsetMin = new Vector2(36, 154 + lift + layout.RecommendationHeight); activityLabel.rectTransform.offsetMax = new Vector2(-36, 206 + lift + layout.RecommendationHeight);
+        ((RectTransform)scrollRect.transform).offsetMin = new Vector2(32, layout.ScrollBottom);
+        int direction = layout.StackRecommendations ? 1 : 0;
+        if (direction != appliedRecommendationDirection)
+        {
+            var horizontal = recommendationRect.GetComponent<HorizontalLayoutGroup>();
+            if (horizontal != null) horizontal.enabled = direction == 0;
+            var vertical = recommendationRect.GetComponent<VerticalLayoutGroup>();
+            if (direction == 1 && vertical == null) vertical = recommendationRect.gameObject.AddComponent<VerticalLayoutGroup>();
+            if (vertical != null) { vertical.enabled = direction == 1; vertical.spacing = 12; vertical.childControlWidth = vertical.childControlHeight = true; vertical.childForceExpandWidth = vertical.childForceExpandHeight = true; }
+            appliedRecommendationDirection = direction;
+        }
     }
 
     private static void DestroyNamed(Transform parent, string objectName)
@@ -304,11 +369,11 @@ public class CharacterChatController : MonoBehaviour
     {
         if (effectController != null || thumbnailRect == null) return;
         GameObject go = new GameObject("Character_Effects", typeof(RectTransform), typeof(CharacterEmotionEffectController));
-        go.transform.SetParent(thumbnailRect.parent, false);
+        go.transform.SetParent(thumbnailRect, false);
         RectTransform rect = go.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
-        rect.sizeDelta = new Vector2(110f, 140f);
-        rect.anchoredPosition = thumbnailBasePosition + new Vector2(60f, 0f);
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
+        rect.sizeDelta = new Vector2(144f, 44f);
+        rect.anchoredPosition = new Vector2(0,-18);
         effectController = go.GetComponent<CharacterEmotionEffectController>();
         effectController.Initialize(rect);
     }
@@ -330,7 +395,11 @@ public class CharacterChatController : MonoBehaviour
     private void PlayEffectForReaction(CharacterReaction reaction)
     {
         EnsureEffectController();
-        if (reaction == CharacterReaction.Celebrate) effectController?.PlayOnce(CharacterEffect.Celebrate);
+        if(!IsChatbotOpen)return;
+        if (reaction == CharacterReaction.Celebrate && ObservationSession.Current.HasPlant &&
+            NatureObservationEffects.Shared.TryPlay(ObservationSession.Current.Id,CharacterEffect.Celebrate)) effectController?.PlayOnce(CharacterEffect.Celebrate);
+        if(reaction==CharacterReaction.FailShake&&ObservationSession.Current.Outcome==ObservationOutcome.NotFound&&
+            NatureObservationEffects.Shared.TryPlay(ObservationSession.Current.Id,CharacterEffect.NotFound))effectController?.PlayOnce(CharacterEffect.NotFound);
         if (reaction == CharacterReaction.Encourage) effectController?.PlayOnce(CharacterEffect.Encourage);
     }
 
@@ -444,6 +513,8 @@ public class CharacterChatController : MonoBehaviour
         if (string.IsNullOrEmpty(message))
             return;
 
+        SynchronizeConversation();
+
         if (chatPanel == null || chatText == null)
             CreateChatPanelUI();
 
@@ -470,6 +541,7 @@ public class CharacterChatController : MonoBehaviour
         if (string.IsNullOrWhiteSpace(message))
             return;
 
+        scrollToLatest = true;
         AppendLine($"<color=#1B5E20><b>[나]</b></color> {message.Trim()}");
     }
 
@@ -516,16 +588,16 @@ public class CharacterChatController : MonoBehaviour
             director != null && (director.IsAwaitingResponse || director.CurrentState == CharacterDirector.CharacterState.Thinking),
             Time.unscaledTime)) return false;
 
+        if (!string.IsNullOrWhiteSpace(targetPlantName))
+            PlantContext.SelectNamedPlant(targetPlantName);
+        SynchronizeConversation();
+        conversation.RecordQuestion(trimmed, NatureChatPolicy.Classify(trimmed, conversation.LastAnswer != null));
         // 사용자 질문을 채팅창에 즉시 기록
         AppendUserMessage(trimmed);
+        AddGeminiMessage("user", trimmed);
 
         if (inputField != null)
             inputField.text = string.Empty;
-
-        if (!string.IsNullOrWhiteSpace(targetPlantName))
-        {
-            PlantContext.SelectNamedPlant(targetPlantName);
-        }
 
         string plantName = PlantContext.HasCurrentPlant && PlantContext.CurrentPlantName != "알 수 없는 식물"
             ? PlantContext.CurrentPlantName
@@ -551,28 +623,90 @@ public class CharacterChatController : MonoBehaviour
 
     public void Clear()
     {
+        CharacterDirector.Instance?.CancelPendingQuestion();
+        conversation.Reset();
         questionGate.Reset();
         chatHistory.Clear();
+        geminiHistory.Clear();
         RefreshDisplay();
+    }
+
+    public List<GeminiChatMessage> GetGeminiHistory(int maxMessages)
+    {
+        SynchronizeConversation();
+        int count = Mathf.Clamp(maxMessages, 0, geminiHistory.Count);
+        int start = geminiHistory.Count - count;
+        var result = new List<GeminiChatMessage>(count);
+        for (int i = start; i < geminiHistory.Count; i++)
+        {
+            GeminiChatMessage message = geminiHistory[i];
+            result.Add(new GeminiChatMessage(message.role, message.text));
+        }
+        return result;
+    }
+
+    public void AddGeminiAssistantMessage(string message)
+    {
+        SynchronizeConversation();
+        conversation.RecordAnswer(message);
+        AddGeminiMessage("model", message);
+    }
+
+    private void AddGeminiMessage(string role, string message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+            return;
+
+        geminiHistory.Add(new GeminiChatMessage(role, message.Trim()));
+        const int maxGeminiMessages = 8;
+        while (geminiHistory.Count > maxGeminiMessages)
+            geminiHistory.RemoveAt(0);
     }
 
     private void RefreshDisplay()
     {
         if (chatText == null || scrollRect == null) return;
+        float previousHeight = scrollRect.content.rect.height;
+        float previousOffset = scrollRect.content.anchoredPosition.y;
+        bool follow = NatureChatLayout.FollowNewMessage(scrollToLatest, scrollRect.verticalNormalizedPosition);
         chatText.text = string.Join("\n", chatHistory);
-        NatureUiTheme.Clear(scrollRect.content);
-        foreach (string message in chatHistory)
+        bool prefix = renderedMessages.Count <= chatHistory.Count;
+        for (int i = 0; prefix && i < renderedMessages.Count; i++) prefix = renderedMessages[i] == chatHistory[i];
+        float removedHeight=0;
+        if(!prefix)
         {
-            bool user = message.Contains("[나]");
+            int removed=chatHistory.Count==0?-1:renderedMessages.IndexOf(chatHistory[0]);
+            if(removed<0)removedHeight=previousHeight;
+            else
+            {
+                float spacing=scrollRect.content.GetComponent<VerticalLayoutGroup>().spacing;
+                foreach(Transform child in scrollRect.content)
+                    if(removed>0&&child.gameObject.activeSelf){removedHeight+=((RectTransform)child).rect.height+spacing;removed--;}
+            }
+        }
+        if (!prefix) { NatureUiTheme.Clear(scrollRect.content); renderedMessages.Clear(); }
+        for (int i = renderedMessages.Count; i < chatHistory.Count; i++)
+        {
+            string message = chatHistory[i];
+            NatureChatLayout.SplitMessage(message, out string author, out string body, out bool user);
             var card = NatureUiTheme.Panel(user ? "User_Message" : "Character_Message", scrollRect.content,
                 user ? NatureUiTheme.Pale : Color.white);
-            NatureUiTheme.Vertical(card, 24, 10);
-            string plain = System.Text.RegularExpressions.Regex.Replace(message, "<.*?>", "");
-            var text = NatureUiTheme.Text("Message", card, plain, 29);
+            NatureUiTheme.Vertical(card, 24, 12);
+            var name = NatureUiTheme.Text("Author", card, author, 26, NatureUiTheme.Muted);
+            name.alignment = user ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft;
+            var text = NatureUiTheme.Text("Message", card, body, NatureChatLayout.BodySize);
+            text.enableAutoSizing = false; text.lineSpacing = 6; text.paragraphSpacing = 14;
             text.alignment = user ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft;
+            renderedMessages.Add(message);
         }
         Canvas.ForceUpdateCanvases();
-        scrollRect.verticalNormalizedPosition = 0f;
+        if (follow) scrollRect.verticalNormalizedPosition = 0f;
+        else
+        {
+            float lost = removedHeight;
+            scrollRect.content.anchoredPosition = new Vector2(0, Mathf.Clamp(previousOffset - lost, 0, Mathf.Max(0, scrollRect.content.rect.height - scrollRect.viewport.rect.height)));
+        }
+        scrollToLatest = false;
     }
 
     private void OnMicButtonClicked()
@@ -667,9 +801,9 @@ public class CharacterChatController : MonoBehaviour
     public void RefreshVisibility()
     {
         HideLegacyPanels();
+        SynchronizeConversation();
         isChatbotOpen = AppScreenFlow.CurrentScreen == AppScreenFlow.Screen.Chat;
         SetVisible(isChatbotOpen);
-        if (isChatbotOpen && chatHistory.Count == 0)
-            AppendLine("[탐험대원] 안녕! 자연과 식물에 대해 무엇이든 물어봐.");
+        if (isChatbotOpen) PrepareEntry();
     }
 }

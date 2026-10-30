@@ -14,7 +14,7 @@ public class GeminiManager : MonoBehaviour
 
     [Header("API Settings")]
     [SerializeField] private string apiKey = ""; // Local gemini_config.json or GEMINI_API_KEY supplies the key.
-    private const string ApiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+    private const string ApiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
     [Header("YOLO 신뢰도 임계값")]
     [Tooltip("이 값 이상이면 YOLO 결과를 Gemini 프롬프트에 강한 힌트로 전달. 최종 식물명은 이미지 분석 결과를 우선.")]
@@ -338,13 +338,14 @@ public class GeminiManager : MonoBehaviour
 
         string systemInstruction =
             "너는 초등학생에게 자연과 식물을 가르치는 친근한 선생님이야. " +
-            "아이가 음성으로 한 질문에 2~4문장으로 쉽게 답해. " +
+            NatureChatPolicy.Instructions(CharacterChatController.Instance?.Conversation, userQuestion) +
             "반드시 아래 JSON만 출력해. 마크다운이나 다른 설명은 금지.\n" +
             "{\n  \"answer\": \"아이에게 들려줄 답변 문장\"\n}";
 
         string fullPrompt = $"{systemInstruction}\n\n{plantHint}\n[아이의 질문]: {userQuestion}";
-        string escapedPrompt = fullPrompt.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
-        string jsonBody = $"{{\"generationConfig\":{{\"temperature\":0.7,\"topP\":0.9}},\"contents\":[{{\"parts\":[{{\"text\":\"{escapedPrompt}\"}}]}}]}}";
+        string escapedPrompt = NatureChatPolicy.Escape(fullPrompt);
+        string historyJson = BuildConversationHistoryJson(userQuestion);
+        string jsonBody = $"{{\"generationConfig\":{{\"maxOutputTokens\":2048,\"responseMimeType\":\"application/json\",\"responseSchema\":{{\"type\":\"OBJECT\",\"properties\":{{\"answer\":{{\"type\":\"STRING\"}}}},\"required\":[\"answer\"]}}}},\"contents\":[{historyJson}{{\"role\":\"user\",\"parts\":[{{\"text\":\"{escapedPrompt}\"}}]}}]}}";
         string requestUrl = $"{ApiUrl}?key={activeApiKey}";
 
         using (UnityWebRequest request = new UnityWebRequest(requestUrl, "POST"))
@@ -385,7 +386,7 @@ public class GeminiManager : MonoBehaviour
 
             string aiJsonText = CleanGeminiJsonText(response.candidates[0].content.parts[0].text);
             TeacherAnswerData parsed = JsonUtility.FromJson<TeacherAnswerData>(aiJsonText);
-            string answer = string.IsNullOrWhiteSpace(parsed.answer) ? aiJsonText : parsed.answer;
+            string answer = parsed.answer;
 
             if (string.IsNullOrWhiteSpace(answer))
             {
@@ -504,9 +505,10 @@ public class GeminiManager : MonoBehaviour
 
         string systemInstruction =
             "너는 자연과 식물을 사랑하고 꽃의 비밀을 잘 아는 다정하고 명랑한 작은 '새싹 요정'이야. " +
-            "아이가 식물을 발견하거나 질문했을 때 자연 요정으로서 반갑고 신나게 대화해 줘. " +
             "아이에게 반말이지만 따뜻하고 다정하게 말하고, 어려운 전문용어는 쉬운 말로 바로 풀어 설명해. " +
-            "질문이 있으면 먼저 직접 답하고 전체 대사는 2~4문장으로 제한해. " +
+            (requestType == GeminiRequestType.Question
+                ? NatureChatPolicy.Instructions(CharacterChatController.Instance?.Conversation, userQuestion)
+                : "식물을 발견한 상황에 맞게 반갑고 신나게 대화해. 전체 대사는 2~4문장으로 제한해. ") +
             "확실하지 않은 사실은 추측하지 말고 모른다고 솔직히 말해. " +
             "상황에 맞는 emotion과 animation을 하나씩 골라. " +
             "반드시 아래의 지정된 JSON 구조로만 답변해야 해. 마크다운 기호(```json)나 다른 부연 설명은 절대 포함하지 말고 순수 JSON 문자열만 출력해.\n\n" +
@@ -515,13 +517,13 @@ public class GeminiManager : MonoBehaviour
             "  \"scientificName\": \"학명과 과명 입력 (예: Tulipa gesneriana (백합과))\",\n" +
             "  \"bloomSeason\": \"개화 시기 입력 (예: 4월 ~ 5월 (봄철))\",\n" +
             "  \"primarySeason\": \"이 식물의 대표 개화/관상 계절. 반드시 봄, 여름, 가을, 겨울 중 하나만 입력\",\n" +
-            "  \"description\": \"식물의 특징 설명 (2줄 이내, 경어체). 아이 질문에 답하는 내용을 포함해.\",\n" +
+            "  \"description\": \"도감용 식물의 기본 특징 설명 (2줄 이내, 경어체).\",\n" +
             "  \"ecologyInfo\": \"원산지 및 생태 정보 설명 (2줄 이내, 경어체)\",\n" +
             "  \"springInfo\": \"봄철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
             "  \"summerInfo\": \"여름철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
             "  \"autumnInfo\": \"가을철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
             "  \"winterInfo\": \"겨울철 변화나 상태 설명 (1줄 이내, 경어체)\",\n" +
-            "  \"dialogue\": \"캐릭터가 아이에게 직접 말할 2~4문장의 쉽고 친근한 대사\",\n" +
+            "  \"dialogue\": \"캐릭터가 아이에게 직접 말할 쉽고 친근한 대사. 질문에는 필요한 깊이의 짧은 문단으로 답하고 인식 안내는 짧게 작성\",\n" +
             "  \"emotion\": \"neutral, happy, curious, surprised, sad, thinking 중 하나\",\n" +
             "  \"animation\": \"idle, wave, nod, think, celebrate, encourage 중 하나\"\n" +
             "}";
@@ -537,7 +539,9 @@ public class GeminiManager : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(userQuestion))
         {
             questionPart = $"\n\n[아이의 질문]: {userQuestion}\n" +
-                           "위 질문에 우선적으로 답변해 주고, 그 답변을 description 필드에 자연스럽게 포함시켜. " +
+                           (requestType == GeminiRequestType.Question
+                               ? "질문의 답변은 반드시 dialogue 필드에 직접 작성해. dialogue는 인사나 재회 멘트 없이 질문에 대한 답부터 시작하고, 앞선 대화의 내용을 그대로 반복하지 마. description은 도감용 기본 설명으로 유지해. "
+                               : "위 질문에 우선적으로 답변해 주고, 그 답변을 description 필드에도 자연스럽게 포함시켜. ") +
                            "질문과 관련된 계절 정보도 springInfo~winterInfo에 최대한 맞춰서 채워.";
         }
 
@@ -550,10 +554,15 @@ public class GeminiManager : MonoBehaviour
             int savedCount = savedSummaries.Count;
             string savedListStr = savedCount > 0 ? string.Join(", ", savedSummaries) : "없음";
 
-            if (isAlreadySaved)
+            if (isAlreadySaved && requestType == GeminiRequestType.Recognition)
             {
                 dictionaryContext = $"\n\n[저장된 도감 식물]: {savedListStr}\n" +
                                     $"[도감 기억 연동]: 이 식물('{plantName}')은 아이가 전에 이미 발견해서 도감에 저장해둔 식물이야! 대사(dialogue)에 '전에 도감에 저장했던 꽃이네!'처럼 자연스럽게 알아보고 반가워하는 뉘앙스를 담아줘. (단, 도감에 명시된 발견일 외의 허위 정보를 지어내지 말 것)";
+            }
+            else if (isAlreadySaved)
+            {
+                dictionaryContext = $"\n\n[저장된 도감 식물]: {savedListStr}\n" +
+                                    "[질문 응답 규칙]: 이미 도감에 저장된 식물이지만, 이번에는 후속 질문이므로 저장 사실이나 재회 인사를 언급하지 말고 질문에 바로 답해.";
             }
             else if (savedCount > 0)
             {
@@ -568,11 +577,10 @@ public class GeminiManager : MonoBehaviour
 
         string fullPrompt = $"{systemInstruction}\n\n[식물 정보]: {nameInstruction}{questionPart}{dictionaryContext}";
 
-        string jsonBody;
-        string escapedPrompt = fullPrompt.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
+        string escapedPrompt = NatureChatPolicy.Escape(fullPrompt);
         string generationConfig =
             "\"generationConfig\":{" +
-            "\"temperature\":0.35,\"topP\":0.85," +
+            "\"maxOutputTokens\":2048," +
             "\"responseMimeType\":\"application/json\"," +
             "\"responseSchema\":{" +
             "\"type\":\"OBJECT\"," +
@@ -597,22 +605,20 @@ public class GeminiManager : MonoBehaviour
         if (includeImage && PlantContext.LastTextureReference != null)
             PlantContext.CaptureCurrentFrame();
 
+        string historyJson = BuildConversationHistoryJson(userQuestion);
+        string currentTextPart = $"{{\"text\":\"{escapedPrompt}\"}}";
+        string currentParts = currentTextPart;
         if (includeImage && PlantContext.LastCapturedJpgBytes != null)
         {
             string base64Image = Convert.ToBase64String(PlantContext.LastCapturedJpgBytes);
-            jsonBody = $"{{{generationConfig},\"contents\":[{{\"parts\":[" +
-                       $"{{\"text\":\"{escapedPrompt}\"}}," +
-                       $"{{\"inlineData\":{{\"mimeType\":\"image/jpeg\",\"data\":\"{base64Image}\"}}}}" +
-                       $"]}}]}}";
+            currentParts += $",{{\"inlineData\":{{\"mimeType\":\"image/jpeg\",\"data\":\"{base64Image}\"}}}}";
             Debug.Log("[GeminiManager] 멀티모달(크롭 이미지+텍스트) 분석 요청을 생성했습니다.");
         }
         else
         {
-            jsonBody = $"{{{generationConfig},\"contents\":[{{\"parts\":[" +
-                       $"{{\"text\":\"{escapedPrompt}\"}}" +
-                       $"]}}]}}";
             Debug.LogWarning("[GeminiManager] 이미지 없이 텍스트 전용 분석 요청을 생성했습니다.");
         }
+        string jsonBody = $"{{{generationConfig},\"contents\":[{historyJson}{{\"role\":\"user\",\"parts\":[{currentParts}]}}]}}";
 
         string requestUrl = $"{ApiUrl}?key={activeApiKey}";
 
@@ -646,6 +652,7 @@ public class GeminiManager : MonoBehaviour
                     loadSeasonImages,
                     requestType);
             }
+
             else
             {
                 long code = request.responseCode;
@@ -682,6 +689,21 @@ public class GeminiManager : MonoBehaviour
             recognitionRequestCoroutine = null;
         else if (requestType == GeminiRequestType.Question)
             questionRequestCoroutine = null;
+    }
+
+    private static string EscapeJson(string value)
+    {
+        return NatureChatPolicy.Escape(value);
+    }
+
+    private string BuildConversationHistoryJson(string currentQuestion)
+    {
+        if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.Chat ||
+            CharacterChatController.Instance == null)
+            return string.Empty;
+
+        List<GeminiChatMessage> history = CharacterChatController.Instance.GetGeminiHistory(8);
+        return NatureChatPolicy.HistoryJson(history, currentQuestion);
     }
 
     private void TriggerOfflineFallback(

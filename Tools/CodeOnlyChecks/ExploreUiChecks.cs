@@ -113,6 +113,25 @@ internal static class ExploreUiChecks
             Method("NatureScreens", "RefreshGalleryCharacter").Contains("TryGetPreviewScreenRect") &&
             Method("NatureScreens", "EnsureGalleryCharacter").Contains("image.raycastTarget = false"),
             "source: photo character uses live bounds and does not block touches");
+        foreach(float distance in new[]{.2f,.4f,1f,3f,10f})
+        foreach(float fov in new[]{30f,60f,100f})
+        {
+            float scale=NatureCharacterLayout.Scale(distance,fov,.92f);
+            double projectedHeight=.15*scale/(2*distance*Math.Tan(fov*Math.PI/360));
+            Check(scale>0 && projectedHeight<=.18*.92+.0001,"world character projected size capped without moving anchor");
+        }
+        Check(NatureCharacterLayout.Scale(float.NaN,60,1)==0,"invalid world scale input rejected");
+        Check(NatureCharacterLayout.Place(50,20,150,250,0,300,1080,1700,out float cx,out float cy)&&cx>=75&&cy==300,"visual canvas clears dock/card and side bounds");
+        Check(!NatureCharacterLayout.Place(50,20,150,250,0,300,1080,400,out _,out _),"insufficient character area hides safely");
+        session.Begin(ObservationSource.Camera);session.Reject();
+        Check(NatureExplorePresentation.Status(session)!=session.Bubble&&NatureExplorePresentation.Status(session).Contains("촬영"),"not-found card guides action without duplicate dialogue");
+        session.Begin(ObservationSource.Camera);session.Detect("장미",1);session.Fail("설명 연결 실패");
+        Check(NatureExplorePresentation.Status(session)=="설명 연결 실패"&&session.HasPlant,"network notice retains valid observation");
+        string resultBody=Method("NatureScreens","BuildResult");
+        Check(!resultBody.Contains("\"질문하기\"")&&resultBody.Contains("\"설명 재시도\"")&&resultBody.Contains("session.HasPlant && photo"),"single dock question, retry retained, no irrelevant failed-photo thumbnail");
+        Check(Method("NatureScreens","Awake").Contains("new Vector2(-24, 92)")&&resultBody.Contains("actions ? 104 : 16"),"footer reserves full minimum button height without overflow");
+        Check(Method("CharacterARPresenter","LateUpdate").Contains("worldCanvas.transform.position=camera.ScreenToWorldPoint")&&
+            !Method("CharacterARPresenter","LateUpdate").Contains("worldRoot.transform.position="),"visual offset preserves world anchor");
         Console.WriteLine($"EXPLORE UI RESULT: {count} checks passed. Unity rendering/touch NOT executed.");
     }
 }

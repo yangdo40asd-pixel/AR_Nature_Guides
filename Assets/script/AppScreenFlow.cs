@@ -16,6 +16,7 @@ public static class AppScreenFlow
         launchInitialized = false;
         SelectedDetail = null;
         ObservationSession.Current.End();
+        NatureObservationEffects.Shared.Reset();
     }
     public static void InitializeForLaunch()
     {
@@ -94,6 +95,7 @@ public static class AppScreenFlow
 
     private static void PauseInput()
     {
+        if (CurrentScreen == Screen.Chat) CharacterDirector.Instance?.CancelPendingQuestion();
         STTManager.Instance?.StopSpeechRecognition();
         CharacterDirector.Instance?.PauseSpeech();
         TTSManager.Instance?.Stop();

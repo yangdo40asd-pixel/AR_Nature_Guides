@@ -4,6 +4,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 채팅창 초상화와, 유효한 AR 평면 위치가 있을 때의 공간 캐릭터 표시.
 /// </summary>
+[DefaultExecutionOrder(-5)]
 public class CharacterARPresenter : MonoBehaviour
 {
     public static CharacterARPresenter Instance { get; private set; }
@@ -52,7 +53,7 @@ public class CharacterARPresenter : MonoBehaviour
         return true;
     }
 
-    public Vector3 BubblePosition => worldRoot != null ? worldRoot.transform.position + Vector3.up * 0.23f * worldRoot.transform.localScale.x : Vector3.zero;
+    public Vector3 BubblePosition => worldCanvas != null ? worldCanvas.transform.TransformPoint(new Vector3(0,230,0)) : Vector3.zero;
     public void AttachTo(Transform support) { if (worldRoot != null) worldRoot.transform.SetParent(support, true); }
 
     public bool AcceptsObservation(int id) => observationId == id;
@@ -75,8 +76,11 @@ public class CharacterARPresenter : MonoBehaviour
     public void PlayWorldReaction(CharacterReaction reaction)
     {
         if (!IsWorldVisible) return;
+        CharacterEffect effect=reaction==CharacterReaction.Celebrate?CharacterEffect.Celebrate:
+            reaction==CharacterReaction.FailShake&&ObservationSession.Current.Outcome==ObservationOutcome.NotFound?CharacterEffect.NotFound:CharacterEffect.None;
+        if(effect!=CharacterEffect.None&&!NatureObservationEffects.Shared.TryPlay(observationId,effect))return;
         worldMotion.PlayReaction(reaction);
-        if (reaction == CharacterReaction.Celebrate) worldEffects.PlayOnce(CharacterEffect.Celebrate);
+        if (effect != CharacterEffect.None) worldEffects.PlayOnce(effect);
         if (reaction == CharacterReaction.Encourage) worldEffects.PlayOnce(CharacterEffect.Encourage);
     }
 
@@ -139,8 +143,8 @@ public class CharacterARPresenter : MonoBehaviour
         RectTransform effectsRect = effectsObject.GetComponent<RectTransform>();
         effectsRect.anchorMin = effectsRect.anchorMax = new Vector2(0.5f, 0f);
         effectsRect.pivot = new Vector2(0.5f, 0f);
-        effectsRect.sizeDelta = new Vector2(150f, 60f);
-        effectsRect.anchoredPosition = new Vector2(0f, 155f);
+        effectsRect.sizeDelta = new Vector2(190f, 54f);
+        effectsRect.anchoredPosition = new Vector2(0f, 180f);
         worldEffects = effectsObject.GetComponent<CharacterEmotionEffectController>();
         worldEffects.Initialize(effectsRect);
         worldMotion = canvasObject.AddComponent<CharacterWorldMotionController>();
@@ -161,8 +165,18 @@ public class CharacterARPresenter : MonoBehaviour
         if (camera == null) { worldCanvas.enabled = false; return; }
         float distance = Vector3.Distance(camera.transform.position, worldRoot.transform.position);
         worldRoot.transform.rotation = Quaternion.LookRotation(worldRoot.transform.position - camera.transform.position, Vector3.up);
-        worldRoot.transform.localScale = Vector3.one * (Mathf.Clamp(distance * 0.13f, 0.1f, 0.24f) / 0.18f);
-        worldCanvas.enabled = distance >= 0.2f && camera.WorldToViewportPoint(worldRoot.transform.position).z > 0f;
+        worldRoot.transform.localScale = Vector3.one * NatureCharacterLayout.Scale(distance,camera.fieldOfView,Screen.safeArea.height/Mathf.Max(1,camera.pixelHeight));
+        Vector3 point=camera.WorldToScreenPoint(worldCanvas.transform.position);
+        worldCanvas.enabled = distance >= 0.2f && point.z > 0 && point.x>=0&&point.x<=Screen.width&&point.y>=0&&point.y<=Screen.height;
+        if(!worldCanvas.enabled)return;
+        if(NatureScreens.Instance!=null && NatureScreens.Instance.TryGetCharacterScreenArea(out Rect area))
+        {
+            float pixelsPerWorld=camera.pixelHeight/(2*Mathf.Max(.2f,point.z)*Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f));
+            float height=.15f*worldRoot.transform.localScale.x*pixelsPerWorld;
+            if(NatureCharacterLayout.Place(point.x,point.y,height*.9f,height,area.xMin,area.yMin,area.xMax,area.yMax,out float x,out float y))
+                worldCanvas.transform.position=camera.ScreenToWorldPoint(new Vector3(x,y,point.z));
+            else worldCanvas.enabled=false;
+        }
     }
 
     private void Awake()

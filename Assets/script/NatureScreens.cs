@@ -17,12 +17,17 @@ public class NatureScreens : MonoBehaviour
     private bool resultLayoutDirty = true;
     private RectTransform galleryCharacter;
     private CharacterMotionController galleryCharacterMotion;
+    private CharacterEmotionEffectController galleryEffects;
     private Sprite gallerySuccessSprite;
     private int galleryCelebratedObservation = -1;
     private int revision = -1;
     private readonly Dictionary<string, Image> seasonImages = new Dictionary<string, Image>();
     private readonly List<Sprite> actionIconSprites = new List<Sprite>();
     private AppScreenFlow.Screen screen = AppScreenFlow.Screen.Title;
+    private TextMeshProUGUI voiceChoiceLabel, voiceSettingsHint;
+    private Button voiceChoiceButton, previewVoiceButton;
+    private Slider pitchSlider, rateSlider;
+    private TextMeshProUGUI pitchValueLabel, rateValueLabel;
     public static NatureScreens Ensure()
     {
         if (Instance == null) new GameObject("Nature_Screens").AddComponent<NatureScreens>();
@@ -42,18 +47,18 @@ public class NatureScreens : MonoBehaviour
         result = NatureUiTheme.Panel("Observation_Result", safe, Color.white);
         resultHeading = NatureUiTheme.Row(result, 88);
         resultHeading.anchorMin = new Vector2(0, 1); resultHeading.anchorMax = Vector2.one;
-        resultHeading.offsetMin = new Vector2(24, -104); resultHeading.offsetMax = new Vector2(-112, -20);
+        resultHeading.offsetMin = new Vector2(24, -96); resultHeading.offsetMax = new Vector2(-112, -16);
         var close = NatureUiTheme.Button(result, "X", DismissResult, false);
         close.name = "Btn_CloseObservation";
         var closeRect = (RectTransform)close.transform;
         closeRect.anchorMin = closeRect.anchorMax = Vector2.one;
         closeRect.pivot = Vector2.one; closeRect.anchoredPosition = new Vector2(-20, -20);
         closeRect.sizeDelta = new Vector2(80, 80);
-        resultContent = NatureUiTheme.Scroll(result, 116, 112, out resultScroll);
+        resultContent = NatureUiTheme.Scroll(result, 104, 104, out resultScroll);
         resultContent.GetComponent<VerticalLayoutGroup>().spacing = 12;
         resultActions = NatureUiTheme.Row(result, 80);
         resultActions.anchorMin = Vector2.zero; resultActions.anchorMax = new Vector2(1, 0);
-        resultActions.offsetMin = new Vector2(24, 20); resultActions.offsetMax = new Vector2(-24, 100);
+        resultActions.offsetMin = new Vector2(24, 12); resultActions.offsetMax = new Vector2(-24, 92);
         var reopen = NatureUiTheme.Button(safe, "결과 보기", ReopenResult, false);
         reopen.name = "Btn_ReopenObservation";
         reopenResult = (RectTransform)reopen.transform;
@@ -83,8 +88,7 @@ public class NatureScreens : MonoBehaviour
             slot.offsetMin = new Vector2(8, 12); slot.offsetMax = new Vector2(-8, -12);
             var rect = (RectTransform)button.transform;
             rect.SetParent(slot, false); rect.localScale = Vector3.one; rect.localRotation = Quaternion.identity;
-            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1); rect.pivot = new Vector2(.5f, 1);
-            rect.anchoredPosition = Vector2.zero; rect.sizeDelta = new Vector2(136, 136);
+            NatureUiTheme.Stretch(rect);
             var image = button.GetComponent<Image>();
             ConfigureActionIcon(names[i], image);
             AlignActionIcon(names[i], button, image);
@@ -124,10 +128,10 @@ public class NatureScreens : MonoBehaviour
         actionIconSprites.Add(sprite);
 
         var iconRect = NatureUiTheme.Rect("Aligned_Icon", button.transform);
-        iconRect.anchorMin = iconRect.anchorMax = new Vector2(.5f, .5f);
-        iconRect.pivot = new Vector2(.5f, .5f); iconRect.anchoredPosition = Vector2.zero;
+        iconRect.anchorMin = iconRect.anchorMax = new Vector2(.5f, 1f);
+        iconRect.pivot = new Vector2(.5f, .5f); iconRect.anchoredPosition = new Vector2(0,-56);
         float visibleHeight = source.height * (bounds.height - 4f / artworkHeight);
-        float scale = Mathf.Min(96 / visibleHeight, 136 / crop.width);
+        float scale = Mathf.Min((buttonName == "Btn_Capture_Main" ? 96 : 88) / visibleHeight, 112 / crop.width);
         iconRect.sizeDelta = new Vector2(crop.width * scale, crop.height * scale);
         var icon = iconRect.gameObject.AddComponent<Image>();
         icon.sprite = sprite; icon.color = hitTarget.color; icon.preserveAspect = true; icon.raycastTarget = false;
@@ -198,14 +202,16 @@ public class NatureScreens : MonoBehaviour
         {
             // Set the final width before measuring wrapped text; only the body scrolls.
             LayoutRebuilder.ForceRebuildLayoutImmediate(resultContent);
-            float footer = resultActions.gameObject.activeSelf ? 112 : 20;
-            float desiredHeight = 116 + footer + LayoutUtility.GetPreferredHeight(resultContent);
+            float footer = resultActions.gameObject.activeSelf ? 104 : 16;
+            float desiredHeight = 104 + footer + LayoutUtility.GetPreferredHeight(resultContent);
             exploreLayout = NatureExploreLayout.Measure(size.x, size.y, desiredHeight);
             PlaceAboveBottom(result, NatureExploreLayout.ResultBottom, exploreLayout.Width, exploreLayout.CardHeight);
         }
     }
     public void Show(AppScreenFlow.Screen value)
     {
+        if (screen == AppScreenFlow.Screen.TeacherProfile && value != screen)
+        { TTSManager.Instance?.Stop(); ExplorerPreferences.FlushVoiceSave(true); }
         screen = value;
         if (value == AppScreenFlow.Screen.Title)
         {
@@ -231,6 +237,7 @@ public class NatureScreens : MonoBehaviour
     }
     private void Update()
     {
+        if (screen == AppScreenFlow.Screen.TeacherProfile) RefreshVoicePanel();
         if (screen == AppScreenFlow.Screen.Title) return;
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
@@ -260,6 +267,18 @@ public class NatureScreens : MonoBehaviour
         bubble.gameObject.SetActive(fits);
         if (fits) { bubble.anchoredPosition = new Vector2(x, y); bubbleText.text = ObservationSession.Current.Bubble; }
     }
+
+    public bool TryGetCharacterScreenArea(out Rect area)
+    {
+        area=default;
+        if(screen!=AppScreenFlow.Screen.MainExplore || safe==null)return false;
+        RefreshExploreLayout();
+        Rect r=safe.rect;
+        Vector2 low=RectTransformUtility.WorldToScreenPoint(null,safe.TransformPoint(new Vector3(r.xMin+24,r.yMin+exploreLayout.BubbleBottom(result.gameObject.activeSelf)+12,0)));
+        Vector2 high=RectTransformUtility.WorldToScreenPoint(null,safe.TransformPoint(new Vector3(r.xMax-24,r.yMax-165,0)));
+        area=Rect.MinMaxRect(low.x,low.y,high.x,high.y);
+        return area.width>0&&area.height>0;
+    }
     private bool RefreshGalleryCharacter()
     {
         var session = ObservationSession.Current;
@@ -281,7 +300,7 @@ public class NatureScreens : MonoBehaviour
         float right = Mathf.Min(area.xMax, photoMax.x) - 30;
         float bottom = Mathf.Max(photoMin.y, area.yMin + exploreLayout.BubbleBottom(result.gameObject.activeSelf)) + 28;
         float top = Mathf.Min(area.yMax, photoMax.y) - 30;
-        float scale = Mathf.Min(1, Mathf.Min((right - left) / 240, (top - bottom) / 340));
+        float scale = Mathf.Min(.85f, Mathf.Min((right - left) / 240, (top - bottom) / 430));
         if (scale < .4f)
         {
             galleryCharacter.gameObject.SetActive(false); bubble.gameObject.SetActive(false);
@@ -297,7 +316,8 @@ public class NatureScreens : MonoBehaviour
         if (galleryCelebratedObservation != session.Id)
         {
             galleryCelebratedObservation = session.Id;
-            galleryCharacterMotion.PlayReaction(CharacterReaction.Celebrate);
+            if(NatureObservationEffects.Shared.TryPlay(session.Id,CharacterEffect.Celebrate))
+            {galleryCharacterMotion.PlayReaction(CharacterReaction.Celebrate);galleryEffects?.PlayOnce(CharacterEffect.Celebrate);}
         }
         bool fits = NatureBubbleLayout.Place(x, bottom + 300 * scale, 490, 125, left,
             bottom + 320 * scale, right, top, out float bx, out float by);
@@ -324,6 +344,10 @@ public class NatureScreens : MonoBehaviour
         image.sprite = gallerySuccessSprite; image.preserveAspect = true; image.raycastTarget = false;
         galleryCharacterMotion = portrait.gameObject.AddComponent<CharacterMotionController>();
         galleryCharacterMotion.Initialize(portrait);
+        var effectRect=NatureUiTheme.Rect("Gallery_Character_Effects",portrait);
+        effectRect.anchorMin=effectRect.anchorMax=new Vector2(.5f,1);effectRect.anchoredPosition=new Vector2(0,-24);
+        effectRect.sizeDelta=new Vector2(240,64);
+        galleryEffects=effectRect.gameObject.AddComponent<CharacterEmotionEffectController>();galleryEffects.Initialize(effectRect);
         galleryCharacter.gameObject.SetActive(false);
     }
     private RectTransform PageBody(string title, bool back = false)
@@ -360,31 +384,39 @@ public class NatureScreens : MonoBehaviour
             session.Outcome == ObservationOutcome.NotFound ? "식물을 찾지 못했어요" : session.HasPlant ? session.PlantName : "촬영을 다시 준비해 주세요";
         var headingRow = resultHeading;
         byte[] photo = PlantContext.LastCapturedJpgBytes;
-        if (session.Active && photo != null && photo.Length > 0)
+        if (session.HasPlant && photo != null && photo.Length > 0)
         {
-            var image = NatureUiTheme.Photo(headingRow, System.Convert.ToBase64String(photo), 88);
+            var image = NatureUiTheme.Photo(headingRow, System.Convert.ToBase64String(photo), 76);
             var layout = image.transform.parent.GetComponent<LayoutElement>();
             layout.minWidth = layout.preferredWidth = 100; layout.flexibleWidth = 0;
         }
-        var heading = NatureUiTheme.Text("Result_Title", headingRow, title, 32);
+        var heading = NatureUiTheme.Text("Result_Title", headingRow, title, 36);
         heading.alignment = TextAlignmentOptions.MidlineLeft;
-        heading.enableAutoSizing = true; heading.fontSizeMin = 26; heading.fontSizeMax = 32;
+        heading.enableAutoSizing = false;
         heading.maxVisibleLines = 2; heading.overflowMode = TextOverflowModes.Ellipsis;
         heading.GetComponent<RectTransform>().sizeDelta = Vector2.zero;
         var headingLayout = heading.gameObject.AddComponent<LayoutElement>();
         headingLayout.minWidth = headingLayout.preferredWidth = 0; headingLayout.flexibleWidth = 1;
-        string status = !session.Active ? AppStartupController.ExplorationNotice :
-            session.Notice ?? (session.DescriptionPending ? "설명을 준비하고 있어요…" : session.Bubble);
-        NatureUiTheme.Text("Result_Status", resultContent, status, 25, NatureUiTheme.Muted);
+        string status = !session.Active ? AppStartupController.ExplorationNotice : NatureExplorePresentation.Status(session);
+        NatureUiTheme.Text("Result_Status", resultContent, status, 28, NatureUiTheme.Muted);
         string placement = session.CanPlace && !session.PlacementValid ? "주변 바닥을 비춘 뒤, 캐릭터가 설 자리를 눌러 주세요." : "";
-        if (!string.IsNullOrEmpty(session.SaveNotice)) placement += (placement.Length > 0 ? "\n" : "") + session.SaveNotice;
         if (!string.IsNullOrEmpty(placement)) NatureUiTheme.Text("Placement_Save", resultContent, placement, 23, NatureUiTheme.Green);
-        resultActions.gameObject.SetActive(session.Active);
+        if(!string.IsNullOrEmpty(session.SaveNotice))
+        {
+            var savedLabel=NatureUiTheme.Text("Save_Notice",resultContent,session.SaveNotice,25,NatureUiTheme.Green);
+            if(session.SaveState==ObservationSaveState.Saved && NatureObservationEffects.Shared.TryPlay(session.Id,CharacterEffect.Saved) && result.gameObject.activeInHierarchy)
+            {
+                var leaves=NatureUiTheme.Rect("Saved_Leaves",savedLabel.transform);leaves.anchorMin=leaves.anchorMax=new Vector2(0,.5f);
+                leaves.anchoredPosition=new Vector2(280,0);leaves.sizeDelta=new Vector2(90,42);
+                var effect=leaves.gameObject.AddComponent<CharacterEmotionEffectController>();effect.Initialize(leaves);effect.PlayOnce(CharacterEffect.Saved);
+            }
+        }
+        bool actions = session.Detail != null || (session.HasPlant && !session.DescriptionPending && session.Detail == null);
+        resultActions.gameObject.SetActive(actions);
         var bodyRect = (RectTransform)resultScroll.transform;
-        NatureUiTheme.Stretch(bodyRect, 24, session.Active ? 112 : 20, 24, 116);
+        NatureUiTheme.Stretch(bodyRect, 24, actions ? 104 : 16, 24, 104);
         var row = resultActions;
         if (session.Detail != null) NatureUiTheme.Button(row, "자세히 보기", () => AppScreenFlow.OpenDetail(session.Detail));
-        if (session.Active) NatureUiTheme.Button(row, "질문하기", AppScreenFlow.OpenChat, false);
         if (session.HasPlant && !session.DescriptionPending && session.Detail == null)
             NatureUiTheme.Button(row, "설명 재시도", () => CharacterDirector.Instance?.RetryRecognition(), false);
         reopenLabel.text = session.Active ? "결과 보기" : "촬영 안내 보기";
@@ -512,8 +544,79 @@ public class NatureScreens : MonoBehaviour
         NatureUiTheme.Button(settings, "음성 자동 재생  " + (ExplorerPreferences.AutoVoice ? "켜짐" : "꺼짐"), () =>
         { ExplorerPreferences.AutoVoice = !ExplorerPreferences.AutoVoice; if (!ExplorerPreferences.AutoVoice) CharacterDirector.Instance?.PauseSpeech(); Show(screen); }, false);
         NatureUiTheme.Text("Voice_Hint", settings, "꺼 두어도 ‘설명 듣기’를 누르면 음성을 들을 수 있어요.", 26, NatureUiTheme.Muted);
+        BuildVoicePreferences(content);
         DetailSection(content, "이렇게 탐험해요", "1. 꽃이나 잎을 화면에 담고 촬영해요.\n2. 캐릭터와 짧은 이야기를 살펴봐요.\n3. 자세히 보거나 궁금한 것을 질문해요.\n4. 탐험 기록에서 발견한 식물을 다시 만나요.");
     }
+    private void BuildVoicePreferences(Transform content)
+    {
+        var panel = NatureUiTheme.Panel("Voice_Preferences",content,Color.white); NatureUiTheme.Vertical(panel,28,22);
+        NatureUiTheme.Text("Title",panel,"목소리 설정",36);
+        voiceChoiceButton = NatureUiTheme.Button(panel,"목소리 선택",CycleVoice,false);
+        voiceChoiceLabel = voiceChoiceButton.GetComponentInChildren<TextMeshProUGUI>();
+        pitchSlider=VoiceSlider(panel,"높낮이", "낮게", "높게", .8f,1.4f,ExplorerPreferences.VoicePitch,v=>ExplorerPreferences.VoicePitch=v);
+        rateSlider=VoiceSlider(panel,"읽는 속도", "천천히", "빠르게", .7f,1.2f,ExplorerPreferences.VoiceRate,v=>ExplorerPreferences.VoiceRate=v);
+        previewVoiceButton = NatureUiTheme.Button(panel,"미리 듣기",()=>TTSManager.Instance?.TogglePreview());
+        NatureUiTheme.Button(panel,"목소리 설정 초기화",()=>
+        {
+            TTSManager.Instance?.Stop(); ExplorerPreferences.ResetVoiceOptions();
+            TTSManager.Instance?.ApplyVoicePreferences(); Show(screen);
+        },false);
+        voiceSettingsHint = NatureUiTheme.Text("Voice_Settings_Hint",panel,"",26,NatureUiTheme.Muted);
+        RefreshVoicePanel();
+    }
+
+    private Slider VoiceSlider(Transform parent,string title,string low,string high,float min,float max,float value,UnityEngine.Events.UnityAction<float> changed)
+    {
+        var row = NatureUiTheme.Rect("Slider_"+title,parent); NatureUiTheme.Height(row,160);
+        var label=NatureUiTheme.Text("Title",row,title+"  "+value.ToString("0.0"),30);
+        if(title=="높낮이")pitchValueLabel=label;else rateValueLabel=label;
+        label.rectTransform.anchorMin=new Vector2(0,1); label.rectTransform.anchorMax=Vector2.one;
+        label.rectTransform.offsetMin=new Vector2(0,-42); label.rectTransform.offsetMax=Vector2.zero;
+        var rect=NatureUiTheme.Rect("Touch_Area",row);
+        rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=new Vector2(24,38);rect.offsetMax=new Vector2(-24,-48);
+        var hit=rect.gameObject.AddComponent<Image>(); hit.color=new Color(1,1,1,.001f);
+        var track=NatureUiTheme.Panel("Track",rect,NatureUiTheme.Pale,false);NatureUiTheme.Stretch(track,0,28,0,28);
+        var fill=NatureUiTheme.Panel("Fill",track,NatureUiTheme.Green,false);NatureUiTheme.Stretch(fill);
+        var thumb=NatureUiTheme.Panel("Thumb",rect,NatureUiTheme.Green);thumb.sizeDelta=new Vector2(54,54);
+        var slider=rect.gameObject.AddComponent<Slider>();slider.minValue=min;slider.maxValue=max;
+        slider.fillRect=fill;slider.handleRect=thumb;slider.targetGraphic=thumb.GetComponent<Graphic>();
+        slider.direction=Slider.Direction.LeftToRight;slider.SetValueWithoutNotify(value);
+        foreach(bool right in new[]{false,true})
+        {
+            var ends=NatureUiTheme.Text(right?"High":"Low",row,right?high:low,24,NatureUiTheme.Muted);
+            ends.alignment=right?TextAlignmentOptions.TopRight:TextAlignmentOptions.TopLeft;
+            ends.rectTransform.anchorMin=Vector2.zero;ends.rectTransform.anchorMax=new Vector2(1,0);
+            ends.rectTransform.offsetMin=Vector2.zero;ends.rectTransform.offsetMax=new Vector2(0,34);
+        }
+        slider.onValueChanged.AddListener(v=>{TTSManager.Instance?.Stop();changed(v);label.text=title+"  "+v.ToString("0.0");});
+        return slider;
+    }
+
+    private void CycleVoice()
+    {
+        var manager=TTSManager.Instance;if(manager==null || !manager.CanPreview || manager.VoiceOptions.Count==0)return;
+        manager.Stop();int current=-1;
+        for(int i=0;i<manager.VoiceOptions.Count;i++)if(manager.VoiceOptions[i].Id==ExplorerPreferences.VoiceId)current=i;
+        int next=(current+2)%(manager.VoiceOptions.Count+1)-1;
+        ExplorerPreferences.SelectVoice(manager.VoiceEngine,next<0?"":manager.VoiceOptions[next].Id);
+        manager.ApplyVoicePreferences(); RefreshVoicePanel();
+    }
+
+    private void RefreshVoicePanel()
+    {
+        if(voiceChoiceLabel==null || voiceSettingsHint==null || previewVoiceButton==null)return;
+        var manager=TTSManager.Instance;string name="기본 목소리";
+        if(pitchSlider!=null){pitchSlider.SetValueWithoutNotify(ExplorerPreferences.VoicePitch);pitchValueLabel.text="높낮이  "+ExplorerPreferences.VoicePitch.ToString("0.0");}
+        if(rateSlider!=null){rateSlider.SetValueWithoutNotify(ExplorerPreferences.VoiceRate);rateValueLabel.text="읽는 속도  "+ExplorerPreferences.VoiceRate.ToString("0.0");}
+        if(manager!=null)for(int i=0;i<manager.VoiceOptions.Count;i++)
+            if(manager.VoiceOptions[i].Id==ExplorerPreferences.VoiceId)name="목소리 "+(i+1)+(manager.VoiceOptions[i].Network?" · 인터넷 필요":"");
+        voiceChoiceLabel.text=name+"  ›";
+        voiceChoiceButton.interactable=manager!=null && manager.CanPreview && manager.VoiceOptions.Count>0;
+        previewVoiceButton.interactable=manager!=null && manager.CanPreview;
+        previewVoiceButton.GetComponentInChildren<TextMeshProUGUI>().text=manager!=null && manager.IsPreviewing?"듣기 멈춤":"미리 듣기";
+        voiceSettingsHint.text=manager!=null?manager.VoiceNotice:"음성을 준비하고 있어요…";
+    }
+
     private void OnDestroy()
     {
         foreach (var sprite in actionIconSprites) if (sprite != null) Destroy(sprite);
