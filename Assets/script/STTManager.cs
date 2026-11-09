@@ -157,12 +157,9 @@ public class STTManager : MonoBehaviour
         { PrepareMicrophone(); return; }
 #endif
 
-        // TTS가 말하고 있는 도중 마이크를 누르면 TTS를 즉시 정지해 음성 충돌을 방지한다 (W5-B-2).
-        if (TTSManager.Instance != null && TTSManager.Instance.IsSpeaking)
-        {
-            Debug.Log("[STT] 발화 중인 TTS 중지");
-            TTSManager.Instance.Stop();
-        }
+        // Cancel both playback and an in-flight cloud voice before the microphone begins.
+        // IsSpeaking is false during synthesis, so checking it would let a late response interrupt recording.
+        TTSManager.Instance?.Stop();
 
         // 음성 질문이 들어가는 시점의 식물 이미지 프레임 캡처
         PlantContext.CaptureCurrentFrame();

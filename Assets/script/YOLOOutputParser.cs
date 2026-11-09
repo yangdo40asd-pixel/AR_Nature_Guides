@@ -75,6 +75,7 @@ public class YOLOOutputParser : MonoBehaviour
             predictions.Add(prediction);
         }
 
-        return predictions;
+        // The deployed best.onnx exports raw [1,9,8400] proposals, without a graph NMS node.
+        return NatureDetectionPolicy.Suppress(predictions);
     }
 }

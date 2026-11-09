@@ -8,6 +8,11 @@
   <ItemGroup>
     <Compile Include="../../Assets/script/PlantCatalog.cs" Link="Production/PlantCatalog.cs" />
     <Compile Include="../../Assets/script/ObservationSession.cs" Link="Production/ObservationSession.cs" />
+    <Compile Include="../../Assets/script/NatureDetectionPolicy.cs" Link="Production/NatureDetectionPolicy.cs" />
+    <Compile Include="../../Assets/script/GeminiSpeechPolicy.cs" Link="Production/GeminiSpeechPolicy.cs" />
+    <Compile Include="../../Assets/script/GeminiSpeechProtocol.cs" Link="Production/GeminiSpeechProtocol.cs" />
+    <Reference Include="Newtonsoft.Json" HintPath="../../Library/PackageCache/com.unity.nuget.newtonsoft-json@4dfd81071c64/Runtime/Newtonsoft.Json.dll" />
+    <Compile Include="../../Assets/script/YOLODataTypes.cs" Link="Production/YOLODataTypes.cs" />
     <Compile Include="../../Assets/script/TitleScreenPolicy.cs" Link="Production/TitleScreenPolicy.cs" />
     <Compile Include="../../Assets/Editor/NatureAndroidPermissions.cs" Link="Production/NatureAndroidPermissions.cs" />
     <Compile Include="../../Assets/script/PlantData.cs" Link="Production/PlantData.cs" />

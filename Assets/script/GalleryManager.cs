@@ -129,6 +129,11 @@ public class GalleryManager : MonoBehaviour
         Canvas canvas = previewCanvas.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = -100;
+        // Aspect-fit margins belong to the selected photo, not the live camera behind it.
+        var backdrop = NatureUiTheme.Panel("Gallery_Letterbox_Background", canvas.transform,
+            new Color(.08f, .12f, .1f), false);
+        NatureUiTheme.Stretch(backdrop);
+        backdrop.GetComponent<Graphic>().raycastTarget = false;
         if (canvas != null)
         {
             ownedPreviewTexture = texture;
@@ -152,7 +157,7 @@ public class GalleryManager : MonoBehaviour
             previewImageInstance.raycastTarget = false; // 다른 UI 조작이 가능하도록 클릭(레이캐스트) 통과
 
             // 다른 UI 버튼/안내창들의 아래에 위치하게 정렬 순서를 가장 아래(배경 레이어)로 조정
-            go.transform.SetAsFirstSibling();
+            go.transform.SetAsLastSibling();
 
             if (UIManager.Instance != null)
             {

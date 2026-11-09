@@ -1,11 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>텍스처 생성 없이 점, 별, 음성 파동을 그리는 재사용 UI 도형.</summary>
+/// <summary>텍스처 없이 캐릭터 상태를 나타내는 도형을 그린다.</summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public class CharacterEffectGraphic : MaskableGraphic
 {
     public enum Shape { Dot, Star, Wave, Question, Leaf }
+    private static readonly Vector2[] QuestionPath = CreateQuestionPath();
     public Shape Symbol { get; set; }
 
     protected override void OnPopulateMesh(VertexHelper vh)
@@ -13,18 +14,14 @@ public class CharacterEffectGraphic : MaskableGraphic
         vh.Clear();
         Vector2 center = rectTransform.rect.center;
         float radius = Mathf.Min(rectTransform.rect.width, rectTransform.rect.height) * 0.5f;
-        if(Symbol==Shape.Question)
+        if (Symbol == Shape.Question)
         {
-            // A thick curved hook and a round dot; no font/texture dependency.
-            for(int i=0;i<12;i++)
-            {
-                float a=Mathf.Lerp(-.3f,Mathf.PI*1.25f,i/12f),b=Mathf.Lerp(-.3f,Mathf.PI*1.25f,(i+1)/12f);
-                Vector2 p=center+new Vector2(Mathf.Cos(a)*radius*.65f,Mathf.Sin(a)*radius*.65f+radius*.3f);
-                Vector2 q=center+new Vector2(Mathf.Cos(b)*radius*.65f,Mathf.Sin(b)*radius*.65f+radius*.3f);
-                Quad(vh,p,q,radius*.16f);
-            }
-            Quad(vh,center+new Vector2(-radius*.45f,-radius*.15f),center+new Vector2(0,-radius*.5f),radius*.16f);
-            Quad(vh,center+new Vector2(0,-radius*.85f),center+new Vector2(0,-radius*.75f),radius*.19f);
+            var outline = new Color(.29f, .15f, .075f, color.a);
+            Vector2 dot = center + new Vector2(-.025f, -.69f) * radius;
+            DrawQuestionStroke(vh, center, radius, .18f, outline);
+            Disc(vh, dot, radius * .19f, outline);
+            DrawQuestionStroke(vh, center, radius, .10f, color);
+            Disc(vh, dot, radius * .115f, color);
             return;
         }
         if(Symbol==Shape.Leaf)
@@ -65,10 +62,58 @@ public class CharacterEffectGraphic : MaskableGraphic
                 vh.AddTriangle(0, i, i + 1);
         }
     }
-    private void Quad(VertexHelper vh,Vector2 p,Vector2 q,float halfWidth)
+    private static void Disc(VertexHelper vh, Vector2 center, float radius, Color tint)
     {
-        Vector2 d=q-p;Vector2 n=new Vector2(-d.y,d.x).normalized*halfWidth;int first=vh.currentVertCount;
-        vh.AddVert(p-n,color,Vector2.zero);vh.AddVert(p+n,color,Vector2.zero);vh.AddVert(q+n,color,Vector2.zero);vh.AddVert(q-n,color,Vector2.zero);
-        vh.AddTriangle(first,first+1,first+2);vh.AddTriangle(first,first+2,first+3);
+        const int sides = 24;
+        int first = vh.currentVertCount;
+        vh.AddVert(center, tint, Vector2.zero);
+        for (int i = 0; i <= sides; i++)
+        {
+            float angle = i * Mathf.PI * 2f / sides;
+            vh.AddVert(center + new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * radius, tint, Vector2.zero);
+            if (i > 0) vh.AddTriangle(first, first + i, first + i + 1);
+        }
+    }
+
+    private static Vector2[] CreateQuestionPath()
+    {
+        const int segments = 12;
+        var path = new Vector2[segments * 2 + 1];
+        var turn = new Vector2(.49f, .51f);
+        for (int i = 0; i <= segments; i++)
+        {
+            float t = i / (float)segments;
+            path[i] = Cubic(new Vector2(-.46f, .43f), new Vector2(-.36f, .86f), new Vector2(.38f, .94f), turn, t);
+            path[i + segments] = Cubic(turn, new Vector2(.60f, .08f), new Vector2(-.025f, .16f), new Vector2(-.025f, -.28f), t);
+        }
+        return path;
+    }
+
+    private static Vector2 Cubic(Vector2 start, Vector2 firstControl, Vector2 secondControl, Vector2 end, float t)
+    {
+        float u = 1f - t;
+        return start * (u * u * u) + firstControl * (3f * u * u * t) +
+            secondControl * (3f * u * t * t) + end * (t * t * t);
+    }
+
+    private static void DrawQuestionStroke(VertexHelper vh, Vector2 center, float radius, float width, Color tint)
+    {
+        float halfWidth = width * radius;
+        int first = vh.currentVertCount;
+        int last = QuestionPath.Length - 1;
+        for (int i = 0; i <= last; i++)
+        {
+            Vector2 tangent = QuestionPath[Mathf.Min(i + 1, last)] - QuestionPath[Mathf.Max(i - 1, 0)];
+            Vector2 normal = new Vector2(-tangent.y, tangent.x).normalized * halfWidth;
+            Vector2 point = center + QuestionPath[i] * radius;
+            vh.AddVert(point - normal, tint, Vector2.zero);
+            vh.AddVert(point + normal, tint, Vector2.zero);
+            if (i == 0) continue;
+            int left = first + 2 * (i - 1);
+            vh.AddTriangle(left, left + 1, left + 3);
+            vh.AddTriangle(left, left + 3, left + 2);
+        }
+        Disc(vh, center + QuestionPath[0] * radius, halfWidth, tint);
+        Disc(vh, center + QuestionPath[last] * radius, halfWidth, tint);
     }
 }

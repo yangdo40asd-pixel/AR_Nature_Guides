@@ -174,7 +174,8 @@ public class CharacterDirector : MonoBehaviour
             return;
         if (awaitingResponse && (activeRequestType == GeminiRequestType.Question || ObservationPlant == plantName))
             return;
-        if (CurrentState == CharacterState.Speaking && ObservationPlant == plantName)
+        // Cloud synthesis is asynchronous; do not restart the same observation while its voice is preparing.
+        if ((awaitingCharacterSpeech || CurrentState == CharacterState.Speaking) && ObservationPlant == plantName)
             return;
         lastDetectionTime = Time.time;
         isWatchingForTimeout = false;
@@ -213,7 +214,7 @@ public class CharacterDirector : MonoBehaviour
 
     public void BeginDetectionTimeout()
     {
-        if (awaitingResponse || CurrentState == CharacterState.Listening || CurrentState == CharacterState.Speaking)
+        if (awaitingResponse || awaitingCharacterSpeech || CurrentState == CharacterState.Listening || CurrentState == CharacterState.Speaking)
             return;
         if (isWatchingForTimeout)
             return;
@@ -348,7 +349,7 @@ public class CharacterDirector : MonoBehaviour
             return;
 
         if (TTSManager.Instance != null)
-            TTSManager.Instance.Speak(LastDialogue);
+            SpeakCharacterDialogue(LastDialogue, true);
         else
             CompleteSpeaking();
     }
@@ -541,7 +542,7 @@ public class CharacterDirector : MonoBehaviour
         CompleteSpeaking();
     }
 
-    private void SpeakCharacterDialogue(string dialogue)
+    private void SpeakCharacterDialogue(string dialogue, bool manual = false)
     {
         if (TTSManager.Instance == null || string.IsNullOrWhiteSpace(dialogue))
         {
@@ -555,7 +556,7 @@ public class CharacterDirector : MonoBehaviour
         TTSManager.Instance.Stop();
         awaitingCharacterSpeech = true;
         activeCharacterUtteranceId = null;
-        if (!NatureVoiceSettings.Dispatch(dialogue, ExplorerPreferences.AutoVoice, false, text => TTSManager.Instance.Speak(text)))
+        if (!NatureVoiceSettings.Dispatch(dialogue, ExplorerPreferences.AutoVoice, manual, text => TTSManager.Instance.Speak(text)))
         {
             awaitingCharacterSpeech = false;
             activeCharacterUtteranceId = null;

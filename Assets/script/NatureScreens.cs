@@ -8,8 +8,9 @@ using UnityEngine.UI;
 public class NatureScreens : MonoBehaviour
 {
     public static NatureScreens Instance { get; private set; }
-    private RectTransform safe, page, result, resultContent, resultHeading, resultActions, actionDock, reopenResult, bubble;
+    private RectTransform safe, page, pageBackdrop, result, resultContent, resultHeading, resultActions, actionDock, reopenResult, bubble;
     private TextMeshProUGUI bubbleText, reopenLabel;
+    private TextMeshProUGUI resultAudioNotice;
     private ScrollRect resultScroll;
     private readonly NatureResultVisibility resultVisibility = new NatureResultVisibility();
     private NatureExploreLayout exploreLayout;
@@ -18,14 +19,28 @@ public class NatureScreens : MonoBehaviour
     private RectTransform galleryCharacter;
     private CharacterMotionController galleryCharacterMotion;
     private CharacterEmotionEffectController galleryEffects;
+    private CharacterEmotionEffectController savedEffects;
+    private RectTransform savedEffectArea;
+    private TextMeshProUGUI savedNoticeLabel;
+    private int savedFeedbackObservation = -1;
     private Sprite gallerySuccessSprite;
     private int galleryCelebratedObservation = -1;
     private int revision = -1;
     private readonly Dictionary<string, Image> seasonImages = new Dictionary<string, Image>();
     private readonly List<Sprite> actionIconSprites = new List<Sprite>();
     private AppScreenFlow.Screen screen = AppScreenFlow.Screen.Title;
-    private TextMeshProUGUI voiceChoiceLabel, voiceSettingsHint;
-    private Button voiceChoiceButton, previewVoiceButton;
+    private TextMeshProUGUI voiceChoiceLabel, voiceSettingsHint, phoneVoiceChoiceLabel, voiceAdjustmentHint, voiceComparisonHint;
+    private Button voiceChoiceButton, previewVoiceButton, refreshVoicesButton, systemVoicesButton, phoneVoiceChoiceButton, phoneVoiceButton;
+    private RectTransform geminiVoiceList, phoneVoiceControls;
+    private bool voiceListExpanded;
+    private readonly List<VoiceChoiceRow> geminiVoiceRows = new List<VoiceChoiceRow>();
+    private sealed class VoiceChoiceRow
+    {
+        public string Id;
+        public Button Preview, Select;
+        public TextMeshProUGUI SelectLabel, PreviewLabel;
+    }
+    private string voiceSettingsOpenNotice;
     private Slider pitchSlider, rateSlider;
     private TextMeshProUGUI pitchValueLabel, rateValueLabel;
     public static NatureScreens Ensure()
@@ -41,11 +56,15 @@ public class NatureScreens : MonoBehaviour
         scaler.referenceResolution = new Vector2(1080, 1920); scaler.matchWidthOrHeight = 0;
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         gameObject.AddComponent<GraphicRaycaster>();
+        pageBackdrop = NatureUiTheme.Panel("Page_Backdrop", transform, NatureUiTheme.Background, false);
+        NatureUiTheme.Stretch(pageBackdrop); pageBackdrop.GetComponent<Graphic>().raycastTarget = false;
+        pageBackdrop.gameObject.SetActive(false);
         safe = NatureUiTheme.Rect("SafeArea", transform); NatureUiTheme.Stretch(safe); safe.gameObject.AddComponent<SafeAreaLayout>();
         page = NatureUiTheme.Panel("Nature_Page", safe, NatureUiTheme.Background, false); NatureUiTheme.Stretch(page);
         CreateActionDock();
         result = NatureUiTheme.Panel("Observation_Result", safe, Color.white);
         resultHeading = NatureUiTheme.Row(result, 88);
+        resultHeading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
         resultHeading.anchorMin = new Vector2(0, 1); resultHeading.anchorMax = Vector2.one;
         resultHeading.offsetMin = new Vector2(24, -96); resultHeading.offsetMax = new Vector2(-112, -16);
         var close = NatureUiTheme.Button(result, "X", DismissResult, false);
@@ -56,6 +75,11 @@ public class NatureScreens : MonoBehaviour
         closeRect.sizeDelta = new Vector2(80, 80);
         resultContent = NatureUiTheme.Scroll(result, 104, 104, out resultScroll);
         resultContent.GetComponent<VerticalLayoutGroup>().spacing = 12;
+        // Keep the effect outside rebuilt resultContent; a revision must not destroy an active burst.
+        savedEffectArea = NatureUiTheme.Rect("Saved_Leaves", result);
+        savedEffectArea.sizeDelta = new Vector2(140,72);
+        savedEffects = savedEffectArea.gameObject.AddComponent<CharacterEmotionEffectController>();
+        savedEffects.Initialize(savedEffectArea);
         resultActions = NatureUiTheme.Row(result, 80);
         resultActions.anchorMin = Vector2.zero; resultActions.anchorMax = new Vector2(1, 0);
         resultActions.offsetMin = new Vector2(24, 12); resultActions.offsetMax = new Vector2(-24, 92);
@@ -213,6 +237,8 @@ public class NatureScreens : MonoBehaviour
         if (screen == AppScreenFlow.Screen.TeacherProfile && value != screen)
         { TTSManager.Instance?.Stop(); ExplorerPreferences.FlushVoiceSave(true); }
         screen = value;
+        pageBackdrop.gameObject.SetActive(value == AppScreenFlow.Screen.Dictionary ||
+            value == AppScreenFlow.Screen.PlantDetail || value == AppScreenFlow.Screen.TeacherProfile);
         if (value == AppScreenFlow.Screen.Title)
         {
             page.gameObject.SetActive(false); RefreshResultVisibility();
@@ -239,6 +265,16 @@ public class NatureScreens : MonoBehaviour
     {
         if (screen == AppScreenFlow.Screen.TeacherProfile) RefreshVoicePanel();
         if (screen == AppScreenFlow.Screen.Title) return;
+        if (screen == AppScreenFlow.Screen.MainExplore && resultAudioNotice != null)
+        {
+            string notice = TTSManager.Instance != null ? TTSManager.Instance.ActivityNotice : "";
+            if (resultAudioNotice.text != notice)
+            {
+                resultAudioNotice.text = notice;
+                resultAudioNotice.gameObject.SetActive(!string.IsNullOrEmpty(notice));
+                resultLayoutDirty = true;
+            }
+        }
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             if (screen == AppScreenFlow.Screen.Chat || screen == AppScreenFlow.Screen.PlantDetail) AppScreenFlow.GoBack();
@@ -251,7 +287,9 @@ public class NatureScreens : MonoBehaviour
     private void LateUpdate()
     {
         RefreshExploreLayout();
-        if (RefreshGalleryCharacter()) return;
+        bool galleryVisible = RefreshGalleryCharacter();
+        RefreshSavedEffect(); // Gallery success claims the simultaneous reward first.
+        if (galleryVisible) return;
         var presenter = CharacterARPresenter.Instance;
         var camera = Camera.main;
         bool visible = screen == AppScreenFlow.Screen.MainExplore && presenter != null && presenter.IsWorldVisible && camera != null;
@@ -275,7 +313,7 @@ public class NatureScreens : MonoBehaviour
         RefreshExploreLayout();
         Rect r=safe.rect;
         Vector2 low=RectTransformUtility.WorldToScreenPoint(null,safe.TransformPoint(new Vector3(r.xMin+24,r.yMin+exploreLayout.BubbleBottom(result.gameObject.activeSelf)+12,0)));
-        Vector2 high=RectTransformUtility.WorldToScreenPoint(null,safe.TransformPoint(new Vector3(r.xMax-24,r.yMax-165,0)));
+        Vector2 high=RectTransformUtility.WorldToScreenPoint(null,safe.TransformPoint(new Vector3(r.xMax-24,r.yMax-200,0)));
         area=Rect.MinMaxRect(low.x,low.y,high.x,high.y);
         return area.width>0&&area.height>0;
     }
@@ -313,7 +351,9 @@ public class NatureScreens : MonoBehaviour
         bool appearing = !galleryCharacter.gameObject.activeSelf;
         galleryCharacter.gameObject.SetActive(true);
         if (appearing) galleryCharacterMotion.SetBaseMotion(CharacterBaseMotion.Idle);
-        if (galleryCelebratedObservation != session.Id)
+        if(galleryCelebratedObservation!=session.Id)galleryEffects.StopEffects();
+        galleryEffects.SetLoopEffect(CharacterEffect.Celebrate);
+        if (galleryCelebratedObservation != session.Id && galleryEffects != null && galleryEffects.CanPlay)
         {
             galleryCelebratedObservation = session.Id;
             if(NatureObservationEffects.Shared.TryPlay(session.Id,CharacterEffect.Celebrate))
@@ -345,8 +385,8 @@ public class NatureScreens : MonoBehaviour
         galleryCharacterMotion = portrait.gameObject.AddComponent<CharacterMotionController>();
         galleryCharacterMotion.Initialize(portrait);
         var effectRect=NatureUiTheme.Rect("Gallery_Character_Effects",portrait);
-        effectRect.anchorMin=effectRect.anchorMax=new Vector2(.5f,1);effectRect.anchoredPosition=new Vector2(0,-24);
-        effectRect.sizeDelta=new Vector2(240,64);
+        effectRect.anchorMin=effectRect.anchorMax=new Vector2(.5f,1);effectRect.anchoredPosition=new Vector2(0,-50);
+        effectRect.sizeDelta=new Vector2(240,80);
         galleryEffects=effectRect.gameObject.AddComponent<CharacterEmotionEffectController>();galleryEffects.Initialize(effectRect);
         galleryCharacter.gameObject.SetActive(false);
     }
@@ -376,6 +416,7 @@ public class NatureScreens : MonoBehaviour
     }
     private void BuildResult()
     {
+        savedNoticeLabel = null;
         NatureUiTheme.Clear(resultHeading);
         NatureUiTheme.Clear(resultContent);
         NatureUiTheme.Clear(resultActions);
@@ -399,16 +440,17 @@ public class NatureScreens : MonoBehaviour
         headingLayout.minWidth = headingLayout.preferredWidth = 0; headingLayout.flexibleWidth = 1;
         string status = !session.Active ? AppStartupController.ExplorationNotice : NatureExplorePresentation.Status(session);
         NatureUiTheme.Text("Result_Status", resultContent, status, 28, NatureUiTheme.Muted);
+        resultAudioNotice = NatureUiTheme.Text("Result_Audio_Status", resultContent, "", 26, NatureUiTheme.Muted);
+        resultAudioNotice.gameObject.SetActive(false);
         string placement = session.CanPlace && !session.PlacementValid ? "주변 바닥을 비춘 뒤, 캐릭터가 설 자리를 눌러 주세요." : "";
         if (!string.IsNullOrEmpty(placement)) NatureUiTheme.Text("Placement_Save", resultContent, placement, 23, NatureUiTheme.Green);
         if(!string.IsNullOrEmpty(session.SaveNotice))
         {
-            var savedLabel=NatureUiTheme.Text("Save_Notice",resultContent,session.SaveNotice,25,NatureUiTheme.Green);
-            if(session.SaveState==ObservationSaveState.Saved && NatureObservationEffects.Shared.TryPlay(session.Id,CharacterEffect.Saved) && result.gameObject.activeInHierarchy)
+            savedNoticeLabel=NatureUiTheme.Text("Save_Notice",resultContent,session.SaveNotice,25,NatureUiTheme.Green);
+            if(session.SaveState==ObservationSaveState.Saved)
             {
-                var leaves=NatureUiTheme.Rect("Saved_Leaves",savedLabel.transform);leaves.anchorMin=leaves.anchorMax=new Vector2(0,.5f);
-                leaves.anchoredPosition=new Vector2(280,0);leaves.sizeDelta=new Vector2(90,42);
-                var effect=leaves.gameObject.AddComponent<CharacterEmotionEffectController>();effect.Initialize(leaves);effect.PlayOnce(CharacterEffect.Saved);
+                NatureUiTheme.Height(savedNoticeLabel,72);
+                savedNoticeLabel.alignment=TextAlignmentOptions.MidlineLeft;
             }
         }
         bool actions = session.Detail != null || (session.HasPlant && !session.DescriptionPending && session.Detail == null);
@@ -422,6 +464,30 @@ public class NatureScreens : MonoBehaviour
         reopenLabel.text = session.Active ? "결과 보기" : "촬영 안내 보기";
         resultScroll.StopMovement(); resultScroll.verticalNormalizedPosition = 1;
         resultLayoutDirty = true;
+    }
+    private void RefreshSavedEffect()
+    {
+        var session=ObservationSession.Current;
+        bool visible=screen==AppScreenFlow.Screen.MainExplore && result.gameObject.activeInHierarchy &&
+            session.SaveState==ObservationSaveState.Saved && savedNoticeLabel!=null && savedNoticeLabel.gameObject.activeInHierarchy;
+        if(visible)
+        {
+            RectTransform label=savedNoticeLabel.rectTransform;
+            Vector3 point=label.TransformPoint(new Vector3(label.rect.xMax-80,label.rect.center.y,0));
+            Vector3 viewportPoint=resultScroll.viewport.InverseTransformPoint(point);
+            Rect viewport=resultScroll.viewport.rect;
+            // The whole symbol area must fit the viewport, not just its center.
+            visible=viewportPoint.y-36>=viewport.yMin && viewportPoint.y+36<=viewport.yMax && label.rect.width>=300;
+            savedEffectArea.position=point;
+        }
+        savedEffects.SetSuppressed(!visible);
+        if(session.SaveState!=ObservationSaveState.Saved)
+        { savedEffects.StopEffects(); return; }
+        if(savedFeedbackObservation==session.Id)return;
+        // A save observed while hidden is skipped, not queued for an unrelated later reopen.
+        savedFeedbackObservation=session.Id;
+        if(visible && savedEffects.CanPlay && NatureObservationEffects.Shared.TryPlay(session.Id,CharacterEffect.Saved))
+            savedEffects.PlayOnce(CharacterEffect.Saved);
     }
     private void BuildDictionary()
     {
@@ -533,11 +599,27 @@ public class NatureScreens : MonoBehaviour
     {
         var content = PageBody("나의 탐험가");
         int count = LocalDBManager.Instance != null ? LocalDBManager.Instance.GetFilledSlotCount() : 0;
-        var hero = NatureUiTheme.Panel("Explorer_Card", content, Color.white); NatureUiTheme.Vertical(hero, 30, 22);
-        var portrait = NatureUiTheme.Rect("Explorer_Portrait", hero); NatureUiTheme.Height(portrait, 230);
-        var image = portrait.gameObject.AddComponent<Image>(); image.sprite = Resources.Load<Sprite>("Character/char_idle"); image.preserveAspect = true;
-        NatureUiTheme.Text("Explorer_Title", hero, ExplorerProgress.Title(count), 44);
-        NatureUiTheme.Text("Explorer_Intro", hero, "작은 발견이 모여 자연과 더 가까워져요.", 29, NatureUiTheme.Muted);
+        var hero = NatureUiTheme.Panel("Explorer_Card", content, Color.white); NatureUiTheme.Vertical(hero, 28, 16);
+        var heroRow = NatureUiTheme.Row(hero, 200);
+        heroRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+        var portrait = NatureUiTheme.Rect("Explorer_Portrait", heroRow);
+        var portraitLayout = portrait.gameObject.AddComponent<LayoutElement>();
+        portraitLayout.minWidth = portraitLayout.preferredWidth = 160; portraitLayout.flexibleWidth = 0;
+        var image = portrait.gameObject.AddComponent<Image>(); image.preserveAspect = true; image.raycastTarget = false;
+        Sprite original = Resources.Load<Sprite>("Character/char_idle");
+        if (original != null)
+        {
+            Rect r = original.rect;
+            var owner = portrait.gameObject.AddComponent<NaturePhotoOwner>();
+            owner.Sprite = Sprite.Create(original.texture, new Rect(r.x + r.width * .215f, r.y + r.height * .07f,
+                r.width * .63f, r.height * .875f), new Vector2(.5f,.5f), original.pixelsPerUnit);
+            image.sprite = owner.Sprite; // Only this cropped Sprite is owned; keep the Resources texture.
+        }
+        else image.color = Color.clear;
+        var intro = NatureUiTheme.Rect("Explorer_Introduction", heroRow); NatureUiTheme.Vertical(intro, 0, 14);
+        intro.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+        NatureUiTheme.Text("Explorer_Title", intro, ExplorerProgress.Title(count), 40);
+        NatureUiTheme.Text("Explorer_Intro", intro, "작은 발견이 모여 자연과 더 가까워져요.", 29, NatureUiTheme.Muted);
         DetailSection(content, $"함께 알아본 식물  {count}종", ExplorerProgress.Next(count));
         var settings = NatureUiTheme.Panel("Preferences", content, Color.white); NatureUiTheme.Vertical(settings, 28, 20);
         NatureUiTheme.Text("Settings_Title", settings, "탐험 설정", 36);
@@ -549,19 +631,78 @@ public class NatureScreens : MonoBehaviour
     }
     private void BuildVoicePreferences(Transform content)
     {
+        geminiVoiceRows.Clear();
         var panel = NatureUiTheme.Panel("Voice_Preferences",content,Color.white); NatureUiTheme.Vertical(panel,28,22);
         NatureUiTheme.Text("Title",panel,"목소리 설정",36);
-        voiceChoiceButton = NatureUiTheme.Button(panel,"목소리 선택",CycleVoice,false);
+        voiceChoiceButton = NatureUiTheme.Button(panel,"목소리 고르기",ToggleVoiceList,false);
         voiceChoiceLabel = voiceChoiceButton.GetComponentInChildren<TextMeshProUGUI>();
+        voiceComparisonHint=NatureUiTheme.Text("Cloud_Voice_Hint",panel,"",26,NatureUiTheme.Muted);
+
+        // Keep the chooser in the page's existing scroll view; opening it must not reset the page or save a voice.
+        geminiVoiceList = NatureUiTheme.Rect("Gemini_Voice_List",panel); NatureUiTheme.Vertical(geminiVoiceList,0,18);
+        foreach(var preset in GeminiSpeechPolicy.Voices)
+        {
+            string id=preset.Id;
+            var card=NatureUiTheme.Panel("Voice_"+id,geminiVoiceList,NatureUiTheme.Background); NatureUiTheme.Vertical(card,22,12);
+            NatureUiTheme.Text("Name",card,preset.Name,30);
+            NatureUiTheme.Text("Description",card,preset.Description,26,NatureUiTheme.Muted);
+            var actions=NatureUiTheme.Row(card,80);
+            var preview=NatureUiTheme.Button(actions,"미리 듣기",()=>
+            {
+                voiceSettingsOpenNotice=null;
+                var manager=TTSManager.Instance;
+                if(manager!=null && manager.IsPreviewing && manager.PreviewGeminiVoiceId==id)manager.Stop();
+                else manager?.PreviewGeminiVoice(id);
+                RefreshVoicePanel();
+            },false);
+            var select=NatureUiTheme.Button(actions,"이 목소리 선택",()=>
+            {
+                voiceSettingsOpenNotice=null;
+                TTSManager.Instance?.SelectGeminiVoice(id); RefreshVoicePanel();
+            });
+            geminiVoiceRows.Add(new VoiceChoiceRow{Id=id,Preview=preview,Select=select,
+                SelectLabel=select.GetComponentInChildren<TextMeshProUGUI>(),PreviewLabel=preview.GetComponentInChildren<TextMeshProUGUI>()});
+        }
+        phoneVoiceButton=NatureUiTheme.Button(geminiVoiceList,"휴대폰 기본 목소리 사용",()=>
+        {
+            voiceSettingsOpenNotice=null;
+            TTSManager.Instance?.UsePhoneVoice(); RefreshVoicePanel();
+        },false);
+        geminiVoiceList.gameObject.SetActive(voiceListExpanded);
+
+        phoneVoiceControls=NatureUiTheme.Rect("Phone_Voice_Controls",panel); NatureUiTheme.Vertical(phoneVoiceControls,0,18);
+        phoneVoiceChoiceButton=NatureUiTheme.Button(phoneVoiceControls,"휴대폰 목소리 선택",CycleVoice,false);
+        phoneVoiceChoiceLabel=phoneVoiceChoiceButton.GetComponentInChildren<TextMeshProUGUI>();
+        var voiceActions = NatureUiTheme.Row(phoneVoiceControls, 80);
+        refreshVoicesButton = NatureUiTheme.Button(voiceActions,"목소리 다시 찾기",()=>
+        {
+            voiceSettingsOpenNotice=null;
+            TTSManager.Instance?.RefreshVoiceOptions(); RefreshVoicePanel();
+        },false);
+        systemVoicesButton = NatureUiTheme.Button(voiceActions,"휴대폰 음성 설정",()=>
+        {
+            voiceSettingsOpenNotice=TTSManager.Instance!=null && TTSManager.Instance.OpenSystemVoiceSettings()
+                ? null : "음성 설정을 열지 못했어요. 휴대폰 설정에서 음성 출력을 찾아 주세요.";
+            RefreshVoicePanel();
+        },false);
         pitchSlider=VoiceSlider(panel,"높낮이", "낮게", "높게", .8f,1.4f,ExplorerPreferences.VoicePitch,v=>ExplorerPreferences.VoicePitch=v);
         rateSlider=VoiceSlider(panel,"읽는 속도", "천천히", "빠르게", .7f,1.2f,ExplorerPreferences.VoiceRate,v=>ExplorerPreferences.VoiceRate=v);
+        voiceAdjustmentHint=NatureUiTheme.Text("Voice_Adjustment_Hint",panel,"",26,NatureUiTheme.Muted);
         previewVoiceButton = NatureUiTheme.Button(panel,"미리 듣기",()=>TTSManager.Instance?.TogglePreview());
         NatureUiTheme.Button(panel,"목소리 설정 초기화",()=>
         {
-            TTSManager.Instance?.Stop(); ExplorerPreferences.ResetVoiceOptions();
-            TTSManager.Instance?.ApplyVoicePreferences(); Show(screen);
+            voiceSettingsOpenNotice=null;
+            TTSManager.Instance?.ResetSpeechVoice(); RefreshVoicePanel();
         },false);
         voiceSettingsHint = NatureUiTheme.Text("Voice_Settings_Hint",panel,"",26,NatureUiTheme.Muted);
+        RefreshVoicePanel();
+    }
+
+    private void ToggleVoiceList()
+    {
+        voiceListExpanded=!voiceListExpanded;
+        if(!voiceListExpanded && TTSManager.Instance!=null && TTSManager.Instance.IsPreviewing)TTSManager.Instance.Stop();
+        if(geminiVoiceList!=null)geminiVoiceList.gameObject.SetActive(voiceListExpanded);
         RefreshVoicePanel();
     }
 
@@ -575,9 +716,15 @@ public class NatureScreens : MonoBehaviour
         var rect=NatureUiTheme.Rect("Touch_Area",row);
         rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=new Vector2(24,38);rect.offsetMax=new Vector2(-24,-48);
         var hit=rect.gameObject.AddComponent<Image>(); hit.color=new Color(1,1,1,.001f);
-        var track=NatureUiTheme.Panel("Track",rect,NatureUiTheme.Pale,false);NatureUiTheme.Stretch(track,0,28,0,28);
+        var track=NatureUiTheme.Panel("Track",rect,NatureUiTheme.Pale,false);
+        track.anchorMin=new Vector2(0,.5f);track.anchorMax=new Vector2(1,.5f);track.sizeDelta=new Vector2(0,14);
+        track.GetComponent<Graphic>().raycastTarget=false;
         var fill=NatureUiTheme.Panel("Fill",track,NatureUiTheme.Green,false);NatureUiTheme.Stretch(fill);
-        var thumb=NatureUiTheme.Panel("Thumb",rect,NatureUiTheme.Green);thumb.sizeDelta=new Vector2(54,54);
+        fill.GetComponent<Graphic>().raycastTarget=false;
+        var handleArea=NatureUiTheme.Rect("HandleSlideArea",rect);
+        handleArea.anchorMin=new Vector2(0,.5f);handleArea.anchorMax=new Vector2(1,.5f);
+        handleArea.sizeDelta=new Vector2(0,54);
+        var thumb=NatureUiTheme.Panel("Thumb",handleArea,NatureUiTheme.Green);thumb.sizeDelta=new Vector2(54,0);
         var slider=rect.gameObject.AddComponent<Slider>();slider.minValue=min;slider.maxValue=max;
         slider.fillRect=fill;slider.handleRect=thumb;slider.targetGraphic=thumb.GetComponent<Graphic>();
         slider.direction=Slider.Direction.LeftToRight;slider.SetValueWithoutNotify(value);
@@ -594,7 +741,7 @@ public class NatureScreens : MonoBehaviour
 
     private void CycleVoice()
     {
-        var manager=TTSManager.Instance;if(manager==null || !manager.CanPreview || manager.VoiceOptions.Count==0)return;
+        var manager=TTSManager.Instance;if(manager==null || manager.UsesGeminiVoice || !manager.CanPreview || manager.VoiceOptions.Count==0)return;
         manager.Stop();int current=-1;
         for(int i=0;i<manager.VoiceOptions.Count;i++)if(manager.VoiceOptions[i].Id==ExplorerPreferences.VoiceId)current=i;
         int next=(current+2)%(manager.VoiceOptions.Count+1)-1;
@@ -605,16 +752,42 @@ public class NatureScreens : MonoBehaviour
     private void RefreshVoicePanel()
     {
         if(voiceChoiceLabel==null || voiceSettingsHint==null || previewVoiceButton==null)return;
-        var manager=TTSManager.Instance;string name="기본 목소리";
+        var manager=TTSManager.Instance;string name="휴대폰 기본 목소리";
+        bool cloud=manager!=null?manager.UsesGeminiVoice:ExplorerPreferences.UseCloudVoice;
+        string selected=manager!=null?manager.SelectedGeminiVoiceId:ExplorerPreferences.CloudVoiceId;
+        if(cloud)foreach(var preset in GeminiSpeechPolicy.Voices)if(preset.Id==selected){name=preset.Name;break;}
+        voiceChoiceLabel.text=name+(voiceListExpanded?" · 목록 닫기":" · 목소리 고르기");
+        voiceComparisonHint.text=cloud?"새 답변을 읽을 때 인터넷이 필요해요. 미리 듣기는 저장된 예문이에요.":"휴대폰 목소리를 사용 중이에요. 목소리 고르기에서 선생님 목소리도 들어 볼 수 있어요.";
+        voiceChoiceButton.interactable=manager!=null;
+        if(phoneVoiceControls!=null)phoneVoiceControls.gameObject.SetActive(!cloud);
+        if(phoneVoiceButton!=null)
+        {
+            phoneVoiceButton.interactable=manager!=null && cloud;
+            phoneVoiceButton.GetComponentInChildren<TextMeshProUGUI>().text=cloud?"휴대폰 기본 목소리 사용":"휴대폰 목소리 사용 중";
+        }
+        foreach(var row in geminiVoiceRows)
+        {
+            bool chosen=cloud && row.Id==selected;
+            row.Preview.interactable=manager!=null;
+            row.PreviewLabel.text=manager!=null && manager.IsPreviewing && manager.PreviewGeminiVoiceId==row.Id?"듣기 멈춤":"미리 듣기";
+            row.Select.interactable=manager!=null && !chosen;
+            row.SelectLabel.text=chosen?"선택됨":"이 목소리 선택";
+        }
         if(pitchSlider!=null){pitchSlider.SetValueWithoutNotify(ExplorerPreferences.VoicePitch);pitchValueLabel.text="높낮이  "+ExplorerPreferences.VoicePitch.ToString("0.0");}
         if(rateSlider!=null){rateSlider.SetValueWithoutNotify(ExplorerPreferences.VoiceRate);rateValueLabel.text="읽는 속도  "+ExplorerPreferences.VoiceRate.ToString("0.0");}
+        string phoneName="휴대폰 기본 목소리";
         if(manager!=null)for(int i=0;i<manager.VoiceOptions.Count;i++)
-            if(manager.VoiceOptions[i].Id==ExplorerPreferences.VoiceId)name="목소리 "+(i+1)+(manager.VoiceOptions[i].Network?" · 인터넷 필요":"");
-        voiceChoiceLabel.text=name+"  ›";
-        voiceChoiceButton.interactable=manager!=null && manager.CanPreview && manager.VoiceOptions.Count>0;
+            if(manager.VoiceOptions[i].Id==ExplorerPreferences.VoiceId)phoneName="한국어 목소리 "+(i+1)+(manager.VoiceOptions[i].Network?" · 인터넷 필요":"");
+        bool selectable=manager!=null && manager.CanPreview && manager.VoiceOptions.Count>0;
+        if(phoneVoiceChoiceLabel!=null)phoneVoiceChoiceLabel.text=selectable?phoneName+"  ›":phoneName;
+        if(phoneVoiceChoiceButton!=null)phoneVoiceChoiceButton.interactable=!cloud && selectable;
         previewVoiceButton.interactable=manager!=null && manager.CanPreview;
-        previewVoiceButton.GetComponentInChildren<TextMeshProUGUI>().text=manager!=null && manager.IsPreviewing?"듣기 멈춤":"미리 듣기";
-        voiceSettingsHint.text=manager!=null?manager.VoiceNotice:"음성을 준비하고 있어요…";
+        refreshVoicesButton.interactable=manager!=null && manager.CanRefreshVoices;
+        systemVoicesButton.interactable=Application.platform==RuntimePlatform.Android && !Application.isEditor;
+        bool previewActive=manager!=null && manager.IsPreviewing;
+        previewVoiceButton.GetComponentInChildren<TextMeshProUGUI>().text=previewActive?"듣기 멈춤":"선택한 목소리 미리 듣기";
+        voiceAdjustmentHint.text=cloud?"미리 듣기는 원래 음색 예문이에요. 높낮이·속도는 새 답변을 읽을 때 반영돼요. 느낌은 목소리마다 조금 달라요.":"높낮이와 속도는 휴대폰 목소리에 적용돼요.";
+        voiceSettingsHint.text=voiceSettingsOpenNotice ?? (manager!=null?manager.SpeechStatus:"음성을 준비하고 있어요…");
     }
 
     private void OnDestroy()

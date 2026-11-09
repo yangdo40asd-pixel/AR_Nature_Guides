@@ -267,7 +267,8 @@ public class CharacterChatController : MonoBehaviour
         }
         contextPhotoRoot.gameObject.SetActive(photo != null && photo.Length > 0);
         contextTitle.rectTransform.offsetMax = new Vector2(photo != null ? -210 : -40, -156);
-        activityLabel.text = listening ? "듣고 있어요. 음성 버튼을 다시 누르면 취소돼요." : pending ? "답변을 준비하고 있어요…" : "";
+        activityLabel.text = listening ? "듣고 있어요. 음성 버튼을 다시 누르면 취소돼요." : pending ? "답변을 준비하고 있어요…" :
+            TTSManager.Instance != null ? TTSManager.Instance.ActivityNotice : "";
         sendButton.interactable = !pending && !listening;
         micButton.interactable = !pending;
         inputField.interactable = !pending && !listening;
@@ -372,8 +373,8 @@ public class CharacterChatController : MonoBehaviour
         go.transform.SetParent(thumbnailRect, false);
         RectTransform rect = go.GetComponent<RectTransform>();
         rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
-        rect.sizeDelta = new Vector2(144f, 44f);
-        rect.anchoredPosition = new Vector2(0,-18);
+        rect.sizeDelta = new Vector2(144f, 64f);
+        rect.anchoredPosition = new Vector2(0,-38);
         effectController = go.GetComponent<CharacterEmotionEffectController>();
         effectController.Initialize(rect);
     }
@@ -395,11 +396,11 @@ public class CharacterChatController : MonoBehaviour
     private void PlayEffectForReaction(CharacterReaction reaction)
     {
         EnsureEffectController();
-        if(!IsChatbotOpen)return;
+        if(!IsChatbotOpen || effectController == null || !effectController.CanPlay)return;
         if (reaction == CharacterReaction.Celebrate && ObservationSession.Current.HasPlant &&
-            NatureObservationEffects.Shared.TryPlay(ObservationSession.Current.Id,CharacterEffect.Celebrate)) effectController?.PlayOnce(CharacterEffect.Celebrate);
+            NatureObservationEffects.Shared.TryPlay(ObservationSession.Current.Id,CharacterEffect.Celebrate,effectController.CanPlay)) effectController.PlayOnce(CharacterEffect.Celebrate);
         if(reaction==CharacterReaction.FailShake&&ObservationSession.Current.Outcome==ObservationOutcome.NotFound&&
-            NatureObservationEffects.Shared.TryPlay(ObservationSession.Current.Id,CharacterEffect.NotFound))effectController?.PlayOnce(CharacterEffect.NotFound);
+            NatureObservationEffects.Shared.TryPlay(ObservationSession.Current.Id,CharacterEffect.NotFound,effectController.CanPlay))effectController.PlayOnce(CharacterEffect.NotFound);
         if (reaction == CharacterReaction.Encourage) effectController?.PlayOnce(CharacterEffect.Encourage);
     }
 

@@ -80,8 +80,9 @@ public class ARPlacementController : MonoBehaviour
         presenter.SetWorldRole(role);
         if (shownRole != session.Role)
         {
-            presenter.PlayWorldReaction(role == CharacterDirector.CrewRole.Sprout ? CharacterReaction.Celebrate : CharacterReaction.FailShake);
-            shownRole = session.Role;
+            if (presenter.PlayWorldReaction(role == CharacterDirector.CrewRole.Sprout ? CharacterReaction.Celebrate : CharacterReaction.FailShake,
+                placementResult: true))
+                shownRole = session.Role;
         }
     }
     private void Update()

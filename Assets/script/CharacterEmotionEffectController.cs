@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>썸네일/월드 Canvas 공용. 도형 5개를 재사용하며 상태와 1회 효과를 구분한다.</summary>
+/// <summary>도형 5개 재사용. 상태·일회성 반응과 촬영 결과의 반복 효과를 구분한다.</summary>
 public class CharacterEmotionEffectController : MonoBehaviour
 {
     private readonly CharacterEffectGraphic[] symbols = new CharacterEffectGraphic[5];
@@ -8,7 +8,9 @@ public class CharacterEmotionEffectController : MonoBehaviour
     private readonly NatureEffectTimeline timeline = new NatureEffectTimeline();
     private bool suppressed;
 
-    public CharacterEffect ActiveEffect => suppressed ? CharacterEffect.None : timeline.Active;
+    public bool CanPlay => isActiveAndEnabled && !suppressed && area != null && area.gameObject.activeInHierarchy &&
+        area.rect.width >= 16 && area.rect.height >= 16 && NatureEffectPolicy.SymbolSize(area.rect.width, area.rect.height) > 0;
+    public CharacterEffect ActiveEffect => CanPlay ? timeline.Active : CharacterEffect.None;
     public int ElementCount { get; private set; }
 
     public void Initialize(RectTransform target)
@@ -37,7 +39,14 @@ public class CharacterEmotionEffectController : MonoBehaviour
 
     public void PlayOnce(CharacterEffect effect)
     {
+        if (!CanPlay) return;
         timeline.Play(effect);
+        Render();
+    }
+
+    public void SetLoopEffect(CharacterEffect effect)
+    {
+        timeline.SetLoop(CanPlay ? effect : CharacterEffect.None);
         Render();
     }
 
@@ -73,9 +82,9 @@ public class CharacterEmotionEffectController : MonoBehaviour
             if (!visible) continue;
             graphic.Symbol=(CharacterEffectGraphic.Shape)frame.Shape;
             Color tint=effect==CharacterEffect.Listening?new Color(.2f,.55f,.95f):effect==CharacterEffect.Celebrate?new Color(1,.74f,.15f):
-                effect==CharacterEffect.NotFound?new Color(.67f,.48f,.24f):new Color(.25f,.65f,.4f);
+                effect==CharacterEffect.NotFound?new Color(1f,.918f,.639f):new Color(.25f,.65f,.4f);
             tint.a=frame.Alpha;
-            float size=Mathf.Clamp(area.rect.width*.085f,10,22);
+            float size=NatureEffectPolicy.SymbolSize(area.rect.width,area.rect.height);
             graphic.rectTransform.sizeDelta=Vector2.one*size;
             graphic.rectTransform.anchoredPosition=new Vector2(frame.X,frame.Y);
             graphic.rectTransform.localScale=Vector3.one*frame.Scale;

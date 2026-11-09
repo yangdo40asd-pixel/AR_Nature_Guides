@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 // No Unity process or native Unity API is executed. Policy tests use linked production sources.
 // Source contracts inspect the real method bodies; they do NOT prove runtime/UI behavior.
 string root = Path.GetFullPath(args.Length > 0 ? args[0] : ".");
+if (args.Contains("--probe-gemini-tts")) { await GeminiSpeechProbe.Run(root); return; }
 int policyCount = 0, sourceCount = 0;
 void Check(bool ok, string name, bool source = false)
 {
@@ -70,7 +71,8 @@ Check(Method("CharacterChatController", "SubmitUserQuestion").Contains("director
 Check(Method("GeminiManager", "SendTeacherConversationPost").Contains("request.timeout = 20"), "teacher request has deadline", true);
 Check(Method("STTManager", "Update").Contains("listeningDeadline") && Method("TTSManager", "Update").Contains("speechDeadline"), "voice watchdogs terminate stalled sessions", true);
 Check(!Method("YOLOVisualizer", "UpdateARVisuals").Contains("GetCameraFallbackPose") && Method("YOLOVisualizer", "Update").Contains("Clear2DBoxes"), "no invented AR depth or lingering live-camera boxes", true);
-Check(Method("YOLOVisualizer", "Spawn2DScreenBox").Contains("texture.width * fit / Screen.width"), "gallery boxes account for fitted image bounds", true);
+Check(Method("YOLOVisualizer", "Spawn2DScreenBox").Contains("NatureDetectionPolicy.TryProject") &&
+    Method("YOLOVisualizer", "TryGetPhotoBounds").Contains("TryGetPreviewScreenRect(out photo)"), "gallery boxes share the actual fitted photo bounds", true);
 Check(Method("GeminiManager", "SearchAndLoadSeasonImage").Split("generation != seasonImageGeneration").Length == 4, "all three seasonal-image async boundaries are guarded", true);
 Check(Method("AppScreenFlow", "ClosePlantInfoCard").Contains("GoBack") && Method("AppScreenFlow", "GoBack").Contains("CancelPendingConversationRequests"), "closing detail uses return path and cancels when leaving saved observation", true);
 Console.WriteLine($"RESULT: {policyCount} production policy tests + {sourceCount} static source contracts passed. Unity/device tests NOT run.");
@@ -83,3 +85,5 @@ ChatChecks.Run(root);
 VoiceChecks.Run(root);
 EffectChecks.Run(root);
 IntegrationChecks.Run(root);
+DetectionChecks.Run(root);
+GeminiSpeechChecks.Run(root);

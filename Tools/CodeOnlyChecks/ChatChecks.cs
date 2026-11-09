@@ -44,7 +44,15 @@ internal static class ChatChecks
         Check(NatureChatPolicy.Classify("왜?",false)==NatureChatIntent.Clarify && NatureChatPolicy.Classify("왜?",true)==NatureChatIntent.Deepen, "unbound references clarify; bound references deepen");
         Check(NatureChatPolicy.Classify("광합성 원리를 자세히",false)==NatureChatIntent.Deepen && NatureChatPolicy.Classify("솜털을 찾았어",true)==NatureChatIntent.Observe, "specific depth and observation intents");
         string instructions=NatureChatPolicy.Instructions(c,"광합성 원리를 자세히");
-        Check(instructions.Contains("문장 수를 일률적으로 제한") && instructions.Contains("종은 확인되지") && instructions.Contains("원리"), "depth preserves unknown identity");
+        Check(instructions.Contains("200~320자") && instructions.Contains("종은 확인되지") && instructions.Contains("원리"), "bounded depth preserves unknown identity");
+        foreach (string question in new[] { "식물은 왜 꽃을 피우는 거야?", "씨앗은 어떻게 퍼져?", "꽃에 향기가 나는 이유는?" })
+            Check(NatureChatPolicy.Classify(question, true) == NatureChatIntent.Explain, "ordinary why/how stays concise");
+        foreach (string question in new[] { "쉽게 설명해 줘", "너무 어려워", "짧게 다시 알려줘" })
+            Check(NatureChatPolicy.Classify(question, true) == NatureChatIntent.Simplify && NatureChatPolicy.Instructions(c, question).Contains("1~2문장"), "simplification is not expansion");
+        Check(NatureChatPolicy.Instructions(c,"씨앗은 어떻게 퍼져?").Contains("100~180자") && !NatureChatPolicy.Instructions(c,"씨앗은 어떻게 퍼져?").Contains("200~320자"), "ordinary response budget");
+        Check(NatureChatPolicy.Classify("씨앗이 퍼지는 과정을 예시로 알려줘",false)==NatureChatIntent.Deepen, "explicit process/example depth on first question");
+        Check(NatureChatPolicy.Classify("광합성 원리를 쉽게 자세히 알려줘",true)==NatureChatIntent.Deepen &&
+            NatureChatPolicy.Classify("광합성 원리를 짧게 알려줘",true)==NatureChatIntent.Simplify,"easy vocabulary does not cancel explicit depth; explicit brevity still wins");
         var history=new List<GeminiChatMessage>{new("model","잘린 답"),new("user","왜 하얘?"),new("model","씨앗이야\n\"솜털\""),new("user","더 자세히")};
         string h=NatureChatPolicy.HistoryJson(history,"더 자세히");
         using(var doc=System.Text.Json.JsonDocument.Parse("["+h+"{\"role\":\"user\",\"parts\":[{\"text\":\"현재 질문\"}]}]"))
@@ -56,6 +64,7 @@ internal static class ChatChecks
         using(var doc=System.Text.Json.JsonDocument.Parse("["+h+"{\"role\":\"user\",\"parts\":[]} ]"))Check(doc.RootElement.GetArrayLength()<=9,"bounded history");
         string gemini=File.ReadAllText(Path.Combine(root,"Assets/script/GeminiManager.cs"));
         string director=File.ReadAllText(Path.Combine(root,"Assets/script/CharacterDirector.cs"));
+        Check(gemini.Split("NatureChatPolicy.Instructions(").Length==3 && source.Contains("text.enableAutoSizing = false") && source.Contains("text.paragraphSpacing = 14"),"both request paths use budget without shrinking or truncating text");
         Check(gemini.Split("BuildConversationHistoryJson(userQuestion)").Length==3 && !gemini.Contains("AddGeminiAssistantMessage") && director.Contains("AddGeminiAssistantMessage(LastDialogue)"),"both API paths share history; answer recorded once centrally");
         c.Synchronize(7,ObservationSource.Saved,ObservationOutcome.Recognized,"장미");
         Check(NatureChatPolicy.Greeting(c).Contains("도감") && NatureChatPolicy.Suggestions(c)[0].Question.Contains("장미"),"saved entry greeting and selected plant suggestion");
@@ -67,6 +76,19 @@ internal static class ChatChecks
         c.Synchronize(9,ObservationSource.General,ObservationOutcome.Empty,null);c.RecordAnswer("식물은 햇빛으로 광합성을 해.");
         Check(NatureChatPolicy.Suggestions(c)[1].Question.Contains("밤"),"general chat topic suggestions");
         Check(source.Contains("button.interactable = !pending && !listening") && source.Contains("SubmitUserQuestion(recommendations[slot].Question, QuestionSource.QuickButton)"),"recommendations use common gate and locks");
+        string typography=File.ReadAllText(Path.Combine(root,"Assets/TextMesh Pro/Resources/TMP Settings.asset"));
+        Check(typography.Contains("m_UseModernHangulLineBreakingRules: 1") &&
+            source.Contains("NatureChatLayout.BodySize") && !source.Contains("<nobr>") &&
+            File.ReadAllText(Path.Combine(root,"Assets/script/NatureUiTheme.cs")).Contains("tmp.richText = false"),
+            "source: native Korean word wrapping enabled without rewriting child text, shrinking font or interpreting markup");
+        string tmpFolder=Directory.EnumerateDirectories(Path.Combine(root,"Library/PackageCache"),"com.unity.ugui@*")
+            .Select(p=>Path.Combine(p,"Runtime/TMP")).First(Directory.Exists);
+        string mesh=File.ReadAllText(Path.Combine(tmpFolder,"TextMeshProUGUI.cs"));
+        string measure=File.ReadAllText(Path.Combine(tmpFolder,"TMP_Text.cs"));
+        Check(mesh.Contains("TMP_Settings.useModernHangulLineBreakingRules == false") &&
+            measure.Contains("TMP_Settings.useModernHangulLineBreakingRules == false") &&
+            mesh.Contains("else if (isFirstWordOfLine)") && measure.Contains("else if (isFirstWordOfLine)"),
+            "dependency source: preferred size and mesh share Korean policy and retain first-word character fallback for oversized unspaced input");
         Console.WriteLine($"CHAT RESULT: {count} production policy/source checks passed. No Unity/API/device execution.");
     }
 }

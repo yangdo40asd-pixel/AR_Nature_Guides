@@ -123,6 +123,51 @@ internal static class ExploreUiChecks
         Check(NatureCharacterLayout.Scale(float.NaN,60,1)==0,"invalid world scale input rejected");
         Check(NatureCharacterLayout.Place(50,20,150,250,0,300,1080,1700,out float cx,out float cy)&&cx>=75&&cy==300,"visual canvas clears dock/card and side bounds");
         Check(!NatureCharacterLayout.Place(50,20,150,250,0,300,1080,400,out _,out _),"insufficient character area hides safely");
+        foreach (var reaction in Enum.GetValues<CharacterReaction>().Where(value => value != CharacterReaction.None))
+        {
+            float duration = NatureWorldReaction.Duration(reaction);
+            for (int i = 0; i <= 120; i++)
+            {
+                var pose = NatureWorldReaction.Sample(reaction, duration * i / 120);
+                double radians = pose.Degrees * Math.PI / 180;
+                double cosine = Math.Cos(radians), sine = Math.Sin(radians);
+                foreach (float cornerX in new[] { -NatureWorldReaction.PortraitWidth / 2, NatureWorldReaction.PortraitWidth / 2 })
+                foreach (float cornerY in new[] { 0f, NatureWorldReaction.PortraitHeight })
+                {
+                    double x = pose.X + cornerX * pose.ScaleX * cosine - cornerY * pose.ScaleY * sine;
+                    double y = pose.Y + cornerX * pose.ScaleX * sine + cornerY * pose.ScaleY * cosine;
+                    if (!double.IsFinite(x) || !double.IsFinite(y) || Math.Abs(x) > NatureWorldReaction.ReservedWidth / 2 + .001 ||
+                        y < -NatureWorldReaction.ReservedBelow - .001 || y > NatureWorldReaction.ReservedTop + .001)
+                        throw new InvalidOperationException($"world reaction {reaction} exceeds its screen envelope at sample {i}");
+                }
+            }
+            var settled = NatureWorldReaction.Sample(reaction, duration);
+            Check(Math.Abs(settled.X) < .001 && Math.Abs(settled.Y) < .001 && Math.Abs(settled.Degrees) < .001 &&
+                Math.Abs(settled.ScaleX - 1) < .001 && Math.Abs(settled.ScaleY - 1) < .001,
+                "world motion stays within its rotated portrait bounds and settles: " + reaction);
+        }
+        var intro = NatureWorldReaction.Sample(CharacterReaction.Appear, 0);
+        Check(intro.ScaleX > 0 && intro.ScaleX < 1 && intro.ScaleY > 0 && intro.ScaleY < 1,
+            "world appearance starts smaller and grows to neutral");
+        Check(NatureWorldReaction.Sample(CharacterReaction.Celebrate, .26f).Y >
+            NatureWorldReaction.Sample(CharacterReaction.Celebrate, .61f).Y &&
+            NatureWorldReaction.Sample(CharacterReaction.Celebrate, .61f).Y > 0 &&
+            Math.Abs(NatureWorldReaction.Sample(CharacterReaction.Celebrate, NatureWorldReaction.EffectCue(CharacterReaction.Celebrate) + .1f).Y) < .001,
+            "world success has two distinct hops and the first star coincides with landing");
+        var searchFirst = NatureWorldReaction.Sample(CharacterReaction.FailShake, NatureWorldReaction.EffectCue(CharacterReaction.FailShake));
+        var searchOther = NatureWorldReaction.Sample(CharacterReaction.FailShake, .59f);
+        Check(searchFirst.Degrees > 0 && searchFirst.X < 0 && searchOther.Degrees < 0 && searchOther.X > 0 &&
+            NatureWorldReaction.Sample(CharacterReaction.FailShake, .89f).Y < 0,
+            "world failure raises the question on the first lean, then looks back and nods");
+        float worldWidth = NatureWorldReaction.ReservedWidth;
+        float worldHeight = NatureWorldReaction.ReservedTop + NatureWorldReaction.ReservedBelow;
+        foreach (float startX in new[] { 0f, 1080f })
+        {
+            bool fits = NatureCharacterLayout.Place(startX, 20 - NatureWorldReaction.ReservedBelow,
+                worldWidth, worldHeight, 0, 300, 1080, 1700, out float x, out float bottom);
+            Check(fits && x - worldWidth / 2 >= 0 && x + worldWidth / 2 <= 1080 && bottom >= 300 &&
+                bottom + worldHeight <= 1700, "peak world motion envelope clears card and screen edge: " + startX);
+        }
         session.Begin(ObservationSource.Camera);session.Reject();
         Check(NatureExplorePresentation.Status(session)!=session.Bubble&&NatureExplorePresentation.Status(session).Contains("촬영"),"not-found card guides action without duplicate dialogue");
         session.Begin(ObservationSource.Camera);session.Detect("장미",1);session.Fail("설명 연결 실패");
@@ -130,8 +175,32 @@ internal static class ExploreUiChecks
         string resultBody=Method("NatureScreens","BuildResult");
         Check(!resultBody.Contains("\"질문하기\"")&&resultBody.Contains("\"설명 재시도\"")&&resultBody.Contains("session.HasPlant && photo"),"single dock question, retry retained, no irrelevant failed-photo thumbnail");
         Check(Method("NatureScreens","Awake").Contains("new Vector2(-24, 92)")&&resultBody.Contains("actions ? 104 : 16"),"footer reserves full minimum button height without overflow");
-        Check(Method("CharacterARPresenter","LateUpdate").Contains("worldCanvas.transform.position=camera.ScreenToWorldPoint")&&
-            !Method("CharacterARPresenter","LateUpdate").Contains("worldRoot.transform.position="),"visual offset preserves world anchor");
+        string Compact(string body) => string.Concat(body.Where(c => !char.IsWhiteSpace(c)));
+        string worldLayout = Compact(Method("CharacterARPresenter", "LateUpdate"));
+        Check(worldLayout.Contains("worldCanvas.transform.position=camera.ScreenToWorldPoint") &&
+            worldLayout.Contains("worldRoot.transform.position") &&
+            !worldLayout.Contains("WorldToScreenPoint(worldCanvas.transform.position)") &&
+            !worldLayout.Contains("worldRoot.transform.position="), "source: visual clamping reprojects from a fresh world baseline and preserves its anchor");
+        Check(worldLayout.Contains("NatureWorldReaction.ReservedWidth") && worldLayout.Contains("NatureWorldReaction.ReservedTop") &&
+            worldLayout.Contains("NatureWorldReaction.ReservedBelow"), "source: world placement reserves the full motion envelope");
+        Check(Compact(Method("CharacterARPresenter", "EnsureWorldVisuals")).Contains("portraitObject.AddComponent<CharacterWorldMotionController>()") &&
+            Compact(Method("CharacterARPresenter", "BeginObservation")).Contains("worldMotion.PrepareAppearance()"),
+            "source: staged arrival animates the portrait independently of its canvas");
+        string worldReaction = Compact(Method("CharacterWorldMotionController", "TryPlayReaction"));
+        Check(worldReaction.Contains("reaction!=CharacterReaction.None") && worldReaction.Contains("returnfalse;") &&
+            Compact(Method("ARPlacementController", "RefreshRole")).Contains("if(presenter.PlayWorldReaction("),
+            "source: occupied reaction lane defers the placement outcome before recording it");
+        string awake=Method("NatureScreens","Awake"), show=Method("NatureScreens","Show"), slider=Method("NatureScreens","VoiceSlider");
+        Check(awake.Contains("\"Page_Backdrop\", transform") &&
+            awake.Contains("pageBackdrop.GetComponent<Graphic>().raycastTarget = false") && show.Contains("pageBackdrop.gameObject.SetActive"),
+            "source: full-screen noninteractive page backdrop independent from safe content");
+        Check(awake.Contains("resultHeading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false") &&
+            resultBody.Contains("headingLayout.flexibleWidth = 1") && resultBody.Contains("layout.flexibleWidth = 0"),
+            "source: fixed result thumbnail and flexible title do not compete for surplus width");
+        Check(slider.Contains("\"Thumb\",handleArea") && slider.Contains("handleArea.sizeDelta=new Vector2(0,54)") &&
+            slider.Contains("thumb.sizeDelta=new Vector2(54,0)"),"source: slider cross-axis anchors add zero height to fixed 54-unit handle area");
+        Check(Method("NatureScreens","BuildProfile").Contains("owner.Sprite = Sprite.Create") &&
+            Method("NatureScreens","BuildProfile").Contains("portraitLayout.flexibleWidth = 0"),"source: compact profile owns crop sprite without owning Resources texture");
         Console.WriteLine($"EXPLORE UI RESULT: {count} checks passed. Unity rendering/touch NOT executed.");
     }
 }

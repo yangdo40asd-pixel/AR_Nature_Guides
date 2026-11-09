@@ -11,17 +11,6 @@ public enum CharacterBaseMotion
     Speaking
 }
 
-public enum CharacterReaction
-{
-    None,
-    Appear,
-    Wave,
-    Nod,
-    Celebrate,
-    Encourage,
-    FailShake
-}
-
 /// <summary>
 /// Week 6: 캐릭터 썸네일(120x140) 전용 절차적 애니메이션 및 트윈 컨트롤러.
 /// 기본 반복 루프(Base Motion)와 일회성 반응(One-shot Reaction)의 책임을 분리하고,

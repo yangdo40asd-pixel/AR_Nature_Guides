@@ -81,7 +81,7 @@ public sealed class ObservationSession
 }
 
 public enum NatureChatEntry { General, Analyzing, Candidate, Recognized, Saved, NotFound, Error }
-public enum NatureChatIntent { Explain, Deepen, Observe, Clarify }
+public enum NatureChatIntent { Explain, Deepen, Observe, Clarify, Simplify }
 
 public sealed class GeminiChatMessage
 {
@@ -154,24 +154,29 @@ public static class NatureChatPolicy
     public static NatureChatIntent Classify(string question, bool hasPreviousAnswer)
     {
         string q = (question ?? "").Trim().Replace(" ", "").TrimEnd('?', '!', '.', '？');
-        bool reference = q == "왜" || q == "왜그래" || q == "왜그런거야" || q == "더자세히" || q == "더알려줘" || q == "쉽게설명해줘";
+        bool explicitDepth = q.Contains("자세히") || q.Contains("원리") || q.Contains("더알려") || q.Contains("예시") || q.Contains("과정");
+        bool simplify = q.Contains("어려워") || q.Contains("짧게") || q.Contains("간단히") || (q.Contains("쉽게") && !explicitDepth);
+        if (simplify) return NatureChatIntent.Simplify;
+        bool reference = q == "왜" || q == "왜그래" || q == "왜그런거야" || q == "더자세히" || q == "더알려줘";
         if (reference) return hasPreviousAnswer ? NatureChatIntent.Deepen : NatureChatIntent.Clarify;
         if (q.Contains("관찰") || q.Contains("찾았어") || q.Contains("안보여") || q.Contains("비교")) return NatureChatIntent.Observe;
-        if (q.Contains("자세히") || q.Contains("원리") || q.Contains("어떻게") || q.Contains("이유")) return NatureChatIntent.Deepen;
+        if (explicitDepth) return NatureChatIntent.Deepen;
         return NatureChatIntent.Explain;
     }
 
     public static string Instructions(NatureChatSession context, string question)
     {
         var intent = Classify(question, context != null && context.LastAnswer != null);
-        string rule = "아이의 질문에 대한 답부터 말하고 핵심과 이유를 쉬운 짧은 문단으로 설명해. 문장 수를 일률적으로 제한하거나 설명을 일부러 잘라 여러 번 누르게 하지 마. " +
-            "자세한 질문은 첫 답변부터 충분히 설명하고, 새 용어는 바로 쉬운 말로 풀어줘. 인사·발견 축하·이미 했던 설명을 반복하지 마. " +
-            "질문에 맞는 깊이는 전체 문맥으로 판단해. 선택한 식물과 다른 자연 주제 질문에도 답하되 선택 식물을 임의로 바꾸지 마. " +
+        string rule = "초등학생이 큰 글자로 읽는 답변이야. 답부터 말하고 쉬운 이유를 하나 덧붙여. " +
+            "기본 답변은 2~3문장, 약 100~180자를 목표로 하고 새로운 개념을 한꺼번에 늘어놓지 마. 더 짧아도 뜻이 충분하면 늘리지 마. " +
+            "새 용어는 바로 쉬운 말로 풀어줘. 인사·발견 축하·이미 했던 설명을 반복하지 마. " +
+            "현재 질문의 요구를 충족하고 설명을 일부러 끊어 추가 버튼을 누르도록 강요하지 마. 선택한 식물과 다른 자연 주제 질문에도 답하되 선택 식물을 임의로 바꾸지 마. " +
             "사진이 없으면 본 것처럼 말하지 말고 사진으로 알 수 없는 사실·날짜·저장 여부는 지어내지 마. 관찰·퀴즈는 강요하지 마. ";
         if (context == null || context.Plant == null) rule += "현재 특정 식물의 종은 확인되지 않았으니 종을 단정하지 마. ";
         else if (context.Entry == NatureChatEntry.Candidate) rule += "현재 식물명은 잠정 후보야. 확정됐다고 말하지 마. ";
         if (intent == NatureChatIntent.Clarify) rule += "무엇을 가리키는지 알 수 있는 이전 대화가 없으므로 먼저 어떤 것이 궁금한지 짧게 확인해. ";
-        else if (intent == NatureChatIntent.Deepen) rule += "이어지는 질문이면 직전 주제의 원리와 적절한 예시를 설명해. 명시한 새 주제가 있으면 그 주제를 우선해. ";
+        else if (intent == NatureChatIntent.Simplify) rule += "쉽거나 짧은 재설명을 원해. 직전 주제를 가리키면 그 문맥을 유지하고 1~2문장으로 풀어줘. 새 질문 대상을 명시했다면 그 대상을 우선하고, 가리킬 문맥도 대상도 없으면 짧게 확인해. ";
+        else if (intent == NatureChatIntent.Deepen) rule += "이번 심화 답변은 기본 분량 대신 3~5문장, 약 200~320자와 짧은 문단 2개 이내를 목표로 해. 문단 사이는 빈 줄로 구분해. 직전 주제의 원리와 쉬운 예시 하나를 설명하되 명시한 새 주제를 우선해. ";
         else if (intent == NatureChatIntent.Observe) rule += "아이가 말한 관찰 결과를 받아 이유나 차이를 설명하고 필요한 경우 관찰 제안을 선택사항으로 하나만 해. ";
         return rule;
     }
@@ -327,6 +332,32 @@ public sealed class NatureVoiceSettings
     {
         if (string.IsNullOrWhiteSpace(text) || (!manual && !automaticEnabled) || speak == null) return false;
         speak(text); return true;
+    }
+}
+
+public enum NatureVoiceListState { Loading, Ready, Empty, Partial, Failed }
+
+/// <summary>Voice enumeration health is independent of the default engine's ability to speak.</summary>
+public static class NatureVoiceListPolicy
+{
+    public static NatureVoiceListState Classify(int readCount, int availableCount, int failedCount, bool queryFailed)
+    {
+        if (queryFailed || failedCount > 0) return readCount > 0 ? NatureVoiceListState.Partial : NatureVoiceListState.Failed;
+        return availableCount > 0 ? NatureVoiceListState.Ready : NatureVoiceListState.Empty;
+    }
+    public static bool Complete(NatureVoiceListState state) => state == NatureVoiceListState.Ready || state == NatureVoiceListState.Empty;
+    public static bool PreserveSelection(NatureVoiceListState state, string savedId, string appliedId) =>
+        !Complete(state) && !string.IsNullOrEmpty(savedId) && string.IsNullOrEmpty(appliedId);
+    public static string Notice(NatureVoiceListState state, int count)
+    {
+        switch (state)
+        {
+            case NatureVoiceListState.Loading: return "목소리 목록을 준비하고 있어요…";
+            case NatureVoiceListState.Ready: return "고를 수 있는 한국어 목소리가 " + count + "개 있어요. 눌러서 들어 보세요.";
+            case NatureVoiceListState.Empty: return "기본 목소리로 들을 수 있어요. 다른 한국어 목소리는 휴대폰 설정에서 확인해 주세요.";
+            case NatureVoiceListState.Partial: return count > 0 ? "일부 목소리만 확인했어요. 다른 목소리는 목록을 다시 확인해 주세요." : "목소리 목록을 모두 확인하지 못했어요. 기본 목소리는 들을 수 있어요.";
+            default: return "목소리 목록을 가져오지 못했어요. 목록을 다시 확인하거나 휴대폰 설정을 살펴보세요.";
+        }
     }
 }
 
@@ -492,6 +523,121 @@ public static class NatureCharacterLayout
     }
 }
 
+public enum CharacterReaction { None, Appear, Wave, Nod, Celebrate, Encourage, FailShake }
+
+internal readonly struct NatureWorldPose
+{
+    public readonly float X, Y, Degrees, ScaleX, ScaleY;
+    public NatureWorldPose(float x = 0f, float y = 0f, float degrees = 0f, float scaleX = 1f, float scaleY = 1f)
+    {
+        X = x; Y = y; Degrees = degrees; ScaleX = scaleX; ScaleY = scaleY;
+    }
+}
+
+/// <summary>One-shot poses and their screen clearance, measured in the world canvas's units.</summary>
+internal static class NatureWorldReaction
+{
+    public const float PortraitWidth = 180f, PortraitHeight = 200f;
+    public const float ReservedWidth = 250f, ReservedTop = 252f, ReservedBelow = 12f;
+    public static readonly NatureWorldPose Rest = new NatureWorldPose(0f);
+
+    private readonly struct Key
+    {
+        public readonly float Time;
+        public readonly NatureWorldPose Pose;
+        public Key(float time, float x = 0f, float y = 0f, float degrees = 0f, float scaleX = 1f, float scaleY = 1f)
+        {
+            Time = time;
+            Pose = new NatureWorldPose(x, y, degrees, scaleX, scaleY);
+        }
+    }
+
+    private static readonly Key[] Appearance =
+    {
+        new Key(0f, scaleX: .45f, scaleY: .45f),
+        new Key(.27f, scaleX: 1.07f, scaleY: 1.07f),
+        new Key(.42f)
+    };
+
+    private static readonly Key[] Celebration =
+    {
+        new Key(0f),
+        new Key(.10f, scaleX: 1.08f, scaleY: .91f),
+        new Key(.26f, y: 24f, degrees: -4f, scaleX: .94f, scaleY: 1.09f),
+        new Key(.44f, scaleX: 1.07f, scaleY: .92f),
+        new Key(.61f, y: 17f, degrees: 3f, scaleX: .96f, scaleY: 1.06f),
+        new Key(.77f, scaleX: 1.04f, scaleY: .96f),
+        new Key(.94f)
+    };
+
+    private static readonly Key[] Search =
+    {
+        new Key(0f),
+        new Key(.22f, x: -8f, y: 2f, degrees: 6f),
+        new Key(.34f, x: -8f, y: 2f, degrees: 6f),
+        new Key(.59f, x: 8f, y: 2f, degrees: -6f),
+        new Key(.73f, x: 8f, y: 2f, degrees: -6f),
+        new Key(.89f, y: -10f, scaleX: 1.035f, scaleY: .95f),
+        new Key(1.08f)
+    };
+
+    private static Key[] Keys(CharacterReaction reaction) => reaction switch
+    {
+        CharacterReaction.Appear => Appearance,
+        CharacterReaction.Celebrate => Celebration,
+        CharacterReaction.FailShake => Search,
+        _ => null
+    };
+
+    public static float Duration(CharacterReaction reaction)
+    {
+        var keys = Keys(reaction);
+        return keys != null ? keys[keys.Length - 1].Time : reaction == CharacterReaction.None ? 0f : .85f;
+    }
+
+    public static float EffectCue(CharacterReaction reaction) => reaction switch
+    {
+        CharacterReaction.Celebrate => .34f, // Star emission has a 0.10s lead-in before the first landing.
+        CharacterReaction.FailShake => .22f,
+        _ => 0f
+    };
+
+    public static NatureWorldPose Sample(CharacterReaction reaction, float seconds)
+    {
+        var keys = Keys(reaction);
+        float duration = Duration(reaction);
+        if (seconds >= duration || float.IsNaN(seconds)) return Rest;
+        seconds = Math.Max(0f, seconds);
+        if (keys == null)
+        {
+            float t = seconds / duration;
+            if (reaction == CharacterReaction.Nod)
+                return new NatureWorldPose(y: -10f * Math.Abs((float)Math.Sin(t * Math.PI * 2)));
+            if (reaction == CharacterReaction.Encourage)
+            {
+                float scale = 1f + .0525f * (float)Math.Sin(t * Math.PI);
+                return new NatureWorldPose(scaleX: scale, scaleY: scale);
+            }
+            return new NatureWorldPose(degrees: 6f * (float)Math.Sin(t * Math.PI * 4));
+        }
+
+        for (int i = 1; i < keys.Length; i++)
+        {
+            if (seconds > keys[i].Time) continue;
+            Key from = keys[i - 1], to = keys[i];
+            float t = (seconds - from.Time) / (to.Time - from.Time);
+            t = t * t * (3f - 2f * t);
+            return new NatureWorldPose(
+                Mix(from.Pose.X, to.Pose.X, t), Mix(from.Pose.Y, to.Pose.Y, t),
+                Mix(from.Pose.Degrees, to.Pose.Degrees, t),
+                Mix(from.Pose.ScaleX, to.Pose.ScaleX, t), Mix(from.Pose.ScaleY, to.Pose.ScaleY, t));
+        }
+        return Rest;
+    }
+
+    private static float Mix(float a, float b, float t) => a + (b - a) * t;
+}
+
 public enum CharacterEffect { None, Thinking, Listening, Celebrate, Encourage, NotFound, Saved }
 public enum NatureEffectShape { Dot, Star, Wave, Question, Leaf }
 
@@ -507,7 +653,16 @@ public readonly struct NatureEffectFrame
 public static class NatureEffectPolicy
 {
     public static bool Burst(CharacterEffect e)=>e==CharacterEffect.Celebrate||e==CharacterEffect.Encourage||e==CharacterEffect.NotFound||e==CharacterEffect.Saved;
-    public static float Duration(CharacterEffect e)=>e==CharacterEffect.NotFound?1f:.9f;
+    public static float Duration(CharacterEffect e)=>e==CharacterEffect.NotFound?1.6f:e==CharacterEffect.Saved?1.2f:1.4f;
+    public static bool CanLoop(CharacterEffect e)=>e==CharacterEffect.Celebrate||e==CharacterEffect.NotFound;
+    public static float LoopPeriod(CharacterEffect e)=>Duration(e)+.35f;
+    public const float QuestionSeparation = 22f;
+    public static float SymbolSize(float width,float height)
+    {
+        if(float.IsNaN(width)||float.IsNaN(height)||float.IsInfinity(width)||float.IsInfinity(height)||width<16||height<16)return 0;
+        // The smallest area still fits the largest symbol scale and its rotated bounds.
+        return Math.Min(Math.Max(20,Math.Min(36,width*.16f)),Math.Min(width,height)*.6f);
+    }
     public static NatureEffectFrame Frame(CharacterEffect effect,float elapsed,int index,float width,float height)
     {
         if(float.IsNaN(elapsed)||float.IsInfinity(elapsed)||float.IsNaN(width)||float.IsNaN(height)||float.IsInfinity(width)||float.IsInfinity(height))return default;
@@ -522,13 +677,19 @@ public static class NatureEffectPolicy
         float t=(elapsed-delay)/lifetime;
         if(t<0||t>=1)return default;
         float fade=(float)Math.Sin(Math.PI*t);
-        if(effect==CharacterEffect.NotFound)return Fit(width,height,NatureEffectShape.Question,width*.32f,-height*.15f+t*height*.45f,1.15f,(float)Math.Sin(t*Math.PI*2)*9,fade);
+        if (effect == CharacterEffect.NotFound)
+        {
+            float scale = Math.Min(1.4f, .69f * Math.Min(width, height) / SymbolSize(width, height));
+            float alpha = Math.Min(1f, fade * 2.4f);
+            return Fit(width, height, NatureEffectShape.Question, width * .32f,
+                -height * .1f + t * height * .25f, scale, 0f, alpha);
+        }
         if(effect==CharacterEffect.Saved)return Fit(width,height,NatureEffectShape.Leaf,(index-1)*width*.24f+(float)Math.Sin(t*5+index)*width*.04f,-height*.2f+t*height*.65f,.8f,(float)Math.Sin(t*5+index)*18,fade);
         return Fit(width,height,NatureEffectShape.Star,(index%2==0?-1:1)*(width*.37f+t*width*.05f),-height*.25f+index*height*.12f+t*height*.28f,.65f+fade*.3f,0,fade);
     }
     private static NatureEffectFrame Fit(float width,float height,NatureEffectShape shape,float x,float y,float scale,float angle,float alpha)
     {
-        float radius=Math.Max(10,Math.Min(22,width*.085f))*scale*.71f;
+        float radius=SymbolSize(width,height)*scale*.71f;
         if(radius*2>width||radius*2>height)return default;
         return new NatureEffectFrame(true,shape,Math.Max(-width/2+radius,Math.Min(width/2-radius,x)),Math.Max(-height/2+radius,Math.Min(height/2-radius,y)),scale,angle,alpha);
     }
@@ -536,20 +697,39 @@ public static class NatureEffectPolicy
 
 public sealed class NatureEffectTimeline
 {
-    private CharacterEffect baseline,burst;
-    public float Time {get;private set;}
-    public CharacterEffect Active=>burst!=CharacterEffect.None?burst:baseline;
+    private CharacterEffect baseline,burst,loop;
+    private float stateTime,loopTime;
+    public CharacterEffect Loop=>loop;
+    public float Time=>burst==CharacterEffect.None&&baseline==CharacterEffect.None&&loop!=CharacterEffect.None?loopTime:stateTime;
+    public CharacterEffect Active=>burst!=CharacterEffect.None?burst:baseline!=CharacterEffect.None?baseline:loop;
     public void SetBase(CharacterEffect effect)
     {
         if(baseline==effect)return;
         baseline=effect;
-        if(effect==CharacterEffect.Thinking||effect==CharacterEffect.Listening){burst=CharacterEffect.None;Time=0;}
-        else if(burst==CharacterEffect.None)Time=0;
+        if(effect==CharacterEffect.Thinking||effect==CharacterEffect.Listening){burst=CharacterEffect.None;stateTime=0;}
+        else if(burst==CharacterEffect.None)stateTime=0;
     }
-    public void Play(CharacterEffect effect){if(NatureEffectPolicy.Burst(effect)){burst=effect;Time=0;}}
+    public void SetLoop(CharacterEffect effect)
+    {
+        if(!NatureEffectPolicy.CanLoop(effect))effect=CharacterEffect.None;
+        if(loop==effect)return; // Per-frame visibility refresh must not restart the animation.
+        loop=effect;loopTime=0;
+    }
+    public void Play(CharacterEffect effect)
+    {if(NatureEffectPolicy.Burst(effect)&&effect!=loop){burst=effect;stateTime=0;}}
     public void Tick(float delta)
-    {Time+=Math.Max(0,delta);if(burst!=CharacterEffect.None&&Time>=NatureEffectPolicy.Duration(burst)){burst=CharacterEffect.None;Time=0;}}
-    public void Stop(){baseline=burst=CharacterEffect.None;Time=0;}
+    {
+        if(float.IsNaN(delta)||float.IsInfinity(delta)||delta<0)return;
+        if(loop!=CharacterEffect.None)
+        {
+            float period=NatureEffectPolicy.LoopPeriod(loop);
+            loopTime=(loopTime+delta%period)%period;
+        }
+        if(burst!=CharacterEffect.None||baseline!=CharacterEffect.None)stateTime+=delta;
+        else stateTime=0;
+        if(burst!=CharacterEffect.None&&stateTime>=NatureEffectPolicy.Duration(burst)){burst=CharacterEffect.None;stateTime=0;}
+    }
+    public void Stop(){baseline=burst=loop=CharacterEffect.None;stateTime=loopTime=0;}
 }
 
 public sealed class NatureObservationEffects
@@ -557,9 +737,9 @@ public sealed class NatureObservationEffects
     public static NatureObservationEffects Shared {get;}=new NatureObservationEffects();
     private int owner=-1;
     private bool success,notFound,saved;
-    public bool TryPlay(int observation,CharacterEffect effect)
+    public bool TryPlay(int observation,CharacterEffect effect,bool visible=true)
     {
-        if(observation<0)return false;
+        if(!visible||observation<0)return false;
         if(owner>=0&&observation<owner)return false;
         if(owner!=observation){owner=observation;success=notFound=saved=false;}
         if(effect==CharacterEffect.Celebrate){if(success)return false;success=true;return true;}

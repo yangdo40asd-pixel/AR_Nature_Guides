@@ -24,22 +24,34 @@ public class YOLOVisualizer : MonoBehaviour
     private float boxesExpireAt;
     private Vector3 capturePosition;
     private Quaternion captureRotation;
+    private List<BoundingBoxPrediction> displayedPredictions;
+    private Rect lastPhotoBounds;
+    private Vector2 lastBoxScreenSize;
 
     private void Update()
     {
-        if (active2DBoxes.Count == 0) return;
+        if (active2DBoxes.Count == 0 && displayedPredictions == null) return;
         if (AppScreenFlow.CurrentScreen != AppScreenFlow.Screen.MainExplore)
         {
             ClearActiveUI();
             return;
         }
-        if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery) return;
+        if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
+        {
+            if (TryGetPhotoBounds(out Rect bounds) &&
+                (bounds != lastPhotoBounds || lastBoxScreenSize != new Vector2(Screen.width, Screen.height)))
+                Rebuild2DBoxes(displayedPredictions);
+            return;
+        }
         Camera camera = Camera.main;
         // 단일 촬영의 박스를 실시간 추적 박스로 오인하지 않도록 이동/시간 경과 시 정리한다.
         if (Time.unscaledTime >= boxesExpireAt || camera == null ||
             Vector3.Distance(camera.transform.position, capturePosition) > 0.02f ||
             Quaternion.Angle(camera.transform.rotation, captureRotation) > 2f)
+        {
             Clear2DBoxes();
+            displayedPredictions = null;
+        }
     }
 
     public void ClearObservationVisuals() => ClearActiveUI();
@@ -185,7 +197,6 @@ public class YOLOVisualizer : MonoBehaviour
             CharacterDirector.Instance?.OnDetectFail();
         }
 
-        RectTransform container2D = Get2DBoxContainer();
         boxesExpireAt = Time.unscaledTime + 1.5f;
         if (Camera.main != null)
         {
@@ -193,6 +204,16 @@ public class YOLOVisualizer : MonoBehaviour
             captureRotation = Camera.main.transform.rotation;
         }
 
+        Rebuild2DBoxes(predictions);
+    }
+
+    private void Rebuild2DBoxes(List<BoundingBoxPrediction> predictions)
+    {
+        Clear2DBoxes();
+        displayedPredictions = predictions;
+        lastBoxScreenSize = new Vector2(Screen.width, Screen.height);
+        if (!TryGetPhotoBounds(out lastPhotoBounds) || predictions == null) return;
+        RectTransform container2D = Get2DBoxContainer();
         foreach (var pred in predictions)
         {
             if (!PlantCatalog.TryGetLabel(pred.classIndex, out string plantName))
@@ -273,6 +294,7 @@ public class YOLOVisualizer : MonoBehaviour
     /// </summary>
     private void ClearActiveUI()
     {
+        displayedPredictions = null;
         for (int i = m_ActiveInstantiatedUI.Count - 1; i >= 0; i--)
         {
             if (m_ActiveInstantiatedUI[i] != null)
@@ -291,6 +313,7 @@ public class YOLOVisualizer : MonoBehaviour
         {
             if (active2DBoxes[i] != null)
             {
+                active2DBoxes[i].SetActive(false);
                 Destroy(active2DBoxes[i]);
             }
         }
@@ -320,52 +343,32 @@ public class YOLOVisualizer : MonoBehaviour
 
     private void Spawn2DScreenBox(RectTransform container, string plantName, BoundingBoxPrediction pred)
     {
-        if (container == null) return;
-
-        // YOLO 640x640 정규화 좌표 계산 (0.0 ~ 1.0)
-        float normLeft = Mathf.Clamp01(pred.rect.x / 640f);
-        float normTop = Mathf.Clamp01(pred.rect.y / 640f);
-        float normWidth = Mathf.Clamp01(pred.rect.width / 640f);
-        float normHeight = Mathf.Clamp01(pred.rect.height / 640f);
-
-        float anchorMinX = normLeft;
-        float anchorMaxX = Mathf.Clamp01(normLeft + normWidth);
-        float anchorMinY = Mathf.Clamp01(1f - (normTop + normHeight));
-        float anchorMaxY = Mathf.Clamp01(1f - normTop);
-
-        if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery &&
-            PlantContext.LastTextureReference != null)
-        {
-            Texture2D texture = PlantContext.LastTextureReference;
-            float fit = Mathf.Min((float)Screen.width / texture.width, (float)Screen.height / texture.height);
-            float width = texture.width * fit / Screen.width;
-            float height = texture.height * fit / Screen.height;
-            anchorMinX = (1f - width) * 0.5f + anchorMinX * width;
-            anchorMaxX = (1f - width) * 0.5f + anchorMaxX * width;
-            anchorMinY = (1f - height) * 0.5f + anchorMinY * height;
-            anchorMaxY = (1f - height) * 0.5f + anchorMaxY * height;
-        }
+        if (container == null || Screen.width <= 0 || Screen.height <= 0 ||
+            !TryGetPhotoBounds(out Rect photo) || !NatureDetectionPolicy.TryProject(pred.rect, photo, out Rect screenBox)) return;
 
         GameObject boxRoot = new GameObject($"Box_{plantName}", typeof(RectTransform));
         boxRoot.transform.SetParent(container, false);
         active2DBoxes.Add(boxRoot);
 
         RectTransform boxRt = boxRoot.GetComponent<RectTransform>();
-        boxRt.anchorMin = new Vector2(anchorMinX, anchorMinY);
-        boxRt.anchorMax = new Vector2(anchorMaxX, anchorMaxY);
+        boxRt.anchorMin = new Vector2(screenBox.xMin / Screen.width, screenBox.yMin / Screen.height);
+        boxRt.anchorMax = new Vector2(screenBox.xMax / Screen.width, screenBox.yMax / Screen.height);
         boxRt.offsetMin = Vector2.zero;
         boxRt.offsetMax = Vector2.zero;
 
         // 테두리 4선 (상, 하, 좌, 우)
         Color borderColor = new Color(0.2f, 0.88f, 0.38f, 0.92f); // 산뜻한 자연 연두색
-        float borderThickness = 4f;
+        float borderThickness = 3f;
 
         CreateBorderEdge(boxRoot.transform, "BorderTop", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, borderThickness), borderColor);
         CreateBorderEdge(boxRoot.transform, "BorderBottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, borderThickness), borderColor);
         CreateBorderEdge(boxRoot.transform, "BorderLeft", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(borderThickness, 0f), borderColor);
         CreateBorderEdge(boxRoot.transform, "BorderRight", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(borderThickness, 0f), borderColor);
 
-        // 상단 식물 이름 & 신뢰도 뱃지 태그
+        float pixelsPerUnit = container.GetComponentInParent<Canvas>().scaleFactor;
+        if (!NatureDetectionPolicy.TryBadge(screenBox, photo, pixelsPerUnit, out Rect badge)) return;
+
+        // The label stays inside the actual photo, even at its top/right edge.
         GameObject badgeObj = new GameObject("Badge", typeof(RectTransform), typeof(Image));
         badgeObj.transform.SetParent(boxRoot.transform, false);
         Image badgeImg = badgeObj.GetComponent<Image>();
@@ -376,17 +379,20 @@ public class YOLOVisualizer : MonoBehaviour
         badgeRt.anchorMin = new Vector2(0f, 1f);
         badgeRt.anchorMax = new Vector2(0f, 1f);
         badgeRt.pivot = new Vector2(0f, 0f);
-        badgeRt.anchoredPosition = new Vector2(0f, 4f);
-        badgeRt.sizeDelta = new Vector2(190f, 38f);
+        badgeRt.anchoredPosition = new Vector2((badge.x - screenBox.x) / pixelsPerUnit,
+            (badge.y - screenBox.yMax) / pixelsPerUnit);
+        badgeRt.sizeDelta = new Vector2(badge.width, badge.height) / pixelsPerUnit;
 
         GameObject badgeTextObj = new GameObject("BadgeText", typeof(RectTransform), typeof(TextMeshProUGUI));
         badgeTextObj.transform.SetParent(badgeObj.transform, false);
         TextMeshProUGUI badgeText = badgeTextObj.GetComponent<TextMeshProUGUI>();
         if (maplestoryBoldFont != null) badgeText.font = maplestoryBoldFont;
-        badgeText.fontSize = 17f;
+        badgeText.fontSize = 20f;
         badgeText.color = Color.white;
         badgeText.alignment = TextAlignmentOptions.Center;
-        badgeText.text = $"🌼 {plantName} {(pred.confidence * 100f):F0}%";
+        badgeText.text = $"{plantName} {(pred.confidence * 100f):F0}%";
+        badgeText.textWrappingMode = TextWrappingModes.NoWrap;
+        badgeText.overflowMode = TextOverflowModes.Ellipsis;
         badgeText.raycastTarget = false;
 
         RectTransform textRt = badgeTextObj.GetComponent<RectTransform>();
@@ -394,6 +400,14 @@ public class YOLOVisualizer : MonoBehaviour
         textRt.anchorMax = Vector2.one;
         textRt.offsetMin = new Vector2(6f, 2f);
         textRt.offsetMax = new Vector2(-6f, -2f);
+    }
+
+    private bool TryGetPhotoBounds(out Rect photo)
+    {
+        if (GalleryManager.Instance != null && GalleryManager.Instance.IsViewingGallery)
+            return GalleryManager.Instance.TryGetPreviewScreenRect(out photo);
+        photo = new Rect(0, 0, Screen.width, Screen.height);
+        return NatureDetectionPolicy.Valid(photo);
     }
 
     private static void CreateBorderEdge(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 sizeDelta, Color color)

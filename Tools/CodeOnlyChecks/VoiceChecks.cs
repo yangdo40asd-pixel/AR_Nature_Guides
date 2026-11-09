@@ -45,6 +45,50 @@ internal static class VoiceChecks
         Check(restored.Pitch==1.4f&&restored.Rate==.8f&&restored.Id=="b"&&restored.Engine=="engine","reconstructed store restores numeric and voice identity");
         numbers["Nature_VoicePitch"]=float.NaN;Check(Store().Pitch==1.2f,"corrupt stored number repaired on read");
         store.Reset();Check(Store().Id==""&&Store().Pitch==1.2f&&texts["Nature_AutoVoice"]=="0"&&texts["Nature_Plants"]=="keep","reset leaves automatic playback and records intact");
+        Check(NatureVoiceListPolicy.Classify(3,2,0,false)==NatureVoiceListState.Ready,"complete Korean choices are ready");
+        Check(NatureVoiceListPolicy.Classify(0,0,0,false)==NatureVoiceListState.Empty,"successful empty enumeration differs from failure");
+        Check(NatureVoiceListPolicy.Classify(3,0,0,false)==NatureVoiceListState.Empty,"English-only or uninstalled-only complete list has no Korean choices");
+        Check(NatureVoiceListPolicy.Classify(0,0,0,true)==NatureVoiceListState.Failed,"null set or query exception is not an empty successful list");
+        Check(NatureVoiceListPolicy.Classify(2,2,1,false)==NatureVoiceListState.Partial,"two healthy entries and one failed entry classify as partial");
+        Check(NatureVoiceListPolicy.Classify(2,1,0,true)==NatureVoiceListState.Partial,"iterator failure after healthy entries is partial");
+        Check(NatureVoiceListPolicy.Classify(0,0,2,false)==NatureVoiceListState.Failed,"all entries failed cannot claim successful enumeration");
+        foreach(var state in new[]{NatureVoiceListState.Loading,NatureVoiceListState.Partial,NatureVoiceListState.Failed})
+            Check(NatureVoiceListPolicy.PreserveSelection(state,"saved-voice","") && !NatureVoiceListPolicy.Complete(state),"incomplete "+state+" does not erase saved choice");
+        Check(!NatureVoiceListPolicy.PreserveSelection(NatureVoiceListState.Ready,"removed","") &&
+            !NatureVoiceListPolicy.PreserveSelection(NatureVoiceListState.Empty,"removed",""),"authoritative missing voice can restore default");
+        Check(!NatureVoiceListPolicy.PreserveSelection(NatureVoiceListState.Partial,"saved","saved"),"successfully applied voice may persist even when other entries fail");
+        Check(NatureVoiceListPolicy.Notice(NatureVoiceListState.Failed,0)!=NatureVoiceListPolicy.Notice(NatureVoiceListState.Empty,0) &&
+            NatureVoiceListPolicy.Notice(NatureVoiceListState.Partial,2)!=NatureVoiceListPolicy.Notice(NatureVoiceListState.Ready,2),"lookup failure, unavailable choices and partial results have distinct notices");
+        Check(tts.Contains("VoiceListState != NatureVoiceListState.Ready ? VoiceListNotice") && tts.Contains("NatureVoiceListPolicy.PreserveSelection"),"source: speech success preserves enumeration notice and transient saved preference");
+        Check(tts.Contains("finally { voice?.Dispose(); }") && tts.Contains("retainCache") && tts.Contains("staged.Add(id, voice)"),"source: native enumeration isolates entries, stages ownership and retains compatible cache");
+        Check(tts.Contains("if (!CanRefreshVoices) return") && tts.Contains("if (!focused || !refreshAfterSettings) return") &&
+            tts.Contains("refreshAfterSettings = false") && tts.Contains("InitializeNativeTTS();"),"source: refresh bounded to explicit action/settings return and recreates changed default engine");
+        Check(tts.Contains("com.android.settings.TTS_SETTINGS") && tts.Contains("android.settings.ACCESSIBILITY_SETTINGS"),"source: settings launch has OEM fallback");
+        Check(tts.Contains("Time.realtimeSinceStartup > nativeInitDeadline") && tts.Contains("generation != nativeGeneration") &&
+            tts.Contains("if (!nativeReady || ttsObject == null)"),"source: initialization timeout permits retry and rejects late callbacks");
+        int noticeGetter=tts.IndexOf("public string VoiceNotice",StringComparison.Ordinal);
+        int actionPriority=tts.IndexOf("!string.IsNullOrEmpty(actionableNotice) ? actionableNotice",noticeGetter,StringComparison.Ordinal);
+        int listPriority=tts.IndexOf("VoiceListState != NatureVoiceListState.Ready ? VoiceListNotice",noticeGetter,StringComparison.Ordinal);
+        Check(actionPriority>noticeGetter && listPriority>actionPriority && tts.Contains("actionableNotice = error;") &&
+            tts.Contains("actionableNotice = applied.Ready ? null : applied.Notice;"),"source: speech/settings errors override list hints; successful apply clears only actionable error");
+        Check(tts.Contains("using (AndroidJavaObject currentActivity =") &&
+            tts.Contains("if (disposed || (generation >= 0 && generation != nativeGeneration)) return;") &&
+            tts.Contains("mainThreadActions.Enqueue(() => { if (!disposed) CompleteSpeech(utteranceId); });"),"source: activity reference scoped and late init/completion closures reject disposal");
+        int destroy=tts.IndexOf("private void OnDestroy()",StringComparison.Ordinal);
+        int disposedFlag=tts.IndexOf("disposed = true;",destroy,StringComparison.Ordinal);
+        int generationReset=tts.IndexOf("++nativeGeneration;",destroy,StringComparison.Ordinal);
+        int clearQueue=tts.IndexOf("while (mainThreadActions.TryDequeue(out _))",destroy,StringComparison.Ordinal);
+        int stop=tts.IndexOf("Stop();",destroy,StringComparison.Ordinal);
+        Check(disposedFlag>destroy && generationReset>disposedFlag && clearQueue>generationReset && stop>clearQueue &&
+            tts.Contains("try { ttsObject.Call(\"shutdown\"); }") && tts.Contains("try { ttsObject.Dispose(); }") &&
+            tts.Contains("OnSpeechStarted = null; OnSpeechCompleted = null; OnSpeechError = null;"),"source: dispose invalidates callbacks before stopping and shutdown failure cannot skip reference/event cleanup");
+        var manifest=System.Xml.Linq.XDocument.Parse("<manifest xmlns:android='http://schemas.android.com/apk/res/android'><queries><package android:name='preserve.package'/><intent><action android:name='preserve.action'/></intent></queries><application><activity android:name='preserve.Activity'/></application></manifest>");
+        NatureAndroidManifest.Configure(manifest);NatureAndroidManifest.Configure(manifest);
+        System.Xml.Linq.XNamespace ns="http://schemas.android.com/apk/res/android";
+        Check(manifest.Descendants("action").Count(x=>(string)x.Attribute(ns+"name")=="android.intent.action.TTS_SERVICE")==1 &&
+            manifest.Descendants("action").Any(x=>(string)x.Attribute(ns+"name")=="preserve.action") &&
+            manifest.Descendants("package").Single().Attribute(ns+"name").Value=="preserve.package" &&
+            manifest.Descendants("activity").Single().Attribute(ns+"name").Value=="preserve.Activity","TTS package visibility declaration is idempotent and preserves existing manifest contents");
         Console.WriteLine($"VOICE RESULT: {count} policy/source checks passed. No native voice enumeration or audio playback.");
     }
 }

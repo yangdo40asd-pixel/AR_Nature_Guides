@@ -29,6 +29,18 @@ internal static class IntegrationChecks
         string Method(string file,string method)=>CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root,"Assets/script",file+".cs"))).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single(x=>x.Identifier.ValueText==method).ToString();
         Check(Method("AppScreenFlow","PauseInput").Contains("CancelPendingQuestion")&&Method("AppScreenFlow","PrepareScreenTransition").Contains("CharacterChatController.Instance?.Clear()"),"actual navigation cancels pending question and clears root context");
         Check(Method("CharacterDirector","ApplyCharacterResponse").Contains("AddGeminiAssistantMessage(LastDialogue)")&&Method("GeminiManager","HandleParsedResponse").Contains("GeminiRequestPolicy.ShouldSaveToDictionary"),"answer recording and discovery-only save policies connected");
+        Check(Method("NatureScreens","Awake").Contains("NatureUiTheme.Rect(\"Saved_Leaves\", result)") &&
+            !Method("NatureScreens","BuildResult").Contains("Shared.TryPlay") &&
+            Method("NatureScreens","RefreshSavedEffect").Contains("visible && savedEffects.CanPlay"),
+            "source: saved effect lifetime belongs to persistent result, not rebuilt content; visibility precedes reward claim");
+        string late=Method("NatureScreens","LateUpdate");
+        Check(late.IndexOf("RefreshGalleryCharacter()",StringComparison.Ordinal)<late.IndexOf("RefreshSavedEffect()",StringComparison.Ordinal) &&
+            Method("NatureScreens","RefreshSavedEffect").Contains("savedFeedbackObservation=session.Id"),
+            "source: gallery success precedes simultaneous save, hidden saves are not queued for reopen");
+        Check(NatureChatPolicy.Classify("꽃은 어떻게 피어?",false)==NatureChatIntent.Explain &&
+            NatureChatPolicy.Classify("그 원리를 쉽게 자세히 알려줘",true)==NatureChatIntent.Deepen &&
+            NatureChatPolicy.Classify("좀 짧게 다시 설명해줘",true)==NatureChatIntent.Simplify,
+            "inquiry flow keeps ordinary answers concise while supporting explicit depth and simpler restatement");
         Console.WriteLine($"INTEGRATION RESULT: {count} production flow/source checks passed. No app clicks, API calls, or hardware tests.");
     }
 }

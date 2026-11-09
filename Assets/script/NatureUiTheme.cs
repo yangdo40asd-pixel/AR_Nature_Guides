@@ -165,6 +165,17 @@ public static class ExplorerPreferences
     public static float VoiceRate { get => voice.Rate; set { voice.Rate=value; QueueVoiceSave(); } }
     public static string VoiceId => voice.Id;
     public static string VoiceEngine => voice.Engine;
+    // Cloud selection is separate from the phone engine's opaque voice ID.
+    public static bool UseCloudVoice => PlayerPrefs.GetString("Nature_SpeechProvider", GeminiSpeechPolicy.Engine) != "phone";
+    public static string CloudVoiceId => GeminiSpeechPolicy.Find(PlayerPrefs.GetString("Nature_CloudVoice", "")).Id;
+    public static void SelectCloudVoice(string id)
+    {
+        PlayerPrefs.SetString("Nature_SpeechProvider", GeminiSpeechPolicy.Engine);
+        PlayerPrefs.SetString("Nature_CloudVoice", GeminiSpeechPolicy.Find(id).Id);
+        QueueVoiceSave(); FlushVoiceSave(true);
+    }
+    public static void SelectPhoneVoice()
+    { PlayerPrefs.SetString("Nature_SpeechProvider", "phone"); QueueVoiceSave(); FlushVoiceSave(true); }
     public static void SelectVoice(string engine, string id)
     { voice.Select(engine,id); QueueVoiceSave(); }
     private static void QueueVoiceSave() { voiceSaveAt = Time.unscaledTime + .4f; }
@@ -173,6 +184,8 @@ public static class ExplorerPreferences
     public static void ResetVoiceOptions()
     {
         voice.Reset();
+        PlayerPrefs.DeleteKey("Nature_SpeechProvider");
+        PlayerPrefs.DeleteKey("Nature_CloudVoice");
         QueueVoiceSave(); FlushVoiceSave(true);
     }
     private static readonly NatureVoiceSettings settings = new NatureVoiceSettings(
