@@ -65,8 +65,7 @@ internal static class ExploreUiChecks
         visibility.Dismiss(session.Id); session.Begin(ObservationSource.Gallery); session.Reject();
         Check(visibility.IsOpen(session.Id) && session.Outcome == ObservationOutcome.NotFound, "next gallery failure opens its own result");
 
-        string Method(string file, string name) => CSharpSyntaxTree.ParseText(File.ReadAllText(
-            Path.Combine(root, "Assets", "script", file + ".cs"))).GetRoot().DescendantNodes()
+        string Method(string file, string name) => CSharpSyntaxTree.ParseText(SourceFiles.Read(root, file)).GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == name).ToString();
         string setter = Method("QuickPlantAskManager", "SetButtonsVisible");
         Check(!setter.Contains("return;") && setter.Contains("btnAskDandelion.gameObject.SetActive(visible)") &&
@@ -98,7 +97,7 @@ internal static class ExploreUiChecks
         Check(!NatureGalleryCharacterPolicy.CanShow(NatureScreen.MainExplore, photoSession, true), "no success character for unrecognized photo");
         photoSession.Begin(ObservationSource.Camera); photoSession.Detect("민들레", .9f);
         Check(!NatureGalleryCharacterPolicy.CanShow(NatureScreen.MainExplore, photoSession, true), "camera retains its existing world AR path without duplicate photo character");
-        string scene = File.ReadAllText(Path.Combine(root, "Assets", "Scenes", "SampleScene.unity"));
+        string scene = SourceFiles.ReadAllText(Path.Combine(root, "Assets", "Scenes", "SampleScene.unity"));
         var legacy = System.Text.RegularExpressions.Regex.Match(scene,
             @"m_Name: Panel_Character_Chat\r?\n(?:(?!---).)*?m_IsActive: (\d)", System.Text.RegularExpressions.RegexOptions.Singleline);
         Check(legacy.Success && legacy.Groups[1].Value == "0", "serialized test chat panel starts inactive");

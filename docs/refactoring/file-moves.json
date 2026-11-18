@@ -1,0 +1,901 @@
+{
+  "date": "2026-11-17",
+  "moves": [
+    {
+      "from": "0918_실기기_수정계획서.md",
+      "to": "docs/archive/plans/0918_실기기_수정계획서.md"
+    },
+    {
+      "from": "3dexport_flower_fbx_1740897928.zip",
+      "to": "docs/archive/source-assets/3dexport_flower_fbx_1740897928.zip"
+    },
+    {
+      "from": "3dexport_rose_1752479756.rar",
+      "to": "docs/archive/source-assets/3dexport_rose_1752479756.rar"
+    },
+    {
+      "from": "architecture_handover.md",
+      "to": "docs/archive/architecture/architecture_handover.md"
+    },
+    {
+      "from": "AR_Nature_Guides_Flowchart_1920x1080.png",
+      "to": "docs/assets/diagrams/AR_Nature_Guides_Flowchart_1920x1080.png"
+    },
+    {
+      "from": "AR_Nature_Guides_master_plan.txt",
+      "to": "docs/archive/plans/AR_Nature_Guides_master_plan.txt"
+    },
+    {
+      "from": "AR_Nature_Guides_Presentation.pptx",
+      "to": "docs/archive/presentations/AR_Nature_Guides_Presentation.pptx"
+    },
+    {
+      "from": "AR_Nature_Guides_Presentation_v2.pptx",
+      "to": "docs/archive/presentations/AR_Nature_Guides_Presentation_v2.pptx"
+    },
+    {
+      "from": "AR_Nature_Guides_Presentation_v3.pptx",
+      "to": "docs/archive/presentations/AR_Nature_Guides_Presentation_v3.pptx"
+    },
+    {
+      "from": "AR_Nature_Guides_Presentation_v4.pptx",
+      "to": "docs/archive/presentations/AR_Nature_Guides_Presentation_v4.pptx"
+    },
+    {
+      "from": "AR_Nature_Guides_priority_plan.txt",
+      "to": "docs/archive/plans/AR_Nature_Guides_priority_plan.txt"
+    },
+    {
+      "from": "AR_Nature_Guides_System_Architecture_1920x1080.png",
+      "to": "docs/assets/diagrams/AR_Nature_Guides_System_Architecture_1920x1080.png"
+    },
+    {
+      "from": "AR_Nature_Guides_Work_Structure_Flowchart_1920x1080.png",
+      "to": "docs/assets/diagrams/AR_Nature_Guides_Work_Structure_Flowchart_1920x1080.png"
+    },
+    {
+      "from": "AR_Nature_Guides_Work_Structure_Flowchart_1920x1080.svg",
+      "to": "docs/assets/diagrams/AR_Nature_Guides_Work_Structure_Flowchart_1920x1080.svg"
+    },
+    {
+      "from": "AR_Nature_Guides_구조_Week3_개선안.txt",
+      "to": "docs/archive/reports/AR_Nature_Guides_구조_Week3_개선안.txt"
+    },
+    {
+      "from": "AR_VR_프로젝트_주간개발일지_3주차.txt",
+      "to": "docs/archive/reports/AR_VR_프로젝트_주간개발일지_3주차.txt"
+    },
+    {
+      "from": "CloudAgent_환경세팅_중단점_남은작업.txt",
+      "to": "docs/archive/plans/CloudAgent_환경세팅_중단점_남은작업.txt"
+    },
+    {
+      "from": "Current_Problem_Situations_0619_Morning.txt",
+      "to": "docs/archive/reports/Current_Problem_Situations_0619_Morning.txt"
+    },
+    {
+      "from": "Current_Status_Report.txt",
+      "to": "docs/archive/reports/Current_Status_Report.txt"
+    },
+    {
+      "from": "flowchart.png",
+      "to": "docs/assets/diagrams/flowchart.png"
+    },
+    {
+      "from": "flowchart2.avif",
+      "to": "docs/assets/diagrams/flowchart2.avif"
+    },
+    {
+      "from": "images5.jpeg",
+      "to": "docs/archive/screenshots/images5.jpeg"
+    },
+    {
+      "from": "MaplestoryFont_TTF.zip",
+      "to": "docs/archive/source-assets/MaplestoryFont_TTF.zip"
+    },
+    {
+      "from": "PPT_Preparation.md",
+      "to": "docs/archive/presentations/PPT_Preparation.md"
+    },
+    {
+      "from": "season_autumn_placeholder_1781831434516.png",
+      "to": "docs/archive/screenshots/season_autumn_placeholder_1781831434516.png"
+    },
+    {
+      "from": "season_spring_placeholder_1781831417350.png",
+      "to": "docs/archive/screenshots/season_spring_placeholder_1781831417350.png"
+    },
+    {
+      "from": "season_summer_placeholder_1781831426033.png",
+      "to": "docs/archive/screenshots/season_summer_placeholder_1781831426033.png"
+    },
+    {
+      "from": "season_winter_placeholder_1781831444426.png",
+      "to": "docs/archive/screenshots/season_winter_placeholder_1781831444426.png"
+    },
+    {
+      "from": "STT_Gemini_Integration_Fix_Plan.txt",
+      "to": "docs/archive/plans/STT_Gemini_Integration_Fix_Plan.txt"
+    },
+    {
+      "from": "STT_Gemini_Test_Report.txt",
+      "to": "docs/archive/reports/STT_Gemini_Test_Report.txt"
+    },
+    {
+      "from": "Week3_바이브코딩_계획서.txt",
+      "to": "docs/archive/plans/Week3_바이브코딩_계획서.txt"
+    },
+    {
+      "from": "Week3_테스트체크리스트.txt",
+      "to": "docs/archive/reports/Week3_테스트체크리스트.txt"
+    },
+    {
+      "from": "Week4_5_통합_개발계획_인수인계서.md",
+      "to": "docs/archive/plans/Week4_5_통합_개발계획_인수인계서.md"
+    },
+    {
+      "from": "_utf8_test.txt",
+      "to": "docs/archive/reports/_utf8_test.txt"
+    },
+    {
+      "from": "개발일지_2026.10.02_6주차.docx",
+      "to": "docs/archive/development-logs/개발일지_2026.10.02_6주차.docx"
+    },
+    {
+      "from": "데이터파이프라인.png",
+      "to": "docs/assets/diagrams/데이터파이프라인.png"
+    },
+    {
+      "from": "시작화면_UXUI_구현계획서.md",
+      "to": "docs/archive/plans/시작화면_UXUI_구현계획서.md"
+    },
+    {
+      "from": "시작화면_구현결과.md",
+      "to": "docs/archive/reports/시작화면_구현결과.md"
+    },
+    {
+      "from": "식물이야기_사진갤러리_관찰포인트_개편계획_2026.11.13.md",
+      "to": "docs/archive/plans/식물이야기_사진갤러리_관찰포인트_개편계획_2026.11.13.md"
+    },
+    {
+      "from": "실기기_피드백_문제정리_수정계획_2026.11.04.md",
+      "to": "docs/archive/plans/실기기_피드백_문제정리_수정계획_2026.11.04.md"
+    },
+    {
+      "from": "챗봇_사용성_보강계획_2026.10.30.md",
+      "to": "docs/archive/plans/챗봇_사용성_보강계획_2026.10.30.md"
+    },
+    {
+      "from": "화면 캡처 2026-06-22 090306.png",
+      "to": "docs/archive/screenshots/화면 캡처 2026-06-22 090306.png"
+    },
+    {
+      "from": "화면 캡처 2026-06-22 095635.png",
+      "to": "docs/archive/screenshots/화면 캡처 2026-06-22 095635.png"
+    },
+    {
+      "from": "화면 캡처 2026-06-22 095735.png",
+      "to": "docs/archive/screenshots/화면 캡처 2026-06-22 095735.png"
+    },
+    {
+      "from": "화면 캡처 2026-06-22 095812.png",
+      "to": "docs/archive/screenshots/화면 캡처 2026-06-22 095812.png"
+    },
+    {
+      "from": "화면 캡처 2026-06-22 233730.png",
+      "to": "docs/archive/screenshots/화면 캡처 2026-06-22 233730.png"
+    },
+    {
+      "from": "📝 [보고서] 유니티 UI 클릭 불가 결함 및 레이어 최적화.txt",
+      "to": "docs/archive/reports/📝 [보고서] 유니티 UI 클릭 불가 결함 및 레이어 최적화.txt"
+    },
+    {
+      "from": "🛠️ 그간 발생한 오류 및 해결진행 상황 리포트.txt",
+      "to": "docs/archive/reports/🛠️ 그간 발생한 오류 및 해결진행 상황 리포트.txt"
+    },
+    {
+      "from": "build_presentation.py",
+      "to": "Tools/Presentations/build_presentation.py"
+    },
+    {
+      "from": "build_presentation_v3.py",
+      "to": "Tools/Presentations/build_presentation_v3.py"
+    },
+    {
+      "from": "update_presentation_v4.py",
+      "to": "Tools/Presentations/update_presentation_v4.py"
+    },
+    {
+      "from": "generate_pptx.js",
+      "to": "Tools/Presentations/generate_pptx.js"
+    },
+    {
+      "from": "package.json",
+      "to": "Tools/Presentations/package.json"
+    },
+    {
+      "from": "package-lock.json",
+      "to": "Tools/Presentations/package-lock.json"
+    },
+    {
+      "from": "ppt_assets",
+      "to": "Tools/Presentations/assets"
+    },
+    {
+      "from": "generate_work_structure_flowchart.py",
+      "to": "Tools/Diagrams/generate_work_structure_flowchart.py"
+    },
+    {
+      "from": "flowchart_render.html",
+      "to": "Tools/Diagrams/flowchart_render.html"
+    },
+    {
+      "from": "system_architecture_flowchart.html",
+      "to": "Tools/Diagrams/system_architecture_flowchart.html"
+    },
+    {
+      "from": "system_architecture_render.html",
+      "to": "Tools/Diagrams/system_architecture_render.html"
+    },
+    {
+      "from": "yolo_score_preview/run_yolo_scores.py",
+      "to": "Tools/ModelEvaluation/run_yolo_scores.py"
+    },
+    {
+      "from": "yolo_score_preview/compose_8x2.py",
+      "to": "Tools/ModelEvaluation/compose_8x2.py"
+    },
+    {
+      "from": "yolo_score_preview/output",
+      "to": "docs/archive/model-previews"
+    },
+    {
+      "from": "test0619",
+      "to": "Tools/ModelEvaluation/fixtures"
+    },
+    {
+      "from": "image",
+      "to": "docs/assets/characters"
+    },
+    {
+      "from": "MaplestoryFont_TTF",
+      "to": "docs/archive/source-assets/MaplestoryFont_TTF"
+    },
+    {
+      "from": "Tools/CodeOnlyChecks/UI_AR_개편_검증결과.md",
+      "to": "docs/testing/reports/UI_AR_개편_검증결과.md"
+    },
+    {
+      "from": "output/imagegen/UIUX_탐험화면_스케일조정_시안_20261030.png",
+      "to": "docs/assets/mockups/UIUX_탐험화면_스케일조정_시안_20261030.png"
+    },
+    {
+      "from": "output/plant_detail_research/verification.json",
+      "to": "docs/testing/reports/plant-detail/verification.json"
+    },
+    {
+      "from": "output/plant_detail_research/observation_api_check_2026.11.13.json",
+      "to": "docs/testing/reports/plant-detail/observation_api_check_2026.11.13.json"
+    },
+    {
+      "from": "Assets/script/AppScreenFlow.cs",
+      "to": "Assets/Scripts/App/AppScreenFlow.cs"
+    },
+    {
+      "from": "Assets/script/AppScreenFlow.cs.meta",
+      "to": "Assets/Scripts/App/AppScreenFlow.cs.meta"
+    },
+    {
+      "from": "Assets/script/AppStartupController.cs",
+      "to": "Assets/Scripts/App/AppStartupController.cs"
+    },
+    {
+      "from": "Assets/script/AppStartupController.cs.meta",
+      "to": "Assets/Scripts/App/AppStartupController.cs.meta"
+    },
+    {
+      "from": "Assets/script/DemoFeatureBootstrap.cs",
+      "to": "Assets/Scripts/App/DemoFeatureBootstrap.cs"
+    },
+    {
+      "from": "Assets/script/DemoFeatureBootstrap.cs.meta",
+      "to": "Assets/Scripts/App/DemoFeatureBootstrap.cs.meta"
+    },
+    {
+      "from": "Assets/script/UiButtonBinder.cs",
+      "to": "Assets/Scripts/App/UiButtonBinder.cs"
+    },
+    {
+      "from": "Assets/script/UiButtonBinder.cs.meta",
+      "to": "Assets/Scripts/App/UiButtonBinder.cs.meta"
+    },
+    {
+      "from": "Assets/script/NatureScreens.cs",
+      "to": "Assets/Scripts/App/NatureScreens.cs"
+    },
+    {
+      "from": "Assets/script/NatureScreens.cs.meta",
+      "to": "Assets/Scripts/App/NatureScreens.cs.meta"
+    },
+    {
+      "from": "Assets/script/ObservationSession.cs",
+      "to": "Assets/Scripts/Core/ObservationSession.cs"
+    },
+    {
+      "from": "Assets/script/ObservationSession.cs.meta",
+      "to": "Assets/Scripts/Core/ObservationSession.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantContext.cs",
+      "to": "Assets/Scripts/Core/PlantContext.cs"
+    },
+    {
+      "from": "Assets/script/PlantContext.cs.meta",
+      "to": "Assets/Scripts/Core/PlantContext.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantCatalog.cs",
+      "to": "Assets/Scripts/Core/PlantCatalog.cs"
+    },
+    {
+      "from": "Assets/script/PlantCatalog.cs.meta",
+      "to": "Assets/Scripts/Core/PlantCatalog.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantData.cs",
+      "to": "Assets/Scripts/Core/PlantData.cs"
+    },
+    {
+      "from": "Assets/script/PlantData.cs.meta",
+      "to": "Assets/Scripts/Core/PlantData.cs.meta"
+    },
+    {
+      "from": "Assets/script/ARFrameProvider.cs",
+      "to": "Assets/Scripts/Features/Recognition/ARFrameProvider.cs"
+    },
+    {
+      "from": "Assets/script/ARFrameProvider.cs.meta",
+      "to": "Assets/Scripts/Features/Recognition/ARFrameProvider.cs.meta"
+    },
+    {
+      "from": "Assets/script/GalleryManager.cs",
+      "to": "Assets/Scripts/Features/Recognition/GalleryManager.cs"
+    },
+    {
+      "from": "Assets/script/GalleryManager.cs.meta",
+      "to": "Assets/Scripts/Features/Recognition/GalleryManager.cs.meta"
+    },
+    {
+      "from": "Assets/script/SimpleYOLLOInference.cs",
+      "to": "Assets/Scripts/Features/Recognition/SimpleYOLLOInference.cs"
+    },
+    {
+      "from": "Assets/script/SimpleYOLLOInference.cs.meta",
+      "to": "Assets/Scripts/Features/Recognition/SimpleYOLLOInference.cs.meta"
+    },
+    {
+      "from": "Assets/script/YOLOOutputParser.cs",
+      "to": "Assets/Scripts/Features/Recognition/YOLOOutputParser.cs"
+    },
+    {
+      "from": "Assets/script/YOLOOutputParser.cs.meta",
+      "to": "Assets/Scripts/Features/Recognition/YOLOOutputParser.cs.meta"
+    },
+    {
+      "from": "Assets/script/YOLOVisualizer.cs",
+      "to": "Assets/Scripts/Features/Recognition/YOLOVisualizer.cs"
+    },
+    {
+      "from": "Assets/script/YOLOVisualizer.cs.meta",
+      "to": "Assets/Scripts/Features/Recognition/YOLOVisualizer.cs.meta"
+    },
+    {
+      "from": "Assets/script/YOLODataTypes.cs",
+      "to": "Assets/Scripts/Features/Recognition/YOLODataTypes.cs"
+    },
+    {
+      "from": "Assets/script/YOLODataTypes.cs.meta",
+      "to": "Assets/Scripts/Features/Recognition/YOLODataTypes.cs.meta"
+    },
+    {
+      "from": "Assets/script/NatureDetectionPolicy.cs",
+      "to": "Assets/Scripts/Features/Recognition/NatureDetectionPolicy.cs"
+    },
+    {
+      "from": "Assets/script/NatureDetectionPolicy.cs.meta",
+      "to": "Assets/Scripts/Features/Recognition/NatureDetectionPolicy.cs.meta"
+    },
+    {
+      "from": "Assets/script/YoloAccuracyEvaluator.cs",
+      "to": "Assets/Scripts/Features/Recognition/Diagnostics/YoloAccuracyEvaluator.cs"
+    },
+    {
+      "from": "Assets/script/YoloAccuracyEvaluator.cs.meta",
+      "to": "Assets/Scripts/Features/Recognition/Diagnostics/YoloAccuracyEvaluator.cs.meta"
+    },
+    {
+      "from": "Assets/script/YoloAccuracyReport.cs",
+      "to": "Assets/Scripts/Features/Recognition/Diagnostics/YoloAccuracyReport.cs"
+    },
+    {
+      "from": "Assets/script/YoloAccuracyReport.cs.meta",
+      "to": "Assets/Scripts/Features/Recognition/Diagnostics/YoloAccuracyReport.cs.meta"
+    },
+    {
+      "from": "Assets/script/ARPlacementController.cs",
+      "to": "Assets/Scripts/Features/AR/ARPlacementController.cs"
+    },
+    {
+      "from": "Assets/script/ARPlacementController.cs.meta",
+      "to": "Assets/Scripts/Features/AR/ARPlacementController.cs.meta"
+    },
+    {
+      "from": "Assets/script/CharacterARPresenter.cs",
+      "to": "Assets/Scripts/Features/AR/CharacterARPresenter.cs"
+    },
+    {
+      "from": "Assets/script/CharacterARPresenter.cs.meta",
+      "to": "Assets/Scripts/Features/AR/CharacterARPresenter.cs.meta"
+    },
+    {
+      "from": "Assets/script/CharacterDirector.cs",
+      "to": "Assets/Scripts/Features/Characters/CharacterDirector.cs"
+    },
+    {
+      "from": "Assets/script/CharacterDirector.cs.meta",
+      "to": "Assets/Scripts/Features/Characters/CharacterDirector.cs.meta"
+    },
+    {
+      "from": "Assets/script/CharacterMotionController.cs",
+      "to": "Assets/Scripts/Features/Characters/CharacterMotionController.cs"
+    },
+    {
+      "from": "Assets/script/CharacterMotionController.cs.meta",
+      "to": "Assets/Scripts/Features/Characters/CharacterMotionController.cs.meta"
+    },
+    {
+      "from": "Assets/script/CharacterWorldMotionController.cs",
+      "to": "Assets/Scripts/Features/Characters/CharacterWorldMotionController.cs"
+    },
+    {
+      "from": "Assets/script/CharacterWorldMotionController.cs.meta",
+      "to": "Assets/Scripts/Features/Characters/CharacterWorldMotionController.cs.meta"
+    },
+    {
+      "from": "Assets/script/CharacterEmotionEffectController.cs",
+      "to": "Assets/Scripts/Features/Characters/CharacterEmotionEffectController.cs"
+    },
+    {
+      "from": "Assets/script/CharacterEmotionEffectController.cs.meta",
+      "to": "Assets/Scripts/Features/Characters/CharacterEmotionEffectController.cs.meta"
+    },
+    {
+      "from": "Assets/script/CharacterEffectGraphic.cs",
+      "to": "Assets/Scripts/Features/Characters/CharacterEffectGraphic.cs"
+    },
+    {
+      "from": "Assets/script/CharacterEffectGraphic.cs.meta",
+      "to": "Assets/Scripts/Features/Characters/CharacterEffectGraphic.cs.meta"
+    },
+    {
+      "from": "Assets/script/CharacterUiCanvas.cs",
+      "to": "Assets/Scripts/Features/Characters/CharacterUiCanvas.cs"
+    },
+    {
+      "from": "Assets/script/CharacterUiCanvas.cs.meta",
+      "to": "Assets/Scripts/Features/Characters/CharacterUiCanvas.cs.meta"
+    },
+    {
+      "from": "Assets/script/SpeechBubbleView.cs",
+      "to": "Assets/Scripts/Features/Characters/SpeechBubbleView.cs"
+    },
+    {
+      "from": "Assets/script/SpeechBubbleView.cs.meta",
+      "to": "Assets/Scripts/Features/Characters/SpeechBubbleView.cs.meta"
+    },
+    {
+      "from": "Assets/script/CharacterChatController.cs",
+      "to": "Assets/Scripts/Features/Chat/CharacterChatController.cs"
+    },
+    {
+      "from": "Assets/script/CharacterChatController.cs.meta",
+      "to": "Assets/Scripts/Features/Chat/CharacterChatController.cs.meta"
+    },
+    {
+      "from": "Assets/script/QuickPlantAskManager.cs",
+      "to": "Assets/Scripts/Features/Chat/QuickPlantAskManager.cs"
+    },
+    {
+      "from": "Assets/script/QuickPlantAskManager.cs.meta",
+      "to": "Assets/Scripts/Features/Chat/QuickPlantAskManager.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantCharacterResponse.cs",
+      "to": "Assets/Scripts/Features/Chat/PlantCharacterResponse.cs"
+    },
+    {
+      "from": "Assets/script/PlantCharacterResponse.cs.meta",
+      "to": "Assets/Scripts/Features/Chat/PlantCharacterResponse.cs.meta"
+    },
+    {
+      "from": "Assets/script/STTManager.cs",
+      "to": "Assets/Scripts/Features/Voice/STTManager.cs"
+    },
+    {
+      "from": "Assets/script/STTManager.cs.meta",
+      "to": "Assets/Scripts/Features/Voice/STTManager.cs.meta"
+    },
+    {
+      "from": "Assets/script/TTSManager.cs",
+      "to": "Assets/Scripts/Features/Voice/TTSManager.cs"
+    },
+    {
+      "from": "Assets/script/TTSManager.cs.meta",
+      "to": "Assets/Scripts/Features/Voice/TTSManager.cs.meta"
+    },
+    {
+      "from": "Assets/script/TTSManager.Gemini.cs",
+      "to": "Assets/Scripts/Features/Voice/TTSManager.Gemini.cs"
+    },
+    {
+      "from": "Assets/script/TTSManager.Gemini.cs.meta",
+      "to": "Assets/Scripts/Features/Voice/TTSManager.Gemini.cs.meta"
+    },
+    {
+      "from": "Assets/script/GeminiSpeechPolicy.cs",
+      "to": "Assets/Scripts/Features/Voice/GeminiSpeechPolicy.cs"
+    },
+    {
+      "from": "Assets/script/GeminiSpeechPolicy.cs.meta",
+      "to": "Assets/Scripts/Features/Voice/GeminiSpeechPolicy.cs.meta"
+    },
+    {
+      "from": "Assets/script/GeminiSpeechProtocol.cs",
+      "to": "Assets/Scripts/Features/Voice/GeminiSpeechProtocol.cs"
+    },
+    {
+      "from": "Assets/script/GeminiSpeechProtocol.cs.meta",
+      "to": "Assets/Scripts/Features/Voice/GeminiSpeechProtocol.cs.meta"
+    },
+    {
+      "from": "Assets/script/LocalDBManager.cs",
+      "to": "Assets/Scripts/Features/Dictionary/LocalDBManager.cs"
+    },
+    {
+      "from": "Assets/script/LocalDBManager.cs.meta",
+      "to": "Assets/Scripts/Features/Dictionary/LocalDBManager.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantDictionaryUI.cs",
+      "to": "Assets/Scripts/Features/Dictionary/PlantDictionaryUI.cs"
+    },
+    {
+      "from": "Assets/script/PlantDictionaryUI.cs.meta",
+      "to": "Assets/Scripts/Features/Dictionary/PlantDictionaryUI.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantSlotUI.cs",
+      "to": "Assets/Scripts/Features/Dictionary/PlantSlotUI.cs"
+    },
+    {
+      "from": "Assets/script/PlantSlotUI.cs.meta",
+      "to": "Assets/Scripts/Features/Dictionary/PlantSlotUI.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantDetailContent.cs",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantDetailContent.cs"
+    },
+    {
+      "from": "Assets/script/PlantDetailContent.cs.meta",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantDetailContent.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantDetailGalleryView.cs",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantDetailGalleryView.cs"
+    },
+    {
+      "from": "Assets/script/PlantDetailGalleryView.cs.meta",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantDetailGalleryView.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantDetailCache.cs",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantDetailCache.cs"
+    },
+    {
+      "from": "Assets/script/PlantDetailCache.cs.meta",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantDetailCache.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantImageHeader.cs",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantImageHeader.cs"
+    },
+    {
+      "from": "Assets/script/PlantImageHeader.cs.meta",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantImageHeader.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantReferencePhotoService.cs",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantReferencePhotoService.cs"
+    },
+    {
+      "from": "Assets/script/PlantReferencePhotoService.cs.meta",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantReferencePhotoService.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantObservationContentService.cs",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantObservationContentService.cs"
+    },
+    {
+      "from": "Assets/script/PlantObservationContentService.cs.meta",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantObservationContentService.cs.meta"
+    },
+    {
+      "from": "Assets/script/PlantObservationProtocol.cs",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantObservationProtocol.cs"
+    },
+    {
+      "from": "Assets/script/PlantObservationProtocol.cs.meta",
+      "to": "Assets/Scripts/Features/PlantDetail/PlantObservationProtocol.cs.meta"
+    },
+    {
+      "from": "Assets/script/TitleScreenView.cs",
+      "to": "Assets/Scripts/Features/Title/TitleScreenView.cs"
+    },
+    {
+      "from": "Assets/script/TitleScreenView.cs.meta",
+      "to": "Assets/Scripts/Features/Title/TitleScreenView.cs.meta"
+    },
+    {
+      "from": "Assets/script/TitleScreenPolicy.cs",
+      "to": "Assets/Scripts/Features/Title/TitleScreenPolicy.cs"
+    },
+    {
+      "from": "Assets/script/TitleScreenPolicy.cs.meta",
+      "to": "Assets/Scripts/Features/Title/TitleScreenPolicy.cs.meta"
+    },
+    {
+      "from": "Assets/script/TitleCharacterMotion.cs",
+      "to": "Assets/Scripts/Features/Title/TitleCharacterMotion.cs"
+    },
+    {
+      "from": "Assets/script/TitleCharacterMotion.cs.meta",
+      "to": "Assets/Scripts/Features/Title/TitleCharacterMotion.cs.meta"
+    },
+    {
+      "from": "Assets/script/GeminiManager.cs",
+      "to": "Assets/Scripts/Infrastructure/Gemini/GeminiManager.cs"
+    },
+    {
+      "from": "Assets/script/GeminiManager.cs.meta",
+      "to": "Assets/Scripts/Infrastructure/Gemini/GeminiManager.cs.meta"
+    },
+    {
+      "from": "Assets/script/NatureUiTheme.cs",
+      "to": "Assets/Scripts/Shared/UI/NatureUiTheme.cs"
+    },
+    {
+      "from": "Assets/script/NatureUiTheme.cs.meta",
+      "to": "Assets/Scripts/Shared/UI/NatureUiTheme.cs.meta"
+    },
+    {
+      "from": "Assets/script/UIManager.cs",
+      "to": "Assets/Scripts/Shared/UI/UIManager.cs"
+    },
+    {
+      "from": "Assets/script/UIManager.cs.meta",
+      "to": "Assets/Scripts/Shared/UI/UIManager.cs.meta"
+    },
+    {
+      "from": "Assets/script/MainScreenHudController.cs",
+      "to": "Assets/Scripts/Shared/UI/MainScreenHudController.cs"
+    },
+    {
+      "from": "Assets/script/MainScreenHudController.cs.meta",
+      "to": "Assets/Scripts/Shared/UI/MainScreenHudController.cs.meta"
+    },
+    {
+      "from": "Assets/script/BottomNavVisibilityManager.cs",
+      "to": "Assets/Scripts/Shared/UI/BottomNavVisibilityManager.cs"
+    },
+    {
+      "from": "Assets/script/BottomNavVisibilityManager.cs.meta",
+      "to": "Assets/Scripts/Shared/UI/BottomNavVisibilityManager.cs.meta"
+    },
+    {
+      "from": "Assets/script/SceneObjectFinder.cs",
+      "to": "Assets/Scripts/Shared/Unity/SceneObjectFinder.cs"
+    },
+    {
+      "from": "Assets/script/SceneObjectFinder.cs.meta",
+      "to": "Assets/Scripts/Shared/Unity/SceneObjectFinder.cs.meta"
+    },
+    {
+      "from": "Assets/script/TeacherProfilePanelManager.cs",
+      "to": "Assets/Scripts/Legacy/TeacherProfilePanelManager.cs"
+    },
+    {
+      "from": "Assets/script/TeacherProfilePanelManager.cs.meta",
+      "to": "Assets/Scripts/Legacy/TeacherProfilePanelManager.cs.meta"
+    },
+    {
+      "from": "Assets/script/FlowerARDisplayManager.cs",
+      "to": "Assets/Scripts/Legacy/FlowerARDisplayManager.cs"
+    },
+    {
+      "from": "Assets/script/FlowerARDisplayManager.cs.meta",
+      "to": "Assets/Scripts/Legacy/FlowerARDisplayManager.cs.meta"
+    },
+    {
+      "from": "Assets/script/FlutterBridge.cs",
+      "to": "Assets/Scripts/Legacy/FlutterBridge.cs"
+    },
+    {
+      "from": "Assets/script/FlutterBridge.cs.meta",
+      "to": "Assets/Scripts/Legacy/FlutterBridge.cs.meta"
+    },
+    {
+      "from": "Assets/Editor/NatureAndroidPermissions.cs",
+      "to": "Assets/Editor/Build/NatureAndroidPermissions.cs"
+    },
+    {
+      "from": "Assets/Editor/NatureAndroidPermissions.cs.meta",
+      "to": "Assets/Editor/Build/NatureAndroidPermissions.cs.meta"
+    },
+    {
+      "from": "Assets/Editor/Week4AndroidBuildValidation.cs",
+      "to": "Assets/Editor/Build/Week4AndroidBuildValidation.cs"
+    },
+    {
+      "from": "Assets/Editor/Week4AndroidBuildValidation.cs.meta",
+      "to": "Assets/Editor/Build/Week4AndroidBuildValidation.cs.meta"
+    },
+    {
+      "from": "Assets/Editor/Week4PlayModeValidation.cs",
+      "to": "Assets/Editor/Validation/Week4PlayModeValidation.cs"
+    },
+    {
+      "from": "Assets/Editor/Week4PlayModeValidation.cs.meta",
+      "to": "Assets/Editor/Validation/Week4PlayModeValidation.cs.meta"
+    },
+    {
+      "from": "Assets/Editor/Week4LiveGeminiValidation.cs",
+      "to": "Assets/Editor/Validation/Week4LiveGeminiValidation.cs"
+    },
+    {
+      "from": "Assets/Editor/Week4LiveGeminiValidation.cs.meta",
+      "to": "Assets/Editor/Validation/Week4LiveGeminiValidation.cs.meta"
+    },
+    {
+      "from": "Assets/Editor/Week5AutomatedValidation.cs",
+      "to": "Assets/Editor/Validation/Week5AutomatedValidation.cs"
+    },
+    {
+      "from": "Assets/Editor/Week5AutomatedValidation.cs.meta",
+      "to": "Assets/Editor/Validation/Week5AutomatedValidation.cs.meta"
+    },
+    {
+      "from": "Assets/Editor/Week7Validation.cs",
+      "to": "Assets/Editor/Validation/Week7Validation.cs"
+    },
+    {
+      "from": "Assets/Editor/Week7Validation.cs.meta",
+      "to": "Assets/Editor/Validation/Week7Validation.cs.meta"
+    },
+    {
+      "from": "Assets/script.meta",
+      "to": "Assets/Scripts.meta"
+    },
+    {
+      "from": "Assets/script",
+      "to": "Assets/Scripts"
+    },
+    {
+      "from": "Assets/best.onnx",
+      "to": "Assets/Models/Detection/best.onnx"
+    },
+    {
+      "from": "Assets/best.onnx.meta",
+      "to": "Assets/Models/Detection/best.onnx.meta"
+    },
+    {
+      "from": "best.onnx",
+      "to": "output/archive/duplicates/best.onnx"
+    },
+    {
+      "from": "Assets/Figma",
+      "to": "Assets/Art/UI"
+    },
+    {
+      "from": "Assets/Figma.meta",
+      "to": "Assets/Art/UI.meta"
+    },
+    {
+      "from": "Assets/MaplestoryFont_TTF",
+      "to": "Assets/Art/Fonts/Maplestory"
+    },
+    {
+      "from": "Assets/MaplestoryFont_TTF.meta",
+      "to": "Assets/Art/Fonts/Maplestory.meta"
+    },
+    {
+      "from": "Assets/_Recovery",
+      "to": "docs/archive/unity-recovery/scenes"
+    },
+    {
+      "from": "Assets/_Recovery.meta",
+      "to": "docs/archive/unity-recovery/scenes.meta"
+    },
+    {
+      "from": "Assets/yolov8n.onnx",
+      "to": "docs/archive/unity-recovery/yolov8n.onnx"
+    },
+    {
+      "from": "Assets/yolov8n.onnx.meta",
+      "to": "docs/archive/unity-recovery/yolov8n.onnx.meta"
+    },
+    {
+      "from": "Assets/TutorialInfo",
+      "to": "docs/archive/unity-template/TutorialInfo"
+    },
+    {
+      "from": "Assets/TutorialInfo.meta",
+      "to": "docs/archive/unity-template/TutorialInfo.meta"
+    },
+    {
+      "from": "Assets/Readme.asset",
+      "to": "docs/archive/unity-template/Readme.asset"
+    },
+    {
+      "from": "Assets/Readme.asset.meta",
+      "to": "docs/archive/unity-template/Readme.asset.meta"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras",
+      "to": "docs/archive/unity-template/TMP-Examples"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras.meta",
+      "to": "docs/archive/unity-template/TMP-Examples.meta"
+    },
+    {
+      "from": "Assets/Models/Flowers",
+      "to": "docs/archive/source-assets/Flowers"
+    },
+    {
+      "from": "Assets/Models/Flowers.meta",
+      "to": "docs/archive/source-assets/Flowers.meta"
+    },
+    {
+      "from": "Assets/Flower.fbx",
+      "to": "docs/archive/source-assets/Flower-root.fbx"
+    },
+    {
+      "from": "Assets/Flower.fbx.meta",
+      "to": "docs/archive/source-assets/Flower-root.fbx.meta"
+    },
+    {
+      "from": "Assets/Textures",
+      "to": "docs/archive/source-assets/Textures"
+    },
+    {
+      "from": "Assets/Textures.meta",
+      "to": "docs/archive/source-assets/Textures.meta"
+    },
+    {
+      "from": "Assets/Plant_Slot_Prefab.prefab",
+      "to": "Assets/Prefabs/Plant_Slot_Prefab.prefab"
+    },
+    {
+      "from": "Assets/Plant_Slot_Prefab.prefab.meta",
+      "to": "Assets/Prefabs/Plant_Slot_Prefab.prefab.meta"
+    },
+    {
+      "from": "Assets/YOLO_Box_Instance.prefab",
+      "to": "Assets/Prefabs/YOLO_Box_Instance.prefab"
+    },
+    {
+      "from": "Assets/YOLO_Box_Instance.prefab.meta",
+      "to": "Assets/Prefabs/YOLO_Box_Instance.prefab.meta"
+    }
+  ]
+}

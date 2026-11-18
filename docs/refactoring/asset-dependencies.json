@@ -1,0 +1,1829 @@
+{
+  "references": [
+    {
+      "from": "Assets/Plant_Slot_Prefab.prefab",
+      "to": "Assets/Scripts/Features/Dictionary/PlantSlotUI.cs"
+    },
+    {
+      "from": "Assets/Readme.asset",
+      "to": "Assets/TutorialInfo/Scripts/Readme.cs"
+    },
+    {
+      "from": "Assets/Readme.asset",
+      "to": "Assets/TutorialInfo/Icons/URP.png"
+    },
+    {
+      "from": "Assets/YOLO_Box_Instance.prefab",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader"
+    },
+    {
+      "from": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold.ttf"
+    },
+    {
+      "from": "Assets/MaplestoryFont_TTF/Maplestory Light SDF.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader"
+    },
+    {
+      "from": "Assets/Prefabs/Bottom_Notice_Panel.prefab",
+      "to": "Assets/Figma/Container (3).png"
+    },
+    {
+      "from": "Assets/Prefabs/Bottom_Notice_Panel.prefab",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/Prefabs/Card_Plant_Item .prefab",
+      "to": "Assets/Figma/Container (3).png"
+    },
+    {
+      "from": "Assets/Prefabs/Card_Plant_Item .prefab",
+      "to": "Assets/Scripts/Features/Dictionary/PlantSlotUI.cs"
+    },
+    {
+      "from": "Assets/Prefabs/Card_Plant_Item .prefab",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/Prefabs/Card_Plant_Item .prefab",
+      "to": "Assets/Figma/Container.png"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Dictionary_Panel.prefab",
+      "to": "Assets/Figma/Container (3).png"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Dictionary_Panel.prefab",
+      "to": "Assets/Figma/Container (2).png"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Dictionary_Panel.prefab",
+      "to": "Assets/Scripts/Features/Dictionary/PlantSlotUI.cs"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Dictionary_Panel.prefab",
+      "to": "Assets/Figma/UI_Card_Summary_Bg.png"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Dictionary_Panel.prefab",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Dictionary_Panel.prefab",
+      "to": "Assets/Figma/Container.png"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Status_Bubble 1.prefab",
+      "to": "Assets/Figma/74207120-노란-웃는-얼굴-긍정적-인-사람-감정-아이콘-플랫-벡터-일러스트-레이션-removebg-preview.png"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Status_Bubble 1.prefab",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Status_Bubble 1.prefab",
+      "to": "Assets/Figma/Container.png"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Status_Bubble.prefab",
+      "to": "Assets/Figma/74207120-노란-웃는-얼굴-긍정적-인-사람-감정-아이콘-플랫-벡터-일러스트-레이션-removebg-preview.png"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Status_Bubble.prefab",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/Prefabs/Plant_Status_Bubble.prefab",
+      "to": "Assets/Figma/Container.png"
+    },
+    {
+      "from": "Assets/Resources/MaplestoryBoldSDF.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader"
+    },
+    {
+      "from": "Assets/Resources/MaplestoryBoldSDF.asset",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold.ttf"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Settings/SampleSceneProfile.asset"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/생태정보.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Recognition/GalleryManager.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/Icon (4).png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/개화시기.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/특징.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/season_spring_placeholder_1781831417350.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/season_autumn_placeholder_1781831434516.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/Icon (3).png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/season_winter_placeholder_1781831444426.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Prefabs/Plant_Status_Bubble.prefab"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/Container (3).png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/Container (2).png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Legacy/FlowerARDisplayManager.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/Icon 1.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Prefabs/Bottom_Notice_Panel.prefab"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Characters/CharacterMotionController.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/학명.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/Container (7).png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/season_summer_placeholder_1781831426033.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Prefabs/Plant_Dictionary_Panel.prefab"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Recognition/SimpleYOLLOInference.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/Btn_Capture_Main.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/best.onnx"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Voice/STTManager.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Infrastructure/Gemini/GeminiManager.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Dictionary/LocalDBManager.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Legacy/FlutterBridge.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOOutputParser.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/8377243.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Recognition/ARFrameProvider.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/Btn_Menu_Leaf.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Resources/icon_chatbot.png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/Icon (5).png"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Shared/UI/UIManager.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Prefabs/Card_Plant_Item .prefab"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Dictionary/PlantDictionaryUI.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/YOLO_Box_Instance.prefab"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Resources/MaplestoryBoldSDF.asset"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Voice/TTSManager.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Characters/SpeechBubbleView.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Light.ttf"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOVisualizer.cs"
+    },
+    {
+      "from": "Assets/Scenes/SampleScene.unity",
+      "to": "Assets/Figma/Btn_Refresh.png"
+    },
+    {
+      "from": "Assets/Settings/Mobile_RPAsset.asset",
+      "to": "Assets/Settings/Mobile_Renderer.asset"
+    },
+    {
+      "from": "Assets/Settings/Mobile_RPAsset.asset",
+      "to": "Assets/Settings/SampleSceneProfile.asset"
+    },
+    {
+      "from": "Assets/Settings/PC_RPAsset.asset",
+      "to": "Assets/Settings/SampleSceneProfile.asset"
+    },
+    {
+      "from": "Assets/Settings/PC_RPAsset.asset",
+      "to": "Assets/Settings/PC_Renderer.asset"
+    },
+    {
+      "from": "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset",
+      "to": "Assets/Settings/DefaultVolumeProfile.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Materials/Crate - Surface Shader Scene.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_normal.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Materials/Crate - Surface Shader Scene.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_diffuse.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Materials/Crate - URP.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_diffuse.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Materials/Crate - URP.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_normal.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - Logo Scene.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Fruit Jelly (B&W).jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - Surface Shader Scene.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Floor Tiles 1 - diffuse.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - URP.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Floor Tiles 1 - diffuse.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Materials/Small Crate_diffuse.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_normal.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Materials/Small Crate_diffuse.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_diffuse.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Prefabs/Text Popup.prefab",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Prefabs/TextMeshPro - Prefab 1.prefab",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Prefabs/TextMeshPro - Prefab 2.prefab",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Drop Shadow.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Drop Shadow.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Outline.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Outline.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Sunny Days.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Sunny Days.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Sunny Days.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Sunny Days - Seamless.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Sunny Days.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Fruit Jelly (B&W).jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Fonts/Anton.ttf"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow - 2 Pass.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile-2-Pass.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow - 2 Pass.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Outline.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Outline.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Glow.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Glow.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Gradient Diagonal (Color).jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Glow.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo - URP.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Floor Cement.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo - URP.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Fruit Jelly (B&W).jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo - URP.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-URP Lit.shadergraph"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo - URP.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Floor Cement.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Surface.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Fruit Jelly (B&W).jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Fonts/Bangers.ttf"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Electronic Highway Sign SDF.asset",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Fonts/Electronic Highway Sign.TTF"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Electronic Highway Sign SDF.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Metalic Green.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Metalic Green.mat",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Metalic Green.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Brushed Metal 3.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Metalic Green.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Floor Cement.jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Overlay.mat",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Overlay.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Overlay.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Soft Mask.mat",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Soft Mask.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Masking.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Soft Mask.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Circle.psd"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Oswald Bold SDF.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Oswald Bold SDF.asset",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Fonts/Oswald-Bold.ttf"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - Drop Shadow.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - Drop Shadow.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - HDRP Unlit.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - HDRP Unlit.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Gradient Horizontal (Color).jpg"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - HDRP Unlit.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP UNLIT.shadergraph"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - Surface.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - Surface.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Surface-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - URP.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-URP Lit.shadergraph"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - URP.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Fonts/Roboto-Bold.ttf"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF - HDRP LIT - Bloom.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP LIT.shadergraph"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF - HDRP LIT - Bloom.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF - HDRP LIT - Outline.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP LIT.shadergraph"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF - HDRP LIT - Outline.mat",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP UNLIT.shadergraph"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets/Default Sprite Asset.asset",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Sprites/Default Sprites.png"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets/Default Sprite Asset.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_Sprite.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets/DropCap Numbers.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_Sprite.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets/DropCap Numbers.asset",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Sprites/DropCap Numbers.psd"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/01-  Single Line TextMesh Pro.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/02 - Multi-line TextMesh Pro.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/03 - Line Justification.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/04 - Word Wrapping.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/05 - Style Tags.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/05 - Style Tags.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/06 - Extra Rich Text Examples.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/06 - Extra Rich Text Examples.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/07 - Superscript & Subscript Example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/07 - Superscript & Subscript Example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/08 - Improved Text Alignment.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/08 - Improved Text Alignment.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/08 - Improved Text Alignment.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextInfoDebugTool.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/09 - Margin Tag Example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/09 - Margin Tag Example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/10 - Bullets & Numbered List Example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/10 - Bullets & Numbered List Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets/DropCap Numbers.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/11 - The Style Tag.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/11 - The Style Tag.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12 - Link Example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12 - Link Example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12 - Link Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12 - Link Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextInfoDebugTool.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12 - Link Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Prefabs/Text Popup.prefab"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12 - Link Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12 - Link Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextSelector_B.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12a - Text Interactions.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12a - Text Interactions.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12a - Text Interactions.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextEventCheck.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12a - Text Interactions.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextEventHandler.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/12a - Text Interactions.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextInfoDebugTool.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/13 - Soft Hyphenation.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/14 - Multi Font & Sprites.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/14 - Multi Font & Sprites.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/14 - Multi Font & Sprites.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/15 - Inline Graphics & Sprites.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TeleType.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/15 - Inline Graphics & Sprites.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/15 - Inline Graphics & Sprites.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets/Default Sprite Asset.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/15 - Inline Graphics & Sprites.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/16 - Linked text overflow mode example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/16 - Linked text overflow mode example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/16 - Linked text overflow mode example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Text Overflow - Linked Text Image 1.png"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/16 - Linked text overflow mode example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Textures/Text Overflow - Linked Text UI Screenshot.png"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/17 - Old Computer Terminal.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Electronic Highway Sign SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/17 - Old Computer Terminal.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TextConsoleSimulator.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/18 - ScrollRect & Masking & Layout.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/18 - ScrollRect & Masking & Layout.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_UiFrameRateCounter.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/18 - ScrollRect & Masking & Layout.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/18 - ScrollRect & Masking & Layout.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/19 - Masking Texture & Soft Mask.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/19 - Masking Texture & Soft Mask.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Soft Mask.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/20 - Input Field with Scrollbar.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/20 - Input Field with Scrollbar.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/ChatController.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/21 - Script Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/SimpleScript.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/22 - Basic Scripting Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_ExampleScript_01.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/23 - Animating Vertex Attributes.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexColorCycler.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/23 - Animating Vertex Attributes.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexJitter.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/23 - Animating Vertex Attributes.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/23 - Animating Vertex Attributes.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - URP.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/CameraController.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo - URP.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/ObjectSpin.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Materials/Crate - URP.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - URP.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_FrameRateCounter.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - Surface Shader Scene.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/CameraController.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - Surface.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/ObjectSpin.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Materials/Crate - Surface Shader Scene.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_FrameRateCounter.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/25 - Sunny Days Example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/25 - Sunny Days Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/25 - Sunny Days Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/WarpTextExample.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/25 - Sunny Days Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Sunny Days.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/26 - Dropdown Placeholder Example.unity",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/26 - Dropdown Placeholder Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/DropdownSample.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/27 - Double Pass Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow - 2 Pass.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/27 - Double Pass Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/27 - Double Pass Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF - HDRP LIT - Bloom.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example/Sky and Fog Volume Profile.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/ObjectSpin.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF - HDRP LIT - Outline.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example.unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - HDRP Unlit.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/Benchmark (Floating Text).unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - Surface Shader Scene.mat"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/Benchmark (Floating Text).unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/CameraController.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/Benchmark (Floating Text).unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark02.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Examples & Extras/Scenes/Benchmark (Floating Text).unity",
+      "to": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_FrameRateCounter.cs"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/TMP Settings.asset",
+      "to": "Assets/TextMesh Pro/Resources/LineBreaking Following Characters.txt"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/TMP Settings.asset",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/TMP Settings.asset",
+      "to": "Assets/TextMesh Pro/Resources/Style Sheets/Default Style Sheet.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/TMP Settings.asset",
+      "to": "Assets/TextMesh Pro/Resources/LineBreaking Leading Characters.txt"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+      "to": "Assets/TextMesh Pro/Fonts/LiberationSans.ttf"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+      "to": "Assets/TextMesh Pro/Fonts/LiberationSans.ttf"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+      "to": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader"
+    },
+    {
+      "from": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+      "to": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset"
+    },
+    {
+      "from": "Assets/XR/XRGeneralSettingsPerBuildTarget.asset",
+      "to": "Assets/XR/Loaders/ARCoreLoader.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Settings/SampleSceneProfile.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/생태정보.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Features/Recognition/GalleryManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/Icon (4).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/개화시기.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/특징.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/Icon (3).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Prefabs/Plant_Status_Bubble.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/Container (3).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/Container (2).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Prefabs/Bottom_Notice_Panel.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/학명.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/Container (7).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Prefabs/Plant_Dictionary_Panel.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Features/Recognition/SimpleYOLLOInference.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/Btn_Capture_Main.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/best.onnx"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Features/Voice/STTManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Infrastructure/Gemini/GeminiManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Features/Dictionary/LocalDBManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Legacy/FlutterBridge.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOOutputParser.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/8377243.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Features/Recognition/ARFrameProvider.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/Btn_Menu_Leaf.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/Icon (5).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Shared/UI/UIManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Prefabs/Card_Plant_Item .prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Features/Dictionary/PlantDictionaryUI.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/YOLO_Box_Instance.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Light.ttf"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOVisualizer.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (1).unity",
+      "to": "Assets/Figma/Btn_Refresh.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Settings/SampleSceneProfile.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/생태정보.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Features/Recognition/GalleryManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/Icon (4).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/개화시기.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/특징.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/ar-removebg-preview.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/season_spring_placeholder_1781831417350.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/season_autumn_placeholder_1781831434516.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/Icon (3).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/season_winter_placeholder_1781831444426.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Prefabs/Plant_Status_Bubble.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/Container (3).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/Container (2).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Legacy/FlowerARDisplayManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/Icon 1.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Prefabs/Bottom_Notice_Panel.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/학명.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/Container (7).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/season_summer_placeholder_1781831426033.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Prefabs/Plant_Dictionary_Panel.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Features/Recognition/SimpleYOLLOInference.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/Btn_Capture_Main.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/best.onnx"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Features/Voice/STTManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Infrastructure/Gemini/GeminiManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Features/Dictionary/LocalDBManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Legacy/FlutterBridge.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOOutputParser.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/8377243.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Features/Recognition/ARFrameProvider.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/Btn_Menu_Leaf.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/Icon (5).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Shared/UI/UIManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Prefabs/Card_Plant_Item .prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Features/Dictionary/PlantDictionaryUI.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/YOLO_Box_Instance.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Features/Voice/TTSManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Light.ttf"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOVisualizer.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (2).unity",
+      "to": "Assets/Figma/Btn_Refresh.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Settings/SampleSceneProfile.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/생태정보.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Features/Recognition/GalleryManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/Icon (4).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/개화시기.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/특징.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/ar-removebg-preview.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/season_spring_placeholder_1781831417350.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/season_autumn_placeholder_1781831434516.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/Icon (3).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/season_winter_placeholder_1781831444426.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Prefabs/Plant_Status_Bubble.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/Container (3).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/Container (2).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Legacy/FlowerARDisplayManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/Icon 1.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Prefabs/Bottom_Notice_Panel.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/학명.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/Container (7).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/season_summer_placeholder_1781831426033.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Prefabs/Plant_Dictionary_Panel.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Features/Recognition/SimpleYOLLOInference.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/Btn_Capture_Main.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/best.onnx"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Features/Voice/STTManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Infrastructure/Gemini/GeminiManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Features/Dictionary/LocalDBManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Legacy/FlutterBridge.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOOutputParser.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/8377243.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Features/Recognition/ARFrameProvider.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/Btn_Menu_Leaf.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/Icon (5).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Shared/UI/UIManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Prefabs/Card_Plant_Item .prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Features/Dictionary/PlantDictionaryUI.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/YOLO_Box_Instance.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Features/Voice/TTSManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Light.ttf"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOVisualizer.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (3).unity",
+      "to": "Assets/Figma/Btn_Refresh.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Settings/SampleSceneProfile.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/생태정보.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Features/Recognition/GalleryManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/Icon (4).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/개화시기.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/특징.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/ar-removebg-preview.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/season_spring_placeholder_1781831417350.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/season_autumn_placeholder_1781831434516.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/Icon (3).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/season_winter_placeholder_1781831444426.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Prefabs/Plant_Status_Bubble.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/Container (3).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/Container (2).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Legacy/FlowerARDisplayManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/Icon 1.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Prefabs/Bottom_Notice_Panel.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/학명.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/Container (7).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/season_summer_placeholder_1781831426033.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Prefabs/Plant_Dictionary_Panel.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Features/Recognition/SimpleYOLLOInference.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/Btn_Capture_Main.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/best.onnx"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Features/Voice/STTManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Infrastructure/Gemini/GeminiManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Features/Dictionary/LocalDBManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Legacy/FlutterBridge.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOOutputParser.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/8377243.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Features/Recognition/ARFrameProvider.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/Btn_Menu_Leaf.png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/Icon (5).png"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Shared/UI/UIManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Prefabs/Card_Plant_Item .prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Features/Dictionary/PlantDictionaryUI.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/YOLO_Box_Instance.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Features/Voice/TTSManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Light.ttf"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOVisualizer.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0 (4).unity",
+      "to": "Assets/Figma/Btn_Refresh.png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Settings/SampleSceneProfile.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/생태정보.png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Features/Recognition/GalleryManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/Icon (4).png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/개화시기.png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/특징.png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/Icon (3).png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Prefabs/Plant_Status_Bubble.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/Container (3).png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/Container (2).png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Prefabs/Bottom_Notice_Panel.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/학명.png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/Container (7).png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Prefabs/Plant_Dictionary_Panel.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Features/Recognition/SimpleYOLLOInference.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/Btn_Capture_Main.png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Features/Voice/STTManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Infrastructure/Gemini/GeminiManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Legacy/FlutterBridge.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Features/Dictionary/LocalDBManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/8377243.png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOOutputParser.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Features/Recognition/ARFrameProvider.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/Btn_Menu_Leaf.png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/Icon (5).png"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/yolov8n.onnx"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Shared/UI/UIManager.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Prefabs/Card_Plant_Item .prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Features/Dictionary/PlantDictionaryUI.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/YOLO_Box_Instance.prefab"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/MaplestoryFont_TTF/Maplestory Light.ttf"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Scripts/Features/Recognition/YOLOVisualizer.cs"
+    },
+    {
+      "from": "Assets/_Recovery/0.unity",
+      "to": "Assets/Figma/Btn_Refresh.png"
+    }
+  ],
+  "scope": "Unity serialized GUID references; dynamic Resources paths separately preserved"
+}

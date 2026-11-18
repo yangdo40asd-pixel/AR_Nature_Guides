@@ -3,23 +3,53 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UnityManaged Condition="'$(UnityManaged)' == ''">C:/Program Files/Unity/Hub/Editor/6000.4.5f1/Editor/Data/Managed/UnityEngine</UnityManaged>
+    <ProjectRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../..'))</ProjectRoot>
+    <UnityPackageCache Condition="'$(UnityPackageCache)' == ''">$(ProjectRoot)/Library/PackageCache</UnityPackageCache>
+    <UnityVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(ProjectRoot)/ProjectSettings/ProjectVersion.txt')), 'm_EditorVersion: ([^\r\n]+)').Groups[1].Value)</UnityVersion>
+    <UnityEditorRoot Condition="'$(UnityEditorRoot)' == ''">$(ProgramFiles)/Unity/Hub/Editor/$(UnityVersion)</UnityEditorRoot>
+    <UnityManaged Condition="'$(UnityManaged)' == ''">$(UnityEditorRoot)/Editor/Data/Managed/UnityEngine</UnityManaged>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Assets/script/PlantCatalog.cs" Link="Production/PlantCatalog.cs" />
-    <Compile Include="../../Assets/script/ObservationSession.cs" Link="Production/ObservationSession.cs" />
-    <Compile Include="../../Assets/script/NatureDetectionPolicy.cs" Link="Production/NatureDetectionPolicy.cs" />
-    <Compile Include="../../Assets/script/GeminiSpeechPolicy.cs" Link="Production/GeminiSpeechPolicy.cs" />
-    <Compile Include="../../Assets/script/GeminiSpeechProtocol.cs" Link="Production/GeminiSpeechProtocol.cs" />
-    <Reference Include="Newtonsoft.Json" HintPath="../../Library/PackageCache/com.unity.nuget.newtonsoft-json@4dfd81071c64/Runtime/Newtonsoft.Json.dll" />
-    <Compile Include="../../Assets/script/YOLODataTypes.cs" Link="Production/YOLODataTypes.cs" />
-    <Compile Include="../../Assets/script/TitleScreenPolicy.cs" Link="Production/TitleScreenPolicy.cs" />
-    <Compile Include="../../Assets/Editor/NatureAndroidPermissions.cs" Link="Production/NatureAndroidPermissions.cs" />
-    <Compile Include="../../Assets/script/PlantData.cs" Link="Production/PlantData.cs" />
-    <Compile Include="../../Assets/script/PlantCharacterResponse.cs" Link="Production/PlantCharacterResponse.cs" />
+    <Compile Include="../../Assets/Scripts/Core/PlantCatalog.cs" Link="Production/PlantCatalog.cs" />
+    <Compile Include="../../Assets/Scripts/Features/PlantDetail/PlantDetailContent.cs" Link="Production/PlantDetailContent.cs" />
+    <Compile Include="../../Assets/Scripts/Features/PlantDetail/PlantDetailCache.cs" Link="Production/PlantDetailCache.cs" />
+    <Compile Include="../../Assets/Scripts/Features/PlantDetail/PlantImageHeader.cs" Link="Production/PlantImageHeader.cs" />
+    <Compile Include="../../Assets/Scripts/Features/PlantDetail/PlantObservationProtocol.cs" Link="Production/PlantObservationProtocol.cs" />
+    <Compile Include="../../Assets/Scripts/Core/ObservationSession.cs" Link="Production/ObservationSession.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Recognition/NatureDetectionPolicy.cs" Link="Production/NatureDetectionPolicy.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Voice/GeminiSpeechPolicy.cs" Link="Production/GeminiSpeechPolicy.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Voice/GeminiSpeechProtocol.cs" Link="Production/GeminiSpeechProtocol.cs" />
+    <NewtonsoftCandidate Include="$(UnityPackageCache)/com.unity.nuget.newtonsoft-json*/Runtime/Newtonsoft.Json.dll" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(NewtonsoftJsonDll)" Condition="'$(NewtonsoftJsonDll)' != ''" />
+    <Reference Include="Newtonsoft.Json" HintPath="@(NewtonsoftCandidate)" Condition="'$(NewtonsoftJsonDll)' == ''" />
+    <Compile Include="../../Assets/Scripts/Features/Recognition/YOLODataTypes.cs" Link="Production/YOLODataTypes.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Title/TitleScreenPolicy.cs" Link="Production/TitleScreenPolicy.cs" />
+    <Compile Include="../../Assets/Editor/Build/NatureAndroidPermissions.cs" Link="Production/NatureAndroidPermissions.cs" />
+    <Compile Include="../../Assets/Scripts/Core/PlantData.cs" Link="Production/PlantData.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Chat/PlantCharacterResponse.cs" Link="Production/PlantCharacterResponse.cs" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(UnityManaged)/UnityEngine.CoreModule.dll" />
     <Reference Include="UnityEngine.JSONSerializeModule" HintPath="$(UnityManaged)/UnityEngine.JSONSerializeModule.dll" />
     <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildSDKsPath)/../Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
     <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildSDKsPath)/../Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
-  </ItemGroup>
+      <Compile Include="../../Assets/Scripts/Core/Navigation/NatureNavigation.cs" Link="Production/NatureNavigation.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Chat/Domain/NatureChatPolicy.cs" Link="Production/NatureChatPolicy.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Chat/Domain/NatureChatSession.cs" Link="Production/NatureChatSession.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Chat/Domain/NatureChatLayout.cs" Link="Production/NatureChatLayout.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Chat/Domain/NatureQuestionGate.cs" Link="Production/NatureQuestionGate.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Dictionary/Domain/ExplorerProgress.cs" Link="Production/ExplorerProgress.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Dictionary/Domain/NatureRecordPolicy.cs" Link="Production/NatureRecordPolicy.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Voice/Domain/NatureVoicePolicies.cs" Link="Production/NatureVoicePolicies.cs" />
+    <Compile Include="../../Assets/Scripts/Features/PlantDetail/NatureDetailPresentation.cs" Link="Production/NatureDetailPresentation.cs" />
+    <Compile Include="../../Assets/Scripts/Shared/UI/Policies/NatureBubbleLayout.cs" Link="Production/NatureBubbleLayout.cs" />
+    <Compile Include="../../Assets/Scripts/Shared/UI/Policies/NatureExplorePolicies.cs" Link="Production/NatureExplorePolicies.cs" />
+    <Compile Include="../../Assets/Scripts/Features/AR/Policies/NatureCharacterLayout.cs" Link="Production/NatureCharacterLayout.cs" />
+    <Compile Include="../../Assets/Scripts/Features/AR/Policies/NaturePlacementPolicy.cs" Link="Production/NaturePlacementPolicy.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Characters/Policies/NatureWorldReaction.cs" Link="Production/NatureWorldReaction.cs" />
+    <Compile Include="../../Assets/Scripts/Features/Characters/Policies/NatureEffectPolicy.cs" Link="Production/NatureEffectPolicy.cs" />
+    <Compile Include="../../Assets/Scripts/Infrastructure/Gemini/GeminiPromptBuilder.cs" Link="Production/GeminiPromptBuilder.cs" />
+</ItemGroup>
+  <Target Name="ValidateLocalDependencies" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(UnityManaged)/UnityEngine.CoreModule.dll')" Text="Unity libraries not found. Set UnityEditorRoot or UnityManaged; see Tools/CodeOnlyChecks/README.md." />
+    <Error Condition="'$(NewtonsoftJsonDll)' == '' and '@(NewtonsoftCandidate)' == ''" Text="Restore Unity packages first or supply -p:NewtonsoftJsonDll=/path/to/Newtonsoft.Json.dll." />
+  </Target>
 </Project>

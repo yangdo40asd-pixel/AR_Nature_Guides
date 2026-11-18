@@ -25,7 +25,7 @@ internal static class ChatChecks
         c.Synchronize(5, ObservationSource.Camera, ObservationOutcome.Error, "장미");
         Check(c.Entry == NatureChatEntry.Error && c.Plant == null, "network error separate from not found");
         token = c.Version; c.Reset(); Check(!c.Accepts(token, 5) && c.LastAnswer == null, "reset invalidates token");
-        string source = File.ReadAllText(Path.Combine(root, "Assets/script/CharacterChatController.cs"));
+        string source = SourceFiles.Read(root, "CharacterChatController");
         var tree = CSharpSyntaxTree.ParseText(source).GetRoot();
         string sync = tree.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == "SynchronizeConversation").ToString();
         Check(sync.Contains("CancelPendingQuestion") && sync.Contains("geminiHistory.Clear()") && !sync.Contains("RequestPlantInfo") && !sync.Contains("RequestTeacherConversation"), "sync invalidates history without requests");
@@ -62,8 +62,8 @@ internal static class ChatChecks
         for(int i=0;i<12;i++)history.Add(new GeminiChatMessage(i%2==0?"user":"model","턴"+i));
         h=NatureChatPolicy.HistoryJson(history,"새 질문");
         using(var doc=System.Text.Json.JsonDocument.Parse("["+h+"{\"role\":\"user\",\"parts\":[]} ]"))Check(doc.RootElement.GetArrayLength()<=9,"bounded history");
-        string gemini=File.ReadAllText(Path.Combine(root,"Assets/script/GeminiManager.cs"));
-        string director=File.ReadAllText(Path.Combine(root,"Assets/script/CharacterDirector.cs"));
+        string gemini=SourceFiles.Read(root, "GeminiManager");
+        string director=SourceFiles.Read(root, "CharacterDirector");
         Check(gemini.Split("NatureChatPolicy.Instructions(").Length==3 && source.Contains("text.enableAutoSizing = false") && source.Contains("text.paragraphSpacing = 14"),"both request paths use budget without shrinking or truncating text");
         Check(gemini.Split("BuildConversationHistoryJson(userQuestion)").Length==3 && !gemini.Contains("AddGeminiAssistantMessage") && director.Contains("AddGeminiAssistantMessage(LastDialogue)"),"both API paths share history; answer recorded once centrally");
         c.Synchronize(7,ObservationSource.Saved,ObservationOutcome.Recognized,"장미");
@@ -76,15 +76,15 @@ internal static class ChatChecks
         c.Synchronize(9,ObservationSource.General,ObservationOutcome.Empty,null);c.RecordAnswer("식물은 햇빛으로 광합성을 해.");
         Check(NatureChatPolicy.Suggestions(c)[1].Question.Contains("밤"),"general chat topic suggestions");
         Check(source.Contains("button.interactable = !pending && !listening") && source.Contains("SubmitUserQuestion(recommendations[slot].Question, QuestionSource.QuickButton)"),"recommendations use common gate and locks");
-        string typography=File.ReadAllText(Path.Combine(root,"Assets/TextMesh Pro/Resources/TMP Settings.asset"));
+        string typography=SourceFiles.ReadAllText(Path.Combine(root,"Assets/TextMesh Pro/Resources/TMP Settings.asset"));
         Check(typography.Contains("m_UseModernHangulLineBreakingRules: 1") &&
             source.Contains("NatureChatLayout.BodySize") && !source.Contains("<nobr>") &&
-            File.ReadAllText(Path.Combine(root,"Assets/script/NatureUiTheme.cs")).Contains("tmp.richText = false"),
+            SourceFiles.Read(root, "NatureUiTheme").Contains("tmp.richText = false"),
             "source: native Korean word wrapping enabled without rewriting child text, shrinking font or interpreting markup");
-        string tmpFolder=Directory.EnumerateDirectories(Path.Combine(root,"Library/PackageCache"),"com.unity.ugui@*")
+        string tmpFolder=Directory.EnumerateDirectories(SourceFiles.PackageCache(root),"com.unity.ugui@*")
             .Select(p=>Path.Combine(p,"Runtime/TMP")).First(Directory.Exists);
-        string mesh=File.ReadAllText(Path.Combine(tmpFolder,"TextMeshProUGUI.cs"));
-        string measure=File.ReadAllText(Path.Combine(tmpFolder,"TMP_Text.cs"));
+        string mesh=SourceFiles.ReadAllText(Path.Combine(tmpFolder,"TextMeshProUGUI.cs"));
+        string measure=SourceFiles.ReadAllText(Path.Combine(tmpFolder,"TMP_Text.cs"));
         Check(mesh.Contains("TMP_Settings.useModernHangulLineBreakingRules == false") &&
             measure.Contains("TMP_Settings.useModernHangulLineBreakingRules == false") &&
             mesh.Contains("else if (isFirstWordOfLine)") && measure.Contains("else if (isFirstWordOfLine)"),

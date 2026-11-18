@@ -80,3 +80,13 @@ OculusAppFramework/
 
 # Local Gemini configuration (Never commit API keys)
 /[Aa]ssets/[Rr]esources/gemini_config.json*
+
+# Reinstallable tool dependencies, local exports and office lock files
+node_modules/
+/output/
+~$*
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example

@@ -29,11 +29,11 @@ internal static class VoiceChecks
         engine=new Engine{Pitch=false};result=NatureVoicePolicy.Apply(engine,options,"engine","engine","",1.4f,.9f);
         Check(!result.Ready && engine.Calls.Count(x=>x.StartsWith("pitch"))==2,"parameter failure checked and retried once");
         Check(NatureVoicePolicy.Available(null,"engine").Count==0 && NatureVoicePolicy.IsPreview("preview_3") && !NatureVoicePolicy.IsPreview("character_3"),"empty voice set and preview ownership");
-        string ui=File.ReadAllText(Path.Combine(root,"Assets/script/NatureScreens.cs"));
-        string tts=File.ReadAllText(Path.Combine(root,"Assets/script/TTSManager.cs"));
-        string prefs=File.ReadAllText(Path.Combine(root,"Assets/script/NatureUiTheme.cs"));
-        string director=File.ReadAllText(Path.Combine(root,"Assets/script/CharacterDirector.cs"));
-        Check(ui.Contains("BuildVoicePreferences(content)") && ui.Contains("Slider.Direction.LeftToRight") && ui.Contains("SetValueWithoutNotify(value)"),"profile voice controls linked");
+        string ui=SourceFiles.Read(root, "NatureScreens");
+        string tts=SourceFiles.Read(root, "TTSManager");
+        string prefs=SourceFiles.Read(root, "NatureUiTheme");
+        string director=SourceFiles.Read(root, "CharacterDirector");
+        Check(ui.Contains("BuildVoicePreferences)") && ui.Contains("buildVoicePreferences(content)") && ui.Contains("Slider.Direction.LeftToRight") && ui.Contains("SetValueWithoutNotify(value)"),"profile voice controls linked");
         Check(tts.Contains("NatureVoicePolicy.Apply") && tts.Contains("ApplyVoicePreferences())") && tts.Contains("SpeakInternal(text, false)"),"manual/automatic speech uses real settings policy");
         Check(director.Split("NatureVoicePolicy.IsPreview(utteranceId)").Length==4 && !tts.Contains("AppendLine("),"preview excluded from character events and chat history");
         Check(prefs.Contains("voiceSaveAt = Time.unscaledTime + .4f") && prefs.Contains("NatureVoicePreferenceStore") && prefs.Contains("voice.Reset()"),"preferences use production store with debounce");

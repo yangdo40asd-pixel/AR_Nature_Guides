@@ -1,4 +1,4 @@
 {
   "name": "AR_Nature_Guides",
-  "install": "npm ci && pip3 install --break-system-packages python-pptx==1.0.2 Pillow==12.3.0"
+  "install": "npm ci --prefix Tools/Presentations && pip3 install --break-system-packages -r Tools/Presentations/requirements.txt"
 }

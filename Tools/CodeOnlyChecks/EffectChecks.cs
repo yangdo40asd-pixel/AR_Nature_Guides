@@ -83,13 +83,13 @@ internal static class EffectChecks
         Check(question.Shape==NatureEffectShape.Question && question.Angle==0f && question.Alpha==1f &&
             NatureEffectPolicy.Frame(CharacterEffect.Saved,.4f,0,90,42).Shape==NatureEffectShape.Leaf,
             "question particle is fully opaque through the readable interval and does not rotate");
-        string controller=File.ReadAllText(Path.Combine(root,"Assets/script/CharacterEmotionEffectController.cs"));
-        string screens=File.ReadAllText(Path.Combine(root,"Assets/script/NatureScreens.cs"));
-        string presenter=File.ReadAllText(Path.Combine(root,"Assets/script/CharacterARPresenter.cs"));
+        string controller=SourceFiles.Read(root, "CharacterEmotionEffectController");
+        string screens=SourceFiles.Read(root, "NatureScreens");
+        string presenter=SourceFiles.Read(root, "CharacterARPresenter");
         Check(controller.Contains("NatureEffectPolicy.Frame")&&controller.Contains("timeline.Tick")&&controller.Contains("OnApplicationPause")&&controller.Contains("graphic.raycastTarget = false"),"runtime uses tested timing, cleanup and nonblocking graphics");
         Check(screens.Contains("galleryEffects.Initialize(effectRect)")&&screens.Contains("savedEffects.PlayOnce(CharacterEffect.Saved)")&&presenter.Contains("CharacterEffect.NotFound"),"gallery, saved-card and world failure effects connected");
-        string placement=File.ReadAllText(Path.Combine(root,"Assets/script/ARPlacementController.cs"));
-        string chat=File.ReadAllText(Path.Combine(root,"Assets/script/CharacterChatController.cs"));
+        string placement=SourceFiles.Read(root, "ARPlacementController");
+        string chat=SourceFiles.Read(root, "CharacterChatController");
         Check(controller.Contains("public bool CanPlay") && controller.Contains("if (!CanPlay) return;") &&
             controller.Contains("NatureEffectPolicy.SymbolSize"),"source: runtime shares tested sizing and rejects hidden play requests");
         Check(presenter.Contains("public bool PlayWorldReaction") && placement.Contains("if (presenter.PlayWorldReaction(") &&

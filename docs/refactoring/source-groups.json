@@ -1,0 +1,36 @@
+{
+  "NatureScreens.cs": [
+    "Assets/Scripts/App/NatureScreens.cs",
+    "Assets/Scripts/Features/Dictionary/DictionaryScreenView.cs",
+    "Assets/Scripts/Features/PlantDetail/PlantDetailScreenView.cs",
+    "Assets/Scripts/Features/Voice/ExplorerProfileView.cs"
+  ],
+  "GeminiManager.cs": [
+    "Assets/Scripts/Infrastructure/Gemini/GeminiManager.cs",
+    "Assets/Scripts/Infrastructure/Gemini/SeasonImageService.cs",
+    "Assets/Scripts/Infrastructure/Gemini/GeminiPromptBuilder.cs",
+    "Assets/Scripts/Infrastructure/Gemini/GeminiGenerationTransport.cs"
+  ],
+  "ObservationSession.cs": [
+    "Assets/Scripts/Core/ObservationSession.cs",
+    "Assets/Scripts/Core/Navigation/NatureNavigation.cs",
+    "Assets/Scripts/Features/Chat/Domain/NatureChatPolicy.cs",
+    "Assets/Scripts/Features/Chat/Domain/NatureChatSession.cs",
+    "Assets/Scripts/Features/Chat/Domain/NatureChatLayout.cs",
+    "Assets/Scripts/Features/Chat/Domain/NatureQuestionGate.cs",
+    "Assets/Scripts/Features/Dictionary/Domain/ExplorerProgress.cs",
+    "Assets/Scripts/Features/Dictionary/Domain/NatureRecordPolicy.cs",
+    "Assets/Scripts/Features/Voice/Domain/NatureVoicePolicies.cs",
+    "Assets/Scripts/Features/PlantDetail/NatureDetailPresentation.cs",
+    "Assets/Scripts/Shared/UI/Policies/NatureBubbleLayout.cs",
+    "Assets/Scripts/Shared/UI/Policies/NatureExplorePolicies.cs",
+    "Assets/Scripts/Features/AR/Policies/NatureCharacterLayout.cs",
+    "Assets/Scripts/Features/AR/Policies/NaturePlacementPolicy.cs",
+    "Assets/Scripts/Features/Characters/Policies/NatureWorldReaction.cs",
+    "Assets/Scripts/Features/Characters/Policies/NatureEffectPolicy.cs"
+  ],
+  "CharacterChatController.cs": [
+    "Assets/Scripts/Features/Chat/CharacterChatController.cs",
+    "Assets/Scripts/Features/Chat/ChatMessageListView.cs"
+  ]
+}

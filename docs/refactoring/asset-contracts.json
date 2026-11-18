@@ -1,0 +1,1604 @@
+{
+  "assetGuids": [
+    {
+      "path": "Assets/best.onnx",
+      "guid": "6dcd8ffa240c334458ff3507129334ce"
+    },
+    {
+      "path": "Assets/Editor",
+      "guid": "591cf8a136f86bd4fbe05cd9fdd00eed"
+    },
+    {
+      "path": "Assets/Figma",
+      "guid": "8e47a7a013ae0d449aceea4e471abe86"
+    },
+    {
+      "path": "Assets/Flower.fbx",
+      "guid": "be502c383a8bc0843abd1438f1fff300"
+    },
+    {
+      "path": "Assets/InputSystem_Actions.inputactions",
+      "guid": "052faaac586de48259a63d0c4782560b"
+    },
+    {
+      "path": "Assets/MaplestoryFont_TTF",
+      "guid": "4875d9a709872a749a60588880e87f93"
+    },
+    {
+      "path": "Assets/Models",
+      "guid": "67fccb1284599c84cbc25e28ec0e008b"
+    },
+    {
+      "path": "Assets/Plant_Slot_Prefab.prefab",
+      "guid": "0efda57c774dd3347b6ee8543b046445"
+    },
+    {
+      "path": "Assets/Prefabs",
+      "guid": "88c1ee8343257ba4c80ccefa722ffb2f"
+    },
+    {
+      "path": "Assets/Readme.asset",
+      "guid": "8105016687592461f977c054a80ce2f2"
+    },
+    {
+      "path": "Assets/Resources",
+      "guid": "112e92cf8a53cfc459507fbf00a65d5b"
+    },
+    {
+      "path": "Assets/Scenes",
+      "guid": "e869b268f46af7840a762c740a04600c"
+    },
+    {
+      "path": "Assets/script",
+      "guid": "90500b99c3e98b941b1f4d57f3b878cf"
+    },
+    {
+      "path": "Assets/Settings",
+      "guid": "709f11a7f3c4041caa4ef136ea32d874"
+    },
+    {
+      "path": "Assets/Tests",
+      "guid": "f3bb676f06e3ab849b289381d265074c"
+    },
+    {
+      "path": "Assets/TextMesh Pro",
+      "guid": "f54d1bd14bd3ca042bd867b519fee8cc"
+    },
+    {
+      "path": "Assets/Textures",
+      "guid": "2956eaa088677d24fa217ad5892e53ae"
+    },
+    {
+      "path": "Assets/TutorialInfo",
+      "guid": "ba062aa6c92b140379dbc06b43dd3b9b"
+    },
+    {
+      "path": "Assets/XR",
+      "guid": "707458d7543d2fc439bad0c108c67ad3"
+    },
+    {
+      "path": "Assets/yolov8n.onnx",
+      "guid": "c853640a174aac5468783d3985834802"
+    },
+    {
+      "path": "Assets/YOLO_Box_Instance.prefab",
+      "guid": "51b79c86d65b2764a8aba5c53da3dafa"
+    },
+    {
+      "path": "Assets/_Recovery",
+      "guid": "5cc534c5f3c17494c9f1fce35b2342c5"
+    },
+    {
+      "path": "Assets/Editor/NatureAndroidPermissions.cs",
+      "guid": "467988ef1432429d9bc4f5a4d8b30211"
+    },
+    {
+      "path": "Assets/Editor/Week4AndroidBuildValidation.cs",
+      "guid": "2b017a39b6d073341a2981766e84badf"
+    },
+    {
+      "path": "Assets/Editor/Week4LiveGeminiValidation.cs",
+      "guid": "4e7c36f3ac16206449df359df28bd3ad"
+    },
+    {
+      "path": "Assets/Editor/Week4PlayModeValidation.cs",
+      "guid": "b8b32c8b55c183a4297adfef2388185d"
+    },
+    {
+      "path": "Assets/Editor/Week5AutomatedValidation.cs",
+      "guid": "c047670ea5c554f4ea57075cc89cd471"
+    },
+    {
+      "path": "Assets/Editor/Week7Validation.cs",
+      "guid": "494639a209546334da425709d7691f2c"
+    },
+    {
+      "path": "Assets/Figma/3342137.png",
+      "guid": "a4fdb91da0265924aa3fed68daa37ce6"
+    },
+    {
+      "path": "Assets/Figma/4713823.png",
+      "guid": "f176677e8415e584999642a31e79ef72"
+    },
+    {
+      "path": "Assets/Figma/74207120-노란-웃는-얼굴-긍정적-인-사람-감정-아이콘-플랫-벡터-일러스트-레이션-removebg-preview.png",
+      "guid": "140b23d085974db42bf8ae269a8129eb"
+    },
+    {
+      "path": "Assets/Figma/8377243.png",
+      "guid": "a8c566961790a50488928f3fffffec47"
+    },
+    {
+      "path": "Assets/Figma/ar-removebg-preview.png",
+      "guid": "39d9976d694f9b048868f682b5bbf8b5"
+    },
+    {
+      "path": "Assets/Figma/ar.jpg",
+      "guid": "38ed35096e845684193be283a76e7ae5"
+    },
+    {
+      "path": "Assets/Figma/ARR-removebg-preview.png",
+      "guid": "6e8a71af97cb5aa4ebc8ab908e5e00f1"
+    },
+    {
+      "path": "Assets/Figma/ARR.png",
+      "guid": "8d2857d1c9ddb9b44b2e3be031720078"
+    },
+    {
+      "path": "Assets/Figma/Btn_Capture_Main.png",
+      "guid": "6b10965097700fb4e81ea0c5f2bfe27c"
+    },
+    {
+      "path": "Assets/Figma/Btn_Menu_Leaf.png",
+      "guid": "e819faa569678de4c8dbcf7ee3ca79b0"
+    },
+    {
+      "path": "Assets/Figma/Btn_Refresh.png",
+      "guid": "7f5c4e2f16c22cd479b74f57e937775f"
+    },
+    {
+      "path": "Assets/Figma/Button - 탐험 기록.png",
+      "guid": "d99f88f91abc6444bbd91ae0a051719d"
+    },
+    {
+      "path": "Assets/Figma/Container (2).png",
+      "guid": "a3649f573c147d1499f38cd9b2b5fd2d"
+    },
+    {
+      "path": "Assets/Figma/Container (3).png",
+      "guid": "e86f52cf710c8b84dad2dc77d8c1c95c"
+    },
+    {
+      "path": "Assets/Figma/Container (5).png",
+      "guid": "a08ab0a5f41eebb458ccbfc1eae03a80"
+    },
+    {
+      "path": "Assets/Figma/Container (7).png",
+      "guid": "a4b6b50dd9c40ed49aae1094cb80929b"
+    },
+    {
+      "path": "Assets/Figma/Container.png",
+      "guid": "ab9f3456f14bc44409be29b63538538f"
+    },
+    {
+      "path": "Assets/Figma/Container_2.png",
+      "guid": "50e51afc7c43d7342968f3611aecf99f"
+    },
+    {
+      "path": "Assets/Figma/Icon (3).png",
+      "guid": "2a625ecfee6728f4484ff59b721a8d2f"
+    },
+    {
+      "path": "Assets/Figma/Icon (4).png",
+      "guid": "79e69d1964d595c4a8c41722713dbadd"
+    },
+    {
+      "path": "Assets/Figma/Icon (5).png",
+      "guid": "0552945ecaf899d4587fb3a88d5356d0"
+    },
+    {
+      "path": "Assets/Figma/Icon 1.png",
+      "guid": "3e065fcdb1a1822449e4c92f1fbc5927"
+    },
+    {
+      "path": "Assets/Figma/Icon.png",
+      "guid": "34a243d3810f7654a9a3c0b9f728ffdc"
+    },
+    {
+      "path": "Assets/Figma/icon_chatbot.png",
+      "guid": "a1b2c3d4e5f6789012345678abcdef01"
+    },
+    {
+      "path": "Assets/Figma/season_autumn_placeholder_1781831434516.png",
+      "guid": "f140aabbcc113554fa544c6db0dacbee"
+    },
+    {
+      "path": "Assets/Figma/season_spring_placeholder_1781831417350.png",
+      "guid": "a410a269c0783a343961c5ce2244356f"
+    },
+    {
+      "path": "Assets/Figma/season_summer_placeholder_1781831426033.png",
+      "guid": "29cd41fef11d5674daa68d80dabeceb6"
+    },
+    {
+      "path": "Assets/Figma/season_winter_placeholder_1781831444426.png",
+      "guid": "416d1520d5122174fac9b2e841d05b8d"
+    },
+    {
+      "path": "Assets/Figma/UI_Card_Summary_Bg.png",
+      "guid": "c4d60f75c4a45f345bd7e0a91331420d"
+    },
+    {
+      "path": "Assets/Figma/개화시기.png",
+      "guid": "0a8e209110ff3b445b9739de53f30485"
+    },
+    {
+      "path": "Assets/Figma/생태정보.png",
+      "guid": "cfca1dfffeb09f6459b6a1924b7e6fcb"
+    },
+    {
+      "path": "Assets/Figma/특징.png",
+      "guid": "70e202b062c15104c8efccb79397ff3a"
+    },
+    {
+      "path": "Assets/Figma/학명.png",
+      "guid": "f8d553c3c86481c42a76b8dad3e5d8ee"
+    },
+    {
+      "path": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset",
+      "guid": "f5f14eaac5c99244e8121421c8a2dda5"
+    },
+    {
+      "path": "Assets/MaplestoryFont_TTF/Maplestory Bold.ttf",
+      "guid": "5f6f8ca1f56233c43a993612ffeb16bf"
+    },
+    {
+      "path": "Assets/MaplestoryFont_TTF/Maplestory Light SDF.asset",
+      "guid": "fa612937abdbb3a42a115cf22cec6043"
+    },
+    {
+      "path": "Assets/MaplestoryFont_TTF/Maplestory Light.ttf",
+      "guid": "b94c65bc1dbddd6428279313e5d95ca4"
+    },
+    {
+      "path": "Assets/Models/Flowers",
+      "guid": "88577765f73009e44be46e5bfa14d757"
+    },
+    {
+      "path": "Assets/Models/Flowers/flower_sample",
+      "guid": "a963ffc8d0e275449adcfc6005b3946f"
+    },
+    {
+      "path": "Assets/Models/Flowers/rose_sample",
+      "guid": "61479669be0d3254e8bbbe5ee7a493f8"
+    },
+    {
+      "path": "Assets/Models/Flowers/flower_sample/Flower.fbx",
+      "guid": "aa709884ec97cbb4fb2c28b2e54998af"
+    },
+    {
+      "path": "Assets/Models/Flowers/rose_sample/rose.obj",
+      "guid": "94e4d2633c6b4fd4ab7296366aa2c61f"
+    },
+    {
+      "path": "Assets/Prefabs/Bottom_Notice_Panel.prefab",
+      "guid": "0c9b44d90d465314bbd1b9ed8c13711b"
+    },
+    {
+      "path": "Assets/Prefabs/Card_Plant_Item .prefab",
+      "guid": "77a4d3ef40e78a049ba127b0c85e2d17"
+    },
+    {
+      "path": "Assets/Prefabs/Dictionary",
+      "guid": "d1bda1f48c495e940836e2c1186a7d5e"
+    },
+    {
+      "path": "Assets/Prefabs/Plant_Dictionary_Panel.prefab",
+      "guid": "b42878ff0c118a24d842d8dcd7d702bc"
+    },
+    {
+      "path": "Assets/Prefabs/Plant_Status_Bubble 1.prefab",
+      "guid": "a4010481ee425e343a43ef1c9c433764"
+    },
+    {
+      "path": "Assets/Prefabs/Plant_Status_Bubble.prefab",
+      "guid": "c95cbfdadcc4b16479f38c1372468904"
+    },
+    {
+      "path": "Assets/Resources/ARFlowers",
+      "guid": "1ab0c2e757454694d96cf3c3ebf7bfca"
+    },
+    {
+      "path": "Assets/Resources/BenchmarkImages",
+      "guid": "8fa2d01577241814aa3b6a20a76a8823"
+    },
+    {
+      "path": "Assets/Resources/Character",
+      "guid": "4d8c2a91b7e64f53a0c1e9d6b3f50817"
+    },
+    {
+      "path": "Assets/Resources/icon_chatbot.png",
+      "guid": "c0a1b2c3d4e5f60718293a4b5c6d7e8f"
+    },
+    {
+      "path": "Assets/Resources/MaplestoryBoldSDF.asset",
+      "guid": "fd9a96e2086a0d343ac6a9142428af55"
+    },
+    {
+      "path": "Assets/Resources/PlantDetail",
+      "guid": "4d45aa88426a49efbda38d663fa9b18e"
+    },
+    {
+      "path": "Assets/Resources/SeasonPlaceholders",
+      "guid": "797eb5248f7ea5941b2a6072dee87655"
+    },
+    {
+      "path": "Assets/Resources/TeacherProfile",
+      "guid": "b061fc4cb39c52f49b1ee8efb0dd98e7"
+    },
+    {
+      "path": "Assets/Resources/Title",
+      "guid": "7617cfe4830a4701a7cec47802753bbc"
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples",
+      "guid": "a3b87d606f0a407eb540a31168bb359f"
+    },
+    {
+      "path": "Assets/Resources/ARFlowers/Flower.fbx",
+      "guid": "7ff0f00a7f8277d4aa081553cff93957"
+    },
+    {
+      "path": "Assets/Resources/ARFlowers/rose.obj",
+      "guid": "5926d4685b50be2479b33d0100b6ab3f"
+    },
+    {
+      "path": "Assets/Resources/BenchmarkImages/35341_51124_340.jpg",
+      "guid": "affc82d4fc07c1140a2ca3cff2051022"
+    },
+    {
+      "path": "Assets/Resources/BenchmarkImages/5d1824b.jpg",
+      "guid": "955b83b2ea180e849af9f1f0f3a5903a"
+    },
+    {
+      "path": "Assets/Resources/Character/char_fail.png",
+      "guid": "e6d18a4f92c047b3a5e8c1d7f3b2094a"
+    },
+    {
+      "path": "Assets/Resources/Character/char_idle.png",
+      "guid": "7f3a91c2e8b04d6a9c1e5f2b8d4a06c3"
+    },
+    {
+      "path": "Assets/Resources/Character/char_success.png",
+      "guid": "2b9e4c71a5d648f0b3c7e1d9a4f80625"
+    },
+    {
+      "path": "Assets/Resources/Character/README.txt",
+      "guid": "5c9bc3912d199d04fb3b1839f0d8b6cd"
+    },
+    {
+      "path": "Assets/Resources/PlantDetail/reference_photos.json",
+      "guid": "47a3b5f1e5ec4b16b40cb4c7bbd765eb"
+    },
+    {
+      "path": "Assets/Resources/SeasonPlaceholders/Season_Autumn_Placeholder.png",
+      "guid": "9ed31b328aa9283498fc847f4dcc4409"
+    },
+    {
+      "path": "Assets/Resources/SeasonPlaceholders/Season_Spring_Placeholder.png",
+      "guid": "d55fcdd43ffc8954fa38120049aa34fa"
+    },
+    {
+      "path": "Assets/Resources/SeasonPlaceholders/Season_Summer_Placeholder.png",
+      "guid": "97e883fd1f39eec46b372bc6e1de21a1"
+    },
+    {
+      "path": "Assets/Resources/SeasonPlaceholders/Season_Winter_Placeholder.png",
+      "guid": "685c4c4fc380c754680af8f2eaf49ac7"
+    },
+    {
+      "path": "Assets/Resources/TeacherProfile/teacher_avatar.png",
+      "guid": "a7c3e91f4b2d48e6a9f1c0d3e5b7a824"
+    },
+    {
+      "path": "Assets/Resources/Title/title_background.png",
+      "guid": "83517529fbc34f5c8ed33fa066f16895"
+    },
+    {
+      "path": "Assets/Resources/Title/title_bgm.mp3",
+      "guid": "3529ce2498394eb5969958be9955e927"
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/elder_female.wav",
+      "guid": "92cde5778cbc4fdab0a4a18d642d4d49"
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/elder_male.wav",
+      "guid": "8ade1d6ee766497487341b9bfa45300c"
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/teacher_female_a.wav",
+      "guid": "2d6fcf766d1d4e709ebe7d4af1aca485"
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/teacher_female_b.wav",
+      "guid": "7b77d0ab16404e31aa738e9d64d28e33"
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/teacher_male_a.wav",
+      "guid": "09b1e5a76ab34d789c88ce12c10fc504"
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/teacher_male_b.wav",
+      "guid": "3ca7f2335da3487886be00575f765162"
+    },
+    {
+      "path": "Assets/Scenes/SampleScene.unity",
+      "guid": "99c9720ab356a0642a771bea13969a05"
+    },
+    {
+      "path": "Assets/script/AppScreenFlow.cs",
+      "guid": "f84f596879fd5b942a781e3dc5e9ac9a"
+    },
+    {
+      "path": "Assets/script/AppStartupController.cs",
+      "guid": "a812093c41494487907ad89f1968ccef"
+    },
+    {
+      "path": "Assets/script/ARFrameProvider.cs",
+      "guid": "aaf815be261b97e499d4b4a1c5e92332"
+    },
+    {
+      "path": "Assets/script/ARPlacementController.cs",
+      "guid": "5366eb375c2570f359846d8b674c680d"
+    },
+    {
+      "path": "Assets/script/BottomNavVisibilityManager.cs",
+      "guid": "2b53e7f7154b7ba499f1925cc0353856"
+    },
+    {
+      "path": "Assets/script/CharacterARPresenter.cs",
+      "guid": "2e87c3a6de635d50d32b750c1839056f"
+    },
+    {
+      "path": "Assets/script/CharacterChatController.cs",
+      "guid": "de337647ccd28954a5121b8623943326"
+    },
+    {
+      "path": "Assets/script/CharacterDirector.cs",
+      "guid": "f388df35c2e15c0b1b55ce0617a1609f"
+    },
+    {
+      "path": "Assets/script/CharacterEffectGraphic.cs",
+      "guid": "b302bb353c2ba524baaa506164e40f9a"
+    },
+    {
+      "path": "Assets/script/CharacterEmotionEffectController.cs",
+      "guid": "6f9a4cedf6679d54bade8bd1f7166af0"
+    },
+    {
+      "path": "Assets/script/CharacterMotionController.cs",
+      "guid": "07dbfbf537fe2c645bf99a1146cde280"
+    },
+    {
+      "path": "Assets/script/CharacterUiCanvas.cs",
+      "guid": "8c4e1b7a92d64f0ea3c5d8e1b6f40927"
+    },
+    {
+      "path": "Assets/script/CharacterWorldMotionController.cs",
+      "guid": "690d42da3e88d1c45bcdc37127c44522"
+    },
+    {
+      "path": "Assets/script/DemoFeatureBootstrap.cs",
+      "guid": "95ae8b679fee44f428fdcd018c03c561"
+    },
+    {
+      "path": "Assets/script/FlowerARDisplayManager.cs",
+      "guid": "a8f3c2e19b4d4f6a9e1d7c305824b172"
+    },
+    {
+      "path": "Assets/script/FlutterBridge.cs",
+      "guid": "caf179802d122474d866ca04e1f58e66"
+    },
+    {
+      "path": "Assets/script/GalleryManager.cs",
+      "guid": "7bf172c301fcdd04b83f32d404447d2c"
+    },
+    {
+      "path": "Assets/script/GeminiManager.cs",
+      "guid": "53a7f5351be7d7d4b97be56aed6d9e15"
+    },
+    {
+      "path": "Assets/script/GeminiSpeechPolicy.cs",
+      "guid": "708f56b32e624107a7414f0cc2feae74"
+    },
+    {
+      "path": "Assets/script/GeminiSpeechProtocol.cs",
+      "guid": "9b0bac5378364096aeb0fdca0b996d41"
+    },
+    {
+      "path": "Assets/script/LocalDBManager.cs",
+      "guid": "d01733c7b37a1d54db90fcbc2b22d21c"
+    },
+    {
+      "path": "Assets/script/MainScreenHudController.cs",
+      "guid": "bde237d4b07416f44bcd491a5498aefa"
+    },
+    {
+      "path": "Assets/script/NatureDetectionPolicy.cs",
+      "guid": "945ac289e8f348d19eb36dff748782de"
+    },
+    {
+      "path": "Assets/script/NatureScreens.cs",
+      "guid": "9bad30c8eb21e24ab83c2e7fc4e95437"
+    },
+    {
+      "path": "Assets/script/NatureUiTheme.cs",
+      "guid": "2c752c72b4a23bd646fd9d86599a2112"
+    },
+    {
+      "path": "Assets/script/ObservationSession.cs",
+      "guid": "c9c52554cc68aec8539ce2fa671b7b16"
+    },
+    {
+      "path": "Assets/script/PlantCatalog.cs",
+      "guid": "04dd5b74694cb5a4aa17249ffd496ae4"
+    },
+    {
+      "path": "Assets/script/PlantCharacterResponse.cs",
+      "guid": "4a28b96d7d4654944bde4b37fdf16bae"
+    },
+    {
+      "path": "Assets/script/PlantContext.cs",
+      "guid": "b54651b53875be44ea5ca42442969e20"
+    },
+    {
+      "path": "Assets/script/PlantData.cs",
+      "guid": "90d2d91931aa39b4c8c433940adaa482"
+    },
+    {
+      "path": "Assets/script/PlantDetailCache.cs",
+      "guid": "e70e7a5206feeb44fbedb4c1593ba825"
+    },
+    {
+      "path": "Assets/script/PlantDetailContent.cs",
+      "guid": "7d3ce4ee63614870ac8ad85d49427b89"
+    },
+    {
+      "path": "Assets/script/PlantDetailGalleryView.cs",
+      "guid": "60118c2231f14083986e125c69932fb9"
+    },
+    {
+      "path": "Assets/script/PlantDictionaryUI.cs",
+      "guid": "0e6b0d2d7a971294ab120f694e1cbe68"
+    },
+    {
+      "path": "Assets/script/PlantImageHeader.cs",
+      "guid": "9bab291a16ea4f340871d8860f3e8260"
+    },
+    {
+      "path": "Assets/script/PlantObservationContentService.cs",
+      "guid": "78cb910ad17a4d9b81c1e83bf669fd75"
+    },
+    {
+      "path": "Assets/script/PlantObservationProtocol.cs",
+      "guid": "9d81d622cda142f7abc47eeea09158a8"
+    },
+    {
+      "path": "Assets/script/PlantReferencePhotoService.cs",
+      "guid": "77caf302cf9c5884e8ea345bcb5541a5"
+    },
+    {
+      "path": "Assets/script/PlantSlotUI.cs",
+      "guid": "5a00e2202b655224294443c32bb6599a"
+    },
+    {
+      "path": "Assets/script/QuickPlantAskManager.cs",
+      "guid": "8da6251a2420b914a8113b9b67c7ea1b"
+    },
+    {
+      "path": "Assets/script/SceneObjectFinder.cs",
+      "guid": "c07f7e64d06b02a4da0a4c7d523b504a"
+    },
+    {
+      "path": "Assets/script/SimpleYOLLOInference.cs",
+      "guid": "5a16d9f40a9648a44b911419df7db3a1"
+    },
+    {
+      "path": "Assets/script/SpeechBubbleView.cs",
+      "guid": "17ca22eff958d00dc772655c9ae1a0a6"
+    },
+    {
+      "path": "Assets/script/STTManager.cs",
+      "guid": "84da5787912f0744e906bac988830f08"
+    },
+    {
+      "path": "Assets/script/TeacherProfilePanelManager.cs",
+      "guid": "8d218f8c2187e384ca51f1f600e1b142"
+    },
+    {
+      "path": "Assets/script/TitleCharacterMotion.cs",
+      "guid": "7dcf656e10f14c1a8c25d12776e33c32"
+    },
+    {
+      "path": "Assets/script/TitleScreenPolicy.cs",
+      "guid": "0654e995d6aa420c875350d56bbec210"
+    },
+    {
+      "path": "Assets/script/TitleScreenView.cs",
+      "guid": "28b6096bbe264fe28dc5e9316bdf6aee"
+    },
+    {
+      "path": "Assets/script/TTSManager.cs",
+      "guid": "a2ad07ec6d18b2a489e58e9a1ac7bff5"
+    },
+    {
+      "path": "Assets/script/TTSManager.Gemini.cs",
+      "guid": "6ecd6ab5b9ed4e22a95c452eda5bf233"
+    },
+    {
+      "path": "Assets/script/UiButtonBinder.cs",
+      "guid": "2a649b6ff30fd4b41a1eff3a1a34d856"
+    },
+    {
+      "path": "Assets/script/UIManager.cs",
+      "guid": "a243f45978e06ec42a5defd1c2381c7e"
+    },
+    {
+      "path": "Assets/script/YoloAccuracyEvaluator.cs",
+      "guid": "ac67e29c68dad9f4ca6685b35bea13ed"
+    },
+    {
+      "path": "Assets/script/YoloAccuracyReport.cs",
+      "guid": "3aa17dd7727fe054589985e90d7e0cbe"
+    },
+    {
+      "path": "Assets/script/YOLODataTypes.cs",
+      "guid": "16fdf9f6499e5624c8a1b6e79051d622"
+    },
+    {
+      "path": "Assets/script/YOLOOutputParser.cs",
+      "guid": "cd215491b7f40544991d2b70f2165cf1"
+    },
+    {
+      "path": "Assets/script/YOLOVisualizer.cs",
+      "guid": "8f46ddf74ed30ba43b32455f155ac63b"
+    },
+    {
+      "path": "Assets/Settings/DefaultVolumeProfile.asset",
+      "guid": "ab09877e2e707104187f6f83e2f62510"
+    },
+    {
+      "path": "Assets/Settings/Mobile_Renderer.asset",
+      "guid": "65bc7dbf4170f435aa868c779acfb082"
+    },
+    {
+      "path": "Assets/Settings/Mobile_RPAsset.asset",
+      "guid": "5e6cbd92db86f4b18aec3ed561671858"
+    },
+    {
+      "path": "Assets/Settings/PC_Renderer.asset",
+      "guid": "f288ae1f4751b564a96ac7587541f7a2"
+    },
+    {
+      "path": "Assets/Settings/PC_RPAsset.asset",
+      "guid": "4b83569d67af61e458304325a23e5dfd"
+    },
+    {
+      "path": "Assets/Settings/SampleSceneProfile.asset",
+      "guid": "10fc4df2da32a41aaa32d77bc913491c"
+    },
+    {
+      "path": "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset",
+      "guid": "18dc0cd2c080841dea60987a38ce93fa"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras",
+      "guid": "ce51c8e33b734b4db6086586558c53a3"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Fonts",
+      "guid": "6ab70aee4d56447429c680537fbf93ed"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources",
+      "guid": "243e06394e614e5d99fab26083b707fa"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders",
+      "guid": "e9f693669af91aa45ad615fc681ed29f"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts",
+      "guid": "b63e0053080646b9819789bf3bf9fa17"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials",
+      "guid": "5808953df7a24274a851aa6dee52d30e"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Prefabs",
+      "guid": "5bff2544887143f5807c7d5059d07f79"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources",
+      "guid": "d6d3a169ad794942a21da6a552d62f6f"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes",
+      "guid": "db1090641b3241f6995b587eb21637bc"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts",
+      "guid": "3979ce59e55144c89a2b3b3f8dcf7fd3"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Sprites",
+      "guid": "701e577af2ba48b689972d42efb95456"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures",
+      "guid": "6e5c6d5e25574122a7a12dbdbbeed156"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Anton OFL.txt",
+      "guid": "73a79399807f4e8388c2cbb5494681ca"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Anton.ttf",
+      "guid": "997a43b767814dd0a7642ec9b78cba41"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Bangers - OFL.txt",
+      "guid": "efe0bf4ac872451e91612d1ae593f480"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Bangers.ttf",
+      "guid": "5dd49b3eacc540408c98eee0de38e0f1"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Electronic Highway Sign.TTF",
+      "guid": "8a2b9e2a607dd2143b58c44bc32410b4"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Oswald-Bold - OFL.txt",
+      "guid": "d2cf87a8a7a94aa8b80dff1c807c1178"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Oswald-Bold.ttf",
+      "guid": "c9f6d0e7bc8541498c9a4799ba184ede"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Roboto-Bold - AFL.txt",
+      "guid": "f28c334d44214474d9702d3ad79ecb0a"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Roboto-Bold - License.txt",
+      "guid": "f0303f887b8fa7243a51432c478ff2f3"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Roboto-Bold.ttf",
+      "guid": "4beb055f07aaff244873dec698d0363e"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Unity - OFL.txt",
+      "guid": "0251f66ebc602a944b35bccd13be2738"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Unity.ttf",
+      "guid": "f4eec857a4fdf2f43be0e9f3d1a984e7"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Crate - Surface Shader Scene.mat",
+      "guid": "e6b9b44320f4448d9d5e0ee634259966"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Crate - URP.mat",
+      "guid": "3b5cc91c3bf8cf74391252247f52fb59"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - Logo Scene.mat",
+      "guid": "c719e38f25a9480abd2480ab621a2949"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - Surface Shader Scene.mat",
+      "guid": "aadd5a709a48466c887296bb5b1b8110"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - URP.mat",
+      "guid": "71529b88994c1a341b22bc57c038674a"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Small Crate_diffuse.mat",
+      "guid": "22262639920f43d6be32430e4e58350d"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Prefabs/Text Popup.prefab",
+      "guid": "b06f0e6c1dfa4356ac918da1bb32c603"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Prefabs/TextMeshPro - Prefab 1.prefab",
+      "guid": "a6e39ced0ea046bcb636c3f0b2e2a745"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Prefabs/TextMeshPro - Prefab 2.prefab",
+      "guid": "fdad9d952ae84cafb74c63f2e694d042"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Color Gradient Presets",
+      "guid": "7f422cd1388b01047a58cd07c7a23d9d"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials",
+      "guid": "4f1e85c79acf49968737939ce8b445c7"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets",
+      "guid": "3ac6db30e75b49b282a3564110579f27"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Color Gradient Presets/Blue to Purple - Vertical.asset",
+      "guid": "479a66fa4b094512a62b0a8e553ad95a"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Color Gradient Presets/Dark to Light Green - Vertical.asset",
+      "guid": "4c86a3366cd840348ebe8dc438570ee4"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Color Gradient Presets/Light to Dark Green - Vertical.asset",
+      "guid": "5cf8ae092ca54931b443bec5148f3c59"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Color Gradient Presets/Yellow to Orange - Vertical.asset",
+      "guid": "69a525efa7e6472eab268f6ea605f06e"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Drop Shadow.mat",
+      "guid": "749b9069dc4742c5bfa5c74644049926"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Outline.mat",
+      "guid": "a00013af81304728b2be1f4309ee2433"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Sunny Days.mat",
+      "guid": "6522f30e342599e4e9dd4cc2cc03c830"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset",
+      "guid": "8a89fa14b10d46a99122fd4f73fca9a2"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow - 2 Pass.mat",
+      "guid": "947a44964e53bf0448ff698b2a2219c0"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow.mat",
+      "guid": "f2dcf029949142e28b974630369c8b4e"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Outline.mat",
+      "guid": "f629c6e43dba4bf38cb74d8860150664"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Glow.mat",
+      "guid": "d75b8f41e959450c84ac6e967084d3e1"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo - URP.mat",
+      "guid": "6751ce1a4611b3940812c13a6847d94f"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo.mat",
+      "guid": "f4e195ac1e204eff960149d1cb34e18c"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset",
+      "guid": "125cb55b44b24c4393181402bc6200e6"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Electronic Highway Sign SDF.asset",
+      "guid": "dc36b3fdc14f47ebb36fd484a67e268a"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Metalic Green.mat",
+      "guid": "8b29aaa3eec7468097ff07adfcf29ac9"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Overlay.mat",
+      "guid": "9ad269c99dcf42b7aedefd83dd5a7b9d"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Soft Mask.mat",
+      "guid": "42df1c7856584b6b8db9a509b6b10074"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Oswald Bold SDF.asset",
+      "guid": "0161d805a3764c089bef00bfe00793f5"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - Drop Shadow.mat",
+      "guid": "b246c4190f4e46ec9352fe15a7b09ce0"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - HDRP Unlit.mat",
+      "guid": "2ddca8f46aa0838419d568affb0ca6b4"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - Surface.mat",
+      "guid": "e6b276ec991f467aa14ef1f3cc665993"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - URP.mat",
+      "guid": "90722b8bd74d9aa49958562aff7bdf76"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset",
+      "guid": "5302535af1044152a457ed104f1f4b91"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF - HDRP LIT - Bloom.mat",
+      "guid": "8d176c01131de8f46ad61094e29d79b2"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF - HDRP LIT - Outline.mat",
+      "guid": "967f61bb1e3e28645a39e0cb647cc79e"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF.asset",
+      "guid": "c9adb1f542a93ae489bacfeae21e8394"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets/Default Sprite Asset.asset",
+      "guid": "fbef3c704dce48f08a44612d6c856c8d"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets/DropCap Numbers.asset",
+      "guid": "14aa93acbb234d16aaef0e8b46814db6"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/01-  Single Line TextMesh Pro.unity",
+      "guid": "2ac8cf212df6445e8aebbe3cb832e993"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/02 - Multi-line TextMesh Pro.unity",
+      "guid": "251716609f634449bfe8ce75c0ed78fe"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/03 - Line Justification.unity",
+      "guid": "21a509e1d3cd49978623fa564adb6f02"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/04 - Word Wrapping.unity",
+      "guid": "8f7137eacd7042d5b17ef0efe5e744f5"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/05 - Style Tags.unity",
+      "guid": "70615243e2be4a81afaab9bf5d273d65"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/06 - Extra Rich Text Examples.unity",
+      "guid": "39a1fa96ad2a449b908fca29d4297a74"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/07 - Superscript & Subscript Example.unity",
+      "guid": "03ec435d4b7140e9b2d87f79136d8374"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/08 - Improved Text Alignment.unity",
+      "guid": "5fe2257128d9401fad0790f581dc8a6f"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/09 - Margin Tag Example.unity",
+      "guid": "349f38d3606449708c7340d26740e1e2"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/10 - Bullets & Numbered List Example.unity",
+      "guid": "c3f814e1d12c45568daf3dd9a86a0e61"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/11 - The Style Tag.unity",
+      "guid": "84ed36ad77dd4956b2ffe3769f759879"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/12 - Link Example.unity",
+      "guid": "9747140c28254be2adc582210dfb89b8"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/12a - Text Interactions.unity",
+      "guid": "08572ab7713642c8a60789750f0bce5c"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/13 - Soft Hyphenation.unity",
+      "guid": "875684baf40f4d008ce806d03e2a81b2"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/14 - Multi Font & Sprites.unity",
+      "guid": "22a2fba786ad4c40ac0ba09f0b933100"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/15 - Inline Graphics & Sprites.unity",
+      "guid": "e76e6c0f81964cbda3fe0b7d26ed8060"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/16 - Linked text overflow mode example.unity",
+      "guid": "9442cda25baa4a0bb544c4d095b00caa"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/17 - Old Computer Terminal.unity",
+      "guid": "3e2e4d7b0bed4cf9ab827e9f32448f69"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/18 - ScrollRect & Masking & Layout.unity",
+      "guid": "03f9d74cec8e4b94a29d2dfd177c821b"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/19 - Masking Texture & Soft Mask.unity",
+      "guid": "9abcd5bd764646568a6ea70d00f9264c"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/20 - Input Field with Scrollbar.unity",
+      "guid": "337f92480dd24675aae9e79210fb1ad9"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/21 - Script Example.unity",
+      "guid": "50f52f9274434ecfb34dd87f0836f323"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/22 - Basic Scripting Example.unity",
+      "guid": "6250f98e58fe4abbaada5d84b7ca846d"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/23 - Animating Vertex Attributes.unity",
+      "guid": "54e994244b4b467e8583cf2da6dcc716"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "guid": "57694ed9d1cd1e340a4924c0f2eac8e3"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "guid": "8c4969fd8ba94a68b07cf11f3e7a5137"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/25 - Sunny Days Example.unity",
+      "guid": "f9b4c22e15cff344ba9fc6542a58dd07"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/26 - Dropdown Placeholder Example.unity",
+      "guid": "0851605490a599b46b6ac5cb681d93ea"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/27 - Double Pass Shader Example.unity",
+      "guid": "3b38a6ba32b869f48812e595baf39746"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example",
+      "guid": "a7eaeb4188c60454faf0a41c253b505c"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example.unity",
+      "guid": "eea2b7206368b444e84fbec4ec32b64a"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/Benchmark (Floating Text).unity",
+      "guid": "16177da2e3254cee91944756d5f8ddd3"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example/Sky and Fog Volume Profile.asset",
+      "guid": "83ba2e375bed45f48bce43e5a5f7c88a"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark01.cs",
+      "guid": "f970ea55f9f84bf79b05dab180b8c125"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark01_UGUI.cs",
+      "guid": "8ef7be1c625941f7ba8ed7cc71718c0d"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark02.cs",
+      "guid": "e8538afcddc14efbb5d9e94b7ae50197"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark03.cs",
+      "guid": "a73109742c8d47ac822895a473300c29"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark04.cs",
+      "guid": "dc20866c0d5e413ab7559440e15333ae"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/CameraController.cs",
+      "guid": "2d687537154440a3913a9a3c7977978c"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/ChatController.cs",
+      "guid": "53d91f98a2664f5cb9af11de72ac54ec"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/DropdownSample.cs",
+      "guid": "ac1eb05af6d391b4eb0f4c070a99f1d0"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/EnvMapAnimator.cs",
+      "guid": "a4b6f99e8bc54541bbd149b014ff441c"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/ObjectSpin.cs",
+      "guid": "4f19c7f94c794c5097d8bd11e39c750d"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/ShaderPropAnimator.cs",
+      "guid": "2787a46a4dc848c1b4b7b9307b614bfd"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/SimpleScript.cs",
+      "guid": "9eff140b25d64601aabc6ba32245d099"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/SkewTextExample.cs",
+      "guid": "d412675cfb3441efa3bf8dcd9b7624dc"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TeleType.cs",
+      "guid": "e32c266ee6204b21a427753cb0694c81"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TextConsoleSimulator.cs",
+      "guid": "43bcd35a1c0c40ccb6d472893fe2093f"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TextMeshProFloatingText.cs",
+      "guid": "a4d4c76e63944cba8c7d00f56334b98c"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TextMeshSpawner.cs",
+      "guid": "76c11bbcfddf44e0ba17d6c2751c8d84"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMPro_InstructionOverlay.cs",
+      "guid": "c3c1afeda5e545e0b19add5373896d2e"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_DigitValidator.cs",
+      "guid": "1a7eb92a01ed499a987bde9def05fbce"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_ExampleScript_01.cs",
+      "guid": "6f2c5b59b6874405865e2616e4ec276a"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_FrameRateCounter.cs",
+      "guid": "686ec78b56aa445795335fbadafcfaa4"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_PhoneNumberValidator.cs",
+      "guid": "83680ab1a69f4102ac67d1459fe76e1f"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextEventCheck.cs",
+      "guid": "d736ce056cf444ca96e424f4d9c42b76"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextEventHandler.cs",
+      "guid": "1312ae25639a4bae8e25ae223209cc50"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextInfoDebugTool.cs",
+      "guid": "21256c5b62f346f18640dad779911e20"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextSelector_A.cs",
+      "guid": "103e0a6a1d404693b9fb1a5173e0e979"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextSelector_B.cs",
+      "guid": "a05dcd8be7ec4ccbb35c26219884aa37"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_UiFrameRateCounter.cs",
+      "guid": "24b0dc2d1d494adbbec1f4db26b4cf83"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexColorCycler.cs",
+      "guid": "91b8ba3d52e041fab2d0e0f169855539"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexJitter.cs",
+      "guid": "2ed57967c52645d390a89dcf8f61ba73"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexShakeA.cs",
+      "guid": "f7cfa58e417a46ea8889989684c2522e"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexShakeB.cs",
+      "guid": "e4e0d9ccee5f4950be8979268c9014e0"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexZoom.cs",
+      "guid": "52ec835d14bd486f900952b77698b7eb"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/WarpTextExample.cs",
+      "guid": "790744c462254b7ba8038e6ed28b3db2"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Sprites/Default Sprites.png",
+      "guid": "a0fc465d6cf04254a2938578735e2383"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Sprites/DropCap Numbers.psd",
+      "guid": "fd09957580ac4326916010f1f260975b"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Brushed Metal 3.jpg",
+      "guid": "f88677df267a41d6be1e7a6133e7d227"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Floor Cement.jpg",
+      "guid": "283f897e4925411ebbaa758b4cb13fc2"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Floor Tiles 1 - diffuse.jpg",
+      "guid": "85ac55597b97403c82fc6601a93cf241"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Fruit Jelly (B&W).jpg",
+      "guid": "1cdc5b506b1a4a33a53c30669ced1f51"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Gradient Diagonal (Color).jpg",
+      "guid": "2ce5c55e85304b819a1826ecbc839aa5"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Gradient Horizontal (Color).jpg",
+      "guid": "6eb184de103d4b3f812b38561065192f"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Gradient Vertical (Color).jpg",
+      "guid": "03d0538de6e24c0f819bfc9ce084dfa9"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Mask Zig-n-Zag.psd",
+      "guid": "bb8dfcd263ad4eb383a33d74a720be6f"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_diffuse.jpg",
+      "guid": "602cb87b6a29443b8636370ea0751574"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_normal.jpg",
+      "guid": "8878a782f4334ecbbcf683b3ac780966"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Sunny Days - Seamless.jpg",
+      "guid": "17c350171f7a3ca479f830547c66d187"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Text Overflow - Linked Text Image 1.png",
+      "guid": "4ccf43d26c4748c792174516f4a8fcef"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Text Overflow - Linked Text UI Screenshot.png",
+      "guid": "c76d18757a194d618355f05f815cb0a1"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Circle.psd",
+      "guid": "10c49fcd9c64421db7c0133e61e55f97"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Diagonal.psd",
+      "guid": "ed5290d8df18488780e2996b9b882f01"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Radial Double.psd",
+      "guid": "7631f4eff8f74ed38eb3eb9db17134e1"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Radial Quad.psd",
+      "guid": "2b5e9ae96c5644d8bae932f8b4ca68a2"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt",
+      "guid": "6e59c59b81ab47f9b6ec5781fa725d2c"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Fonts/LiberationSans.ttf",
+      "guid": "e3265ab4bf004d28a9537516768c1c75"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Fonts & Materials",
+      "guid": "731f1baa9d144a9897cb1d341c2092b8"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/LineBreaking Following Characters.txt",
+      "guid": "fade42e8bc714b018fac513c043d323b"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/LineBreaking Leading Characters.txt",
+      "guid": "d82c1b31c7e74239bff1220585707d2b"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Style Sheets",
+      "guid": "4aecb92fff08436c8303b10eab8da368"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/TMP Settings.asset",
+      "guid": "3f5b5dff67a942289a9defa416b206f3"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat",
+      "guid": "e73a58f6e2794ae7b1b7e50b7fb811b0"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+      "guid": "2e498d1c8094910479dc3e1b768306a4"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat",
+      "guid": "79459efec17a4d00a321bdcc27bbc385"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+      "guid": "8f586378b4e144a9851e7b34d9b748ee"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Style Sheets/Default Style Sheet.asset",
+      "guid": "f952c082cb03451daed3ee968ac6c63e"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/SDFFunctions.hlsl",
+      "guid": "96de908384869cd409c75efa351d5edf"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMPro.cginc",
+      "guid": "407bc68d299748449bbf7f48ee690f8d"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMPro_Mobile.cginc",
+      "guid": "c334973cef89a9840b0b0c507e0377ab"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMPro_Properties.cginc",
+      "guid": "3997e2241185407d80309a82f9148466"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMPro_Surface.cginc",
+      "guid": "d930090c0cd643c7b55f19a38538c162"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_Bitmap-Custom-Atlas.shader",
+      "guid": "48bb5f55d8670e349b6e614913f9d910"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_Bitmap-Mobile.shader",
+      "guid": "1e3b057af24249748ff873be7fafee47"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_Bitmap.shader",
+      "guid": "128e987d567d4e2c824d754223b3f3b0"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF Overlay.shader",
+      "guid": "dd89cf5b9246416f84610a006f916af7"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF SSD.shader",
+      "guid": "14eb328de4b8eb245bb7cea29e4ac00b"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP LIT.shadergraph",
+      "guid": "ca2ed216f98028c4dae6c5224a952b3c"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP UNLIT.shadergraph",
+      "guid": "f63d574838ccfb44f84acc05fed0af48"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Masking.shader",
+      "guid": "bc1ede39bf3643ee8e493720e4259791"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Overlay.shader",
+      "guid": "a02a7d8c237544f1962732b55a9aebf1"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile SSD.shader",
+      "guid": "c8d12adcee749c344b8117cf7c7eb912"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile-2-Pass.shader",
+      "guid": "0178fcb869bafef4690d177d31d17db8"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+      "guid": "fe393ace9b354375a9cb14cdbbc28be4"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Surface-Mobile.shader",
+      "guid": "85187c2149c549c5b33f0cdb02836b17"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Surface.shader",
+      "guid": "f7ada0af4f174f0694ca6a487b8f543d"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-URP Lit.shadergraph",
+      "guid": "a3d800b099a06e0478fb790c5e79057a"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-URP Unlit.shadergraph",
+      "guid": "124c112a6e8f1a54e8b0870e881b56d8"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader",
+      "guid": "68e6db2ebdc24f95958faec2be5558d6"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_Sprite.shader",
+      "guid": "cf81c85f95fe47e1a27f6ae460cf182c"
+    },
+    {
+      "path": "Assets/Textures/SeasonPlaceholders",
+      "guid": "73fa9515c6b9e144185040ace0b4bd27"
+    },
+    {
+      "path": "Assets/Textures/SeasonPlaceholders/Season_Autumn_Placeholder.png",
+      "guid": "7695e288466d6dd47bc8956d59819372"
+    },
+    {
+      "path": "Assets/Textures/SeasonPlaceholders/Season_Spring_Placeholder.png",
+      "guid": "16a0eee7735cfce4a9aacd4d14599af0"
+    },
+    {
+      "path": "Assets/Textures/SeasonPlaceholders/Season_Summer_Placeholder.png",
+      "guid": "281d84f677a7dfc46b7edf512c14bacf"
+    },
+    {
+      "path": "Assets/Textures/SeasonPlaceholders/Season_Winter_Placeholder.png",
+      "guid": "5487641daeb59bf4593db23a9085f1af"
+    },
+    {
+      "path": "Assets/TutorialInfo/Icons",
+      "guid": "8a0c9218a650547d98138cd835033977"
+    },
+    {
+      "path": "Assets/TutorialInfo/Layout.wlt",
+      "guid": "eabc9546105bf4accac1fd62a63e88e6"
+    },
+    {
+      "path": "Assets/TutorialInfo/Scripts",
+      "guid": "5a9bcd70e6a4b4b05badaa72e827d8e0"
+    },
+    {
+      "path": "Assets/TutorialInfo/Icons/URP.png",
+      "guid": "727a75301c3d24613a3ebcec4a24c2c8"
+    },
+    {
+      "path": "Assets/TutorialInfo/Scripts/Editor",
+      "guid": "3ad9b87dffba344c89909c6d1b1c17e1"
+    },
+    {
+      "path": "Assets/TutorialInfo/Scripts/Readme.cs",
+      "guid": "fcf7219bab7fe46a1ad266029b2fee19"
+    },
+    {
+      "path": "Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs",
+      "guid": "476cc7d7cd9874016adc216baab94a0a"
+    },
+    {
+      "path": "Assets/XR/Loaders",
+      "guid": "85dab11ea0836cd4d9b401f65998ac40"
+    },
+    {
+      "path": "Assets/XR/Resources",
+      "guid": "f9379d2aa5011ae4db3457694bd9faea"
+    },
+    {
+      "path": "Assets/XR/Settings",
+      "guid": "62fa584473674a246959c412cceb238f"
+    },
+    {
+      "path": "Assets/XR/UserSimulationSettings",
+      "guid": "074efd32edf72394eb3f1555ad87cfac"
+    },
+    {
+      "path": "Assets/XR/XRGeneralSettingsPerBuildTarget.asset",
+      "guid": "c15c44ce3d19bd0409512bf964392970"
+    },
+    {
+      "path": "Assets/XR/Loaders/ARCoreLoader.asset",
+      "guid": "b3cb2a4e5d44037478e7e280ddc8d6f4"
+    },
+    {
+      "path": "Assets/XR/Loaders/SimulationLoader.asset",
+      "guid": "f715234106898ad4b81c98c31430841d"
+    },
+    {
+      "path": "Assets/XR/Resources/ARCoreRuntimeSettings.asset",
+      "guid": "7e34849853059af42a076acf9c0edd05"
+    },
+    {
+      "path": "Assets/XR/Resources/XRSimulationRuntimeSettings.asset",
+      "guid": "4c641dff44eabfb40bfe23a04dff032d"
+    },
+    {
+      "path": "Assets/XR/Settings/ARCoreSettings.asset",
+      "guid": "023c3f5e14c21f94dbc40a0f056de3fb"
+    },
+    {
+      "path": "Assets/XR/Settings/XRSimulationSettings.asset",
+      "guid": "af154e22c543680428e9fa074ba4457f"
+    },
+    {
+      "path": "Assets/XR/UserSimulationSettings/Resources",
+      "guid": "81bbcacde6b2fa040a7387f8735094ed"
+    },
+    {
+      "path": "Assets/XR/UserSimulationSettings/SimulationEnvironmentAssetsManager.asset",
+      "guid": "70ce1b700f9607b4184f0be32cbc0dfe"
+    },
+    {
+      "path": "Assets/XR/UserSimulationSettings/Resources/XRSimulationPreferences.asset",
+      "guid": "396d4898aea11664d9230fad8d3e11aa"
+    },
+    {
+      "path": "Assets/_Recovery/0 (1).unity",
+      "guid": "3f9715d8d983077418a4c1c7b0d7227e"
+    },
+    {
+      "path": "Assets/_Recovery/0 (2).unity",
+      "guid": "860dd8da61af01149975e2667cf4ad69"
+    },
+    {
+      "path": "Assets/_Recovery/0 (3).unity",
+      "guid": "ad4f8c5c49303344295a34297a43669b"
+    },
+    {
+      "path": "Assets/_Recovery/0 (4).unity",
+      "guid": "b7865402909874149944ca91775eb9ca"
+    },
+    {
+      "path": "Assets/_Recovery/0 (5).unity",
+      "guid": "9de60a4c40cfa6e4c967a709cadbef6d"
+    },
+    {
+      "path": "Assets/_Recovery/0.unity",
+      "guid": "f97d6d6718a8af14188e9d528dc2b87c"
+    }
+  ],
+  "resourcePaths": [
+    "icon_chatbot.png",
+    "MaplestoryBoldSDF.asset",
+    "ARFlowers/Flower.fbx",
+    "ARFlowers/rose.obj",
+    "BenchmarkImages/35341_51124_340.jpg",
+    "BenchmarkImages/5d1824b.jpg",
+    "Character/char_fail.png",
+    "Character/char_idle.png",
+    "Character/char_success.png",
+    "Character/README.txt",
+    "PlantDetail/reference_photos.json",
+    "SeasonPlaceholders/Season_Autumn_Placeholder.png",
+    "SeasonPlaceholders/Season_Spring_Placeholder.png",
+    "SeasonPlaceholders/Season_Summer_Placeholder.png",
+    "SeasonPlaceholders/Season_Winter_Placeholder.png",
+    "TeacherProfile/teacher_avatar.png",
+    "Title/title_background.png",
+    "Title/title_bgm.mp3",
+    "VoiceSamples/elder_female.wav",
+    "VoiceSamples/elder_male.wav",
+    "VoiceSamples/teacher_female_a.wav",
+    "VoiceSamples/teacher_female_b.wav",
+    "VoiceSamples/teacher_male_a.wav",
+    "VoiceSamples/teacher_male_b.wav"
+  ],
+  "persistentKeys": [
+    "ArNature_Plant_DB",
+    "Nature_AutoVoice"
+  ],
+  "preservedScene": "Assets/Scenes/SampleScene.unity",
+  "note": "GUIDs and Resources paths captured before asset migration. Do not regenerate metadata."
+}

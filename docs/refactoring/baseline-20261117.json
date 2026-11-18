@@ -1,0 +1,2319 @@
+{
+  "head": "0520acbbcfdd7a5702fce7be4505ee95afaa0ded",
+  "originalBranch": "main",
+  "backupPath": "C:\\Users\\admin_25\\.codex\\backups\\AR_Nature_Guides\\portfolio_20261117_172111",
+  "backupFileCount": 1438,
+  "preservedFiles": [
+    {
+      "path": "Assets/Editor/NatureAndroidPermissions.cs",
+      "bytes": 2319,
+      "sha256": "23e8b0db70c1d0a32c1bc24c49939cbb6e98a65ee3cc9d0621b6f674cdbacc9c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Editor/Week4AndroidBuildValidation.cs",
+      "bytes": 1686,
+      "sha256": "e23b8e476bb507c6e9ca5a6648052a3ca6666a85ab6bd2f585a99cc2229bdd6b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Editor/Week4LiveGeminiValidation.cs",
+      "bytes": 4799,
+      "sha256": "b981d072b0255446dc14536fb6428e78b4f6f6bab8e52883e6b192ccae1732f1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Editor/Week4PlayModeValidation.cs",
+      "bytes": 16829,
+      "sha256": "c555d9211c34e1cc86c1f5ca0adc7175f8f5fff312dfd5b3f15860bdd5aabfc5",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Editor/Week5AutomatedValidation.cs",
+      "bytes": 54702,
+      "sha256": "4e87c57761652aeb37822a1b2999bdb3b3ff00442a02e7744754a4ef32d29d61",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Editor/Week7Validation.cs",
+      "bytes": 9312,
+      "sha256": "891cab43a31de8bc9c293ecc2664d6ee14e6a2665f93d28eaeaa2be0f7a80634",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/3342137.png",
+      "bytes": 13981,
+      "sha256": "ffcbaf73fb8c8e9e9a518ed46afb5fba1268057b83af7d43a9c5d48fd4c827dd",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/4713823.png",
+      "bytes": 32445,
+      "sha256": "b72c424b8b67508c7390ef4e58886ed4e29c51da074ed603b7bbcddc9040e671",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/74207120-노란-웃는-얼굴-긍정적-인-사람-감정-아이콘-플랫-벡터-일러스트-레이션-removebg-preview.png",
+      "bytes": 87413,
+      "sha256": "2a4f057a1c30dc6b7700080fae9c0f3b89ed9226c08b10aa7e0d3cb0a271bb53",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/8377243.png",
+      "bytes": 13213,
+      "sha256": "1bc032063dc2d3269479bdac4c99f6ac0b4efa5ea440cfbd831f31506fbe8a2b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/ARR-removebg-preview.png",
+      "bytes": 49433,
+      "sha256": "1813f61c5a0e6ec32239538bbd66cd966d5060c63107e6f8ae629e521a059f11",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/ARR.png",
+      "bytes": 6418,
+      "sha256": "8ecfeeba325f832d0fd732fcefa54fc0311a7e999a7dcf6c2b893c2dded7c485",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Btn_Capture_Main.png",
+      "bytes": 15242,
+      "sha256": "a151d19b439f9a7649bc6765ffd83f51ddec6f77974b1e41e9caae76939b6055",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Btn_Menu_Leaf.png",
+      "bytes": 15145,
+      "sha256": "20b36376eb5f306f4a8b52a60223064dc22b9389ea474c68e2c21b0500ae5734",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Btn_Refresh.png",
+      "bytes": 1295,
+      "sha256": "40ab625f72f3e170d7ba54fc71ed2f527a2e2bc334c50e8b8b25c10f6bef0f51",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Button - 탐험 기록.png",
+      "bytes": 738,
+      "sha256": "5eed73cb81148a40af72d84845a20e6bc1e028de494dc49014853a6d9d2c05e2",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Container (2).png",
+      "bytes": 13740,
+      "sha256": "fe729b0b702ad458523877759a4c576d9d160774943d0c7f3cd04ef9338307db",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Container (3).png",
+      "bytes": 65264,
+      "sha256": "5933992d8cfcc4fc0d28814a17d14271664fc27e8ebc6413741d0f0db236e057",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Container (5).png",
+      "bytes": 4932,
+      "sha256": "a1cbcd56faf9c7d0471e2ab16169e9b2477659749aa154392cf0dbb0e0732066",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Container (7).png",
+      "bytes": 82186,
+      "sha256": "c8a01def02a320395525c424478096e4bc25fff34b0c8a063aa92063f61973c1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Container.png",
+      "bytes": 5491,
+      "sha256": "80ef4e84f21644abe899bc0b455e462b028f985bffb456d25ce56b1d4b792159",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Container_2.png",
+      "bytes": 933,
+      "sha256": "3da19ef1c3a9976fc9482b05e35c08b0eaeb3b62a14bd6395f759a8d66a43ffe",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Icon (3).png",
+      "bytes": 880,
+      "sha256": "a3fc79bb9e1e1e2f07c74b1c453f29e22fa64ce113505b2f239e1cff34d615c6",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Icon (4).png",
+      "bytes": 590,
+      "sha256": "012e5afb9a1d6a92af7bc00135a52870866c4a62123f8e751d73c5ae0c8eeb37",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Icon (5).png",
+      "bytes": 864,
+      "sha256": "f85f990b60f50e2484d52315f8fdbc4db30ede62235ede9f708cce3b42bf22cb",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Icon 1.png",
+      "bytes": 1383,
+      "sha256": "59d8ede7200382a218a81b2945baf69141feaa36ee49d7ee6cbdb570003906a5",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/Icon.png",
+      "bytes": 414,
+      "sha256": "e8a5ce8dd88eef7e09a5937bd8c20e25d3c182c5f3a543523bf5dda4fc22dc30",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/UI_Card_Summary_Bg.png",
+      "bytes": 14536,
+      "sha256": "2264d433ed2571c221311b33a171774d66f92e3aa2d8e31fbbbf0da50dc6f0d4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/ar-removebg-preview.png",
+      "bytes": 42957,
+      "sha256": "364d2fa073446ec83e26df9045631e3032842d829d5ea986b9a31fe07f2f7b5c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/ar.jpg",
+      "bytes": 6034,
+      "sha256": "2811ac9a3952f5f7b284e95cefcc1a9ae4b933b726dc96169210a382bda77aa1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/icon_chatbot.png",
+      "bytes": 82040,
+      "sha256": "cd88aba4f86867f4450a93bab78bada9191397e370cd402608a10a5a6a34776a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/season_autumn_placeholder_1781831434516.png",
+      "bytes": 540713,
+      "sha256": "7c4c581b0c45a918716af3fa59f1deb20dce5b0cebc49459a822527b4c098442",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/season_spring_placeholder_1781831417350.png",
+      "bytes": 581424,
+      "sha256": "91b8223bc9c1845d74e4816ca86d29fa5b88f3af71607799fd3ab5bd92bc58af",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/season_summer_placeholder_1781831426033.png",
+      "bytes": 612270,
+      "sha256": "2cebae1dfc1e477dba893e262e0678c1a5aef6cbdcefd7199721affe0b6d0474",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/season_winter_placeholder_1781831444426.png",
+      "bytes": 467068,
+      "sha256": "e530bef4b4618c2fcfb66d846df36593a46801bdb278778702fb590948073d9d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/개화시기.png",
+      "bytes": 1892,
+      "sha256": "c2f9a0afda5b3ed89ed193218ee195cc8ef3055c75c6bfbcee4af58d84d27ba9",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/생태정보.png",
+      "bytes": 2389,
+      "sha256": "2f1cbd951ba841be9b8d9db4efe7a79a8673661516f82d0cbd0dce9de46c3227",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/특징.png",
+      "bytes": 2388,
+      "sha256": "711a63e6c1f917a2f172388a4fc59bb95ec36377a0a6ce902b00fc66d91a46dd",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Figma/학명.png",
+      "bytes": 2208,
+      "sha256": "32b154b4fff5d7c1bcff33c2e41ca750144593136e966308e5cbe8de3bc57ff4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Flower.fbx",
+      "bytes": 841692,
+      "sha256": "22f2b28d667f93846993c6baa5b489e537d6c49e3995433b3286615a3e5e21c4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/InputSystem_Actions.inputactions",
+      "bytes": 42061,
+      "sha256": "cd5a6308f9bce6ddac2023b5ed185ff6bc36ac09fbfd9680054d367822203812",
+      "tracked": true
+    },
+    {
+      "path": "Assets/MaplestoryFont_TTF/Maplestory Bold SDF.asset",
+      "bytes": 34067497,
+      "sha256": "b90c4011900ef4788cf2774e917bdd6c57e2c79b1af61cade2b320994c136f63",
+      "tracked": true
+    },
+    {
+      "path": "Assets/MaplestoryFont_TTF/Maplestory Bold.ttf",
+      "bytes": 1394116,
+      "sha256": "d57eaff48a793ff872a0f33bba2943d058d07c81ed64c68054858a287b85811a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/MaplestoryFont_TTF/Maplestory Light SDF.asset",
+      "bytes": 33953512,
+      "sha256": "b7d5de35717a904efcbea98b089ef20180167e58a5305015fb2dd397a7a3000a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/MaplestoryFont_TTF/Maplestory Light.ttf",
+      "bytes": 1357656,
+      "sha256": "6d51d8e576f77b01914095aa1f69f9d37c16d93fe940d748962867f218442ba9",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Models/Flowers/flower_sample/Flower.fbx",
+      "bytes": 841692,
+      "sha256": "22f2b28d667f93846993c6baa5b489e537d6c49e3995433b3286615a3e5e21c4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Models/Flowers/rose_sample/rose.obj",
+      "bytes": 13362110,
+      "sha256": "7163d5dc7ddf6ef6cb9ce74a16279cf06761bb751b91a36137e60ee961797245",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Plant_Slot_Prefab.prefab",
+      "bytes": 2808,
+      "sha256": "eee15fc0731509817a2a9db099c1c112b8df66b599f16a57ab173bc8bc84b061",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Prefabs/Bottom_Notice_Panel.prefab",
+      "bytes": 10607,
+      "sha256": "cb907b8b316edb735986bb1b4402ed04bae5d94494fce3728ac31dcddef96e1e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Prefabs/Card_Plant_Item .prefab",
+      "bytes": 23991,
+      "sha256": "81f378f1089055ac96b2ffb3662aa63a92cd9742e9141a5b0d95b39a6e6124be",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Prefabs/Plant_Dictionary_Panel.prefab",
+      "bytes": 212310,
+      "sha256": "2beb016529d684678554bae4f646b27df5751903ac0bc27746e148adb6d7693d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Prefabs/Plant_Status_Bubble 1.prefab",
+      "bytes": 12756,
+      "sha256": "28d7e9f8d5ae2ba1913eb3e2b7805d080456e609ef0f4a8f7263b9868d9e94cd",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Prefabs/Plant_Status_Bubble.prefab",
+      "bytes": 12761,
+      "sha256": "7c603b4067b1311a3379fbfbac3764848f66b7b53e4c7837aa834793b1b1b163",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Readme.asset",
+      "bytes": 1144,
+      "sha256": "6d098604e909b6a0e64fe5910c2719704864d49678bcf5413bd47b67e5490107",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/ARFlowers/Flower.fbx",
+      "bytes": 841692,
+      "sha256": "22f2b28d667f93846993c6baa5b489e537d6c49e3995433b3286615a3e5e21c4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/ARFlowers/rose.obj",
+      "bytes": 13362110,
+      "sha256": "7163d5dc7ddf6ef6cb9ce74a16279cf06761bb751b91a36137e60ee961797245",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/BenchmarkImages/35341_51124_340.jpg",
+      "bytes": 250338,
+      "sha256": "53d56ec7711f18134b92ff2bfa1beee2ef943c5d0fbd25fbbcea9136c896ab9f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/BenchmarkImages/5d1824b.jpg",
+      "bytes": 49360,
+      "sha256": "0ce2b630db77bd56f710f15e92add02534aa5e065ac164b63a1648a54d62924a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/Character/README.txt",
+      "bytes": 1055,
+      "sha256": "0ba256f8b138fc5ccebf9f555a87fdf9b07ad16b8129fb3e6223ad55dbf39665",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/Character/char_fail.png",
+      "bytes": 675053,
+      "sha256": "f75943d35a900dafa2bb1af380a01ae069ea78ea10fbeda26e307b45c4346124",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/Character/char_idle.png",
+      "bytes": 917014,
+      "sha256": "4732a95c6f1f872b8cdaeca3de44214deae042de7c004f2354974a4c937ad2b4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/Character/char_success.png",
+      "bytes": 452950,
+      "sha256": "3d1b9eb51c404c1c5a0f1827635f73e49542c7668131082cc8fa5d5c10a03f32",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/MaplestoryBoldSDF.asset",
+      "bytes": 34113450,
+      "sha256": "b0f1da66964320079cf0c6b0643b7fd9501d91983185ab4b79ea176b960dc92e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/PerformanceTestRunInfo.json",
+      "bytes": 3392,
+      "sha256": "deb521bc62aecd6acd18ed702774976eca046753c9350203ac75877699c6660d",
+      "tracked": false
+    },
+    {
+      "path": "Assets/Resources/PerformanceTestRunSettings.json",
+      "bytes": 23,
+      "sha256": "600c5c3dab7e18e51c28aad096457da91fcf60a3eedd908b6bf30194dae2b55b",
+      "tracked": false
+    },
+    {
+      "path": "Assets/Resources/PlantDetail/reference_photos.json",
+      "bytes": 18237,
+      "sha256": "5fed7086f5aa985e2fb58b5f07b3209b6870de5e8b3aedfc6eb843395331d10b",
+      "tracked": false
+    },
+    {
+      "path": "Assets/Resources/SeasonPlaceholders/Season_Autumn_Placeholder.png",
+      "bytes": 540713,
+      "sha256": "7c4c581b0c45a918716af3fa59f1deb20dce5b0cebc49459a822527b4c098442",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/SeasonPlaceholders/Season_Spring_Placeholder.png",
+      "bytes": 581424,
+      "sha256": "91b8223bc9c1845d74e4816ca86d29fa5b88f3af71607799fd3ab5bd92bc58af",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/SeasonPlaceholders/Season_Summer_Placeholder.png",
+      "bytes": 612270,
+      "sha256": "2cebae1dfc1e477dba893e262e0678c1a5aef6cbdcefd7199721affe0b6d0474",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/SeasonPlaceholders/Season_Winter_Placeholder.png",
+      "bytes": 467068,
+      "sha256": "e530bef4b4618c2fcfb66d846df36593a46801bdb278778702fb590948073d9d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/TeacherProfile/teacher_avatar.png",
+      "bytes": 87413,
+      "sha256": "2a4f057a1c30dc6b7700080fae9c0f3b89ed9226c08b10aa7e0d3cb0a271bb53",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/Title/title_background.png",
+      "bytes": 2076884,
+      "sha256": "595a07a0eb733a348cdbed7cdf48ba41faa6be86fec48d7d2fb16251486edd92",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/Title/title_bgm.mp3",
+      "bytes": 2202226,
+      "sha256": "f33512c2c6a6dc4822df1d7a26ef1ccb903d87a9560319a429ec775756e17665",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/elder_female.wav",
+      "bytes": 843236,
+      "sha256": "fbddbdcd1f0f374a6d1f6b965f456050a476a63e82cf66c09ed5c57d61de1a3b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/elder_male.wav",
+      "bytes": 754916,
+      "sha256": "b62ddbb6d6cf0eb0cb169a63b1093e6629006ecc711253bb72163fe06a72a3b4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/teacher_female_a.wav",
+      "bytes": 708836,
+      "sha256": "03c0fbfec67e2cce2dfce535168e10524114f4550c64a3b53af7be8d6a72683f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/teacher_female_b.wav",
+      "bytes": 751076,
+      "sha256": "d89580df2afb6c9ae5ba4f512d341a3adc43cbd513f8d93cf42f8a2ba57b7045",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/teacher_male_a.wav",
+      "bytes": 693476,
+      "sha256": "613a0b4112156507bad1d8f715d77eb688801ceb05c4509c054b97da8ae3e488",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/VoiceSamples/teacher_male_b.wav",
+      "bytes": 760676,
+      "sha256": "af3e373dd1f079d1321242ff07020e62686e4abc34a3da4053c74bc6132bc4a8",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Resources/icon_chatbot.png",
+      "bytes": 82040,
+      "sha256": "cd88aba4f86867f4450a93bab78bada9191397e370cd402608a10a5a6a34776a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Scenes/SampleScene.unity",
+      "bytes": 345286,
+      "sha256": "7de9e7d211981f0aceeb1adfe55cb4771ebdae678d5165b7924aaf13ce81c454",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Settings/DefaultVolumeProfile.asset",
+      "bytes": 24035,
+      "sha256": "463776c51ae49d4fef980e8fd268081b2f505610d79315003faae1acff8f4115",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Settings/Mobile_RPAsset.asset",
+      "bytes": 4650,
+      "sha256": "bcfe19a2dcd788b331c0a69b7e35da035533316e68a5f3236815e7872ac6d3d3",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Settings/Mobile_Renderer.asset",
+      "bytes": 2381,
+      "sha256": "22fe15a0560c6d1ca80abb280a9853d1e6786699839afc3d042c63ab9a82750c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Settings/PC_RPAsset.asset",
+      "bytes": 4669,
+      "sha256": "08a9c221b335a0dbca1b6967b7de5c42b957c5f0d5e43da9edb36ca8fce5966b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Settings/PC_Renderer.asset",
+      "bytes": 3439,
+      "sha256": "3d0b01d8ded3327263b6690be128a3de58d17c514943ae42fe743a3e084a9c79",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Settings/SampleSceneProfile.asset",
+      "bytes": 3703,
+      "sha256": "a8677d4bac051d24caa11cd622e39f968155ee277bfce132274f1de225692fe9",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset",
+      "bytes": 26792,
+      "sha256": "9706aec57a7531f7c2aba7c0a2143caf2ba5491deab3313832aec02c2facca7b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Anton OFL.txt",
+      "bytes": 4487,
+      "sha256": "2d2d50dedc217f2e0ac0ac86fbfdb8924e4a53522753e0f8f16f2a7b8c8e419a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Anton.ttf",
+      "bytes": 42376,
+      "sha256": "d86f6a6f364ab85b0ab275f770355d9847bbe5feff040b55bb392e825c50b4bc",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Bangers - OFL.txt",
+      "bytes": 4491,
+      "sha256": "18b29dd9aa5a7bcdf57d57332ba65ef0eb1f90c09dbf348b473b6611bab4d2d1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Bangers.ttf",
+      "bytes": 39676,
+      "sha256": "321ffd247939d12810b05472fb87e2bdac3fb8fcb430d1817b934b3ad55caf40",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Electronic Highway Sign.TTF",
+      "bytes": 73060,
+      "sha256": "09c9c0e13ed67bf202a61057afb0b6e4feb4241e74561624a2ed6cf03307ec3c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Oswald-Bold - OFL.txt",
+      "bytes": 4494,
+      "sha256": "36d79daa59517826275adb2e1615e49ac93528851c5516f5e7329bceaf0be792",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Oswald-Bold.ttf",
+      "bytes": 53056,
+      "sha256": "fddd19f5a6d8e9f5ccf42fa3cb4542db815b05ba14c0b1cd00f484e6c1c431a1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Roboto-Bold - AFL.txt",
+      "bytes": 11558,
+      "sha256": "49bbe9114e49214df2ccc324cb3ac8d1d1aa1c3a0947f94c286765e86647b32e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Roboto-Bold - License.txt",
+      "bytes": 157,
+      "sha256": "ab24f8857874386232a4731efb012725eeff3dd9386ee9a97d8de6afd67ccfc5",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Roboto-Bold.ttf",
+      "bytes": 170760,
+      "sha256": "7d0b991ee3e0be7af01ad7ea8cd2beea6c00a25e679a0226b6737f079aafff86",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Unity - OFL.txt",
+      "bytes": 4458,
+      "sha256": "31428bd914e08ba6afbe412e4cb0e591e9ab62e692ed6e45bfd869f52ff99568",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Fonts/Unity.ttf",
+      "bytes": 1644,
+      "sha256": "ce3de0bbc029e078b12675c8c4de0d0104763ee68d3695baee9d82fef8b1adde",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Crate - Surface Shader Scene.mat",
+      "bytes": 2548,
+      "sha256": "b344b29b04ad40367a0ea28cfa57866d0f041ecbcfaf2fba098d7c420047a4bc",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Crate - URP.mat",
+      "bytes": 4066,
+      "sha256": "78bf7ff9bb57c9f9e992bc70085ef4bee18397e3cc103c193d388e5d5932c35f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - Logo Scene.mat",
+      "bytes": 4901,
+      "sha256": "c9e9e044924566575344fbe1a84d1d648eae6d3b38bea60967c86e0f7e562a05",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - Surface Shader Scene.mat",
+      "bytes": 3262,
+      "sha256": "770f91e9d143a81a55242cbce0a89f8a58fd8cb0f9d249e893e13ca83dc0640e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Ground - URP.mat",
+      "bytes": 5005,
+      "sha256": "13de2d67b59a87c69d3446d71ebb9de018ee08d32d034b7debb9f1b4b55ae2af",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Materials/Small Crate_diffuse.mat",
+      "bytes": 3102,
+      "sha256": "3d65bf395742d05d0c4548eb3adcad2b1b7c94dca7fc13a09300a0a138e48bbc",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Prefabs/Text Popup.prefab",
+      "bytes": 7583,
+      "sha256": "8e49a094dd05df0060b49a714668957d3e26867498791edd836475b0b1c36d00",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Prefabs/TextMeshPro - Prefab 1.prefab",
+      "bytes": 5797,
+      "sha256": "3396857b80ee1a4ac5c55e9ef022b65be8ef737699df19892ebc2d00212799f3",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Prefabs/TextMeshPro - Prefab 2.prefab",
+      "bytes": 5793,
+      "sha256": "46da6ce5f47a4a5ec4f37e27e509179f41d07d484309e4970c82f4191135deaa",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Color Gradient Presets/Blue to Purple - Vertical.asset",
+      "bytes": 588,
+      "sha256": "364e5cc1a41094e73de2861ffeccbd4521fef8eee2d9dbe775be1034221074b6",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Color Gradient Presets/Dark to Light Green - Vertical.asset",
+      "bytes": 609,
+      "sha256": "2847d59896844029ba9868e3cceb3cbe965de6810ffdcff22807ca34657dc9c0",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Color Gradient Presets/Light to Dark Green - Vertical.asset",
+      "bytes": 585,
+      "sha256": "cd36765d6c276a209a823cd3f3fb599e93e1b9736ccd7d7028291383ab569b29",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Color Gradient Presets/Yellow to Orange - Vertical.asset",
+      "bytes": 544,
+      "sha256": "f7153f57eee3cfaae12db51576c348577e29b06583d63c922dff1b27bd155929",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Drop Shadow.mat",
+      "bytes": 3010,
+      "sha256": "bde48785c50cef16ad54f6ad10539354cebc542a23d89366dd64227cecf3c78e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Outline.mat",
+      "bytes": 2992,
+      "sha256": "917456155946eede431ad78c136769ec2c9af91c7892004c49d3c07042e34678",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF - Sunny Days.mat",
+      "bytes": 3173,
+      "sha256": "80e4c6e84fce0fde03a5998ed5910b61bef180794c441d1a0e036d235cc96cc1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Anton SDF.asset",
+      "bytes": 8010,
+      "sha256": "228bed0d045cabc53ecdb8935b220fece0b236287ac6c95306b25fbcb31e1e3b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow - 2 Pass.mat",
+      "bytes": 3248,
+      "sha256": "0f85f499829e961c346d0cb87e0f356e8e134ebbb91bedf5e9d50b1b0e37a79b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Drop Shadow.mat",
+      "bytes": 3191,
+      "sha256": "82d468a12702973351407dbfd3d32d33ce11326a0c5891d5226d4094d5ed9c48",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF - Outline.mat",
+      "bytes": 3163,
+      "sha256": "e4ec58e7666e97d21ce53809d09a4c66990afae2dc02b3d985b8acaee873f5d2",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Glow.mat",
+      "bytes": 3326,
+      "sha256": "f5b941f485c4702bf2cfe7c1bf96baf9e3936b9a26f060af7722a837106eaac4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo - URP.mat",
+      "bytes": 4793,
+      "sha256": "90b67a3490d83475743a8a29559c5d15817bc48727cd751902036af91ed6b370",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF Logo.mat",
+      "bytes": 3145,
+      "sha256": "cc5da60afd0ff5de5cfe15e4e2252ecab80e8296f5184ee9936b0112d47b06f4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset",
+      "bytes": 7992,
+      "sha256": "bd316d2c795f6493c7c0e0fc5c7a5e409e1e41ca2ed4f88fa9fd637765651e66",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Electronic Highway Sign SDF.asset",
+      "bytes": 8126,
+      "sha256": "f9582b5ae6b28ed36dccc9824fcc9f8bcc63bce57958b9bcc3f6201f32195432",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Metalic Green.mat",
+      "bytes": 3186,
+      "sha256": "2c5650ae16c1bfc7de819c407773149db90c179a0c41c56519e99563f6f0c91f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Overlay.mat",
+      "bytes": 1752,
+      "sha256": "760945f513bccda8ca17c47e46a7da50fd2f289e78fc58c9424b56805f94178c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/LiberationSans SDF - Soft Mask.mat",
+      "bytes": 3300,
+      "sha256": "97343cbdaad5b1319a7290e94fda92cde850778c4af0b8c62cb6493a1edae909",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Oswald Bold SDF.asset",
+      "bytes": 8040,
+      "sha256": "33bbc43d20add08e6d7675053d59b9809a7b670d071aeb6c7b8d77b8663b3f05",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - Drop Shadow.mat",
+      "bytes": 3013,
+      "sha256": "d23b0398c652ecae596f5aeb8e1a01a201bed316f409e6d13b7a7e407d0f6523",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - HDRP Unlit.mat",
+      "bytes": 5936,
+      "sha256": "fd2e13c9ffdc92c6092b13508015cb47f18a5e033736a5a5d405baf1682331b0",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - Surface.mat",
+      "bytes": 3118,
+      "sha256": "c460b32edd53430bf17e29e96970c63fef9c68fdcd00c72b866136f98906737d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF - URP.mat",
+      "bytes": 4721,
+      "sha256": "18093fd3858d498785c0994b84c2caf14c38c0e581dc64e4d9efc1e793d18dc5",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Roboto-Bold SDF.asset",
+      "bytes": 8050,
+      "sha256": "05482923f877d35d41ca99edfd07bbff32cbd9cb8dff31c684bf42de9ca3587f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF - HDRP LIT - Bloom.mat",
+      "bytes": 6174,
+      "sha256": "e1e6849582fbfc2d0cec4141df30efb1c43d99521259266bd5a701074339bf92",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF - HDRP LIT - Outline.mat",
+      "bytes": 4704,
+      "sha256": "9d74bbaedb365b8bc081c651301d55cf4b6f978663febb2d39ace32c1907e28f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF.asset",
+      "bytes": 2107512,
+      "sha256": "bd8dc506b04814fff01e0fa2fb159907655d17c5df5a2114deccf87f381ada4b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets/Default Sprite Asset.asset",
+      "bytes": 7862,
+      "sha256": "bebe187d44d93cd9e164ecc01b89dd34ecc8f0591e2c5640c18abc0be7a87dc8",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Resources/Sprite Assets/DropCap Numbers.asset",
+      "bytes": 9803,
+      "sha256": "a328bb918959deef7877a91e1f7c5fc7418665bde6da3bbac86167408c9eb276",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/01-  Single Line TextMesh Pro.unity",
+      "bytes": 10375,
+      "sha256": "cdb80b42a580232c8d60f04e3c6d2cafbd2d99b57322a8a8b11008a1828d905e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/02 - Multi-line TextMesh Pro.unity",
+      "bytes": 10445,
+      "sha256": "317ec754c02a4eb508daf5c4a7f2329e18534ad4b9fd71cc8d6a33f468502685",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/03 - Line Justification.unity",
+      "bytes": 24596,
+      "sha256": "bd892ffa1a656548b15e5edde17c64c298988dac71336c17c32294554aff9a55",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/04 - Word Wrapping.unity",
+      "bytes": 10389,
+      "sha256": "0a01fb45fe50894c66c63c169b92aae766c4472f64cdae6b3eb986a00e7e25f9",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/05 - Style Tags.unity",
+      "bytes": 28548,
+      "sha256": "83da37c6865a7fa31a32c67d73616406768afc72d9aee23b6b2fc6168dbd3887",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/06 - Extra Rich Text Examples.unity",
+      "bytes": 19196,
+      "sha256": "737bfc9df61a0a0b57edcc55aae53778085e99d534886800f5498096c9f88f2a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/07 - Superscript & Subscript Example.unity",
+      "bytes": 10533,
+      "sha256": "e4ae928851c690246ce2fdd39464869889f6c4228603a68db2af20f21dbd91b5",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/08 - Improved Text Alignment.unity",
+      "bytes": 15890,
+      "sha256": "05c6a6b85b52972b39cbb2eeb7aaee4b51793eeb1e627bdaeb5a21e7ca4802d4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/09 - Margin Tag Example.unity",
+      "bytes": 26630,
+      "sha256": "ec6ab2d9e38290113e795c1b86735b64fe6d775200a3ef9092e9a745ad6b3bf0",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/10 - Bullets & Numbered List Example.unity",
+      "bytes": 19166,
+      "sha256": "d468902d557d03ae822e0b7ff2539b44c1a276c48d487a98163abcf4c5ca88ce",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/11 - The Style Tag.unity",
+      "bytes": 15327,
+      "sha256": "80010ddbda5e6b95f784abf21a58a5e90dfe41b5e525e2ae02c7c9c98cb7f9be",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/12 - Link Example.unity",
+      "bytes": 22098,
+      "sha256": "bb48a2600e7dfcaf5ad49d79b7fb83adb42451ce4b9f10fa00549b56eeb69231",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/12a - Text Interactions.unity",
+      "bytes": 22236,
+      "sha256": "0fe20354a634ffb2f6cb41ca92cca582ee42079aebf340adb56c15372841a994",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/13 - Soft Hyphenation.unity",
+      "bytes": 13939,
+      "sha256": "be93ce1673df9882b08c46468079bcf5b1b2701c0f30cee8769117a177f2c4cd",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/14 - Multi Font & Sprites.unity",
+      "bytes": 14912,
+      "sha256": "8893d1091228960c45ecc650a6f1a75a3e691319b3f9052b54126aaf77cd01bc",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/15 - Inline Graphics & Sprites.unity",
+      "bytes": 16827,
+      "sha256": "530947500e5ba5c6d173ee7efcf5c0854d7fa1dda030f7bf21a85b43c182364a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/16 - Linked text overflow mode example.unity",
+      "bytes": 30275,
+      "sha256": "4246dd769fe6c6fbc5bef742e8e57e0cc906539867cdfa9ae61706cc65486b31",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/17 - Old Computer Terminal.unity",
+      "bytes": 19648,
+      "sha256": "ca97ddbaae007aed4a31083590f6a2c4bb758bbc608f0d84409a9149301b7612",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/18 - ScrollRect & Masking & Layout.unity",
+      "bytes": 276567,
+      "sha256": "8aa2e52132a0d83bd1fb2a58604334b75700bf51a47b31136212c607cecaf515",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/19 - Masking Texture & Soft Mask.unity",
+      "bytes": 16596,
+      "sha256": "349c3c87b99d67c912daab798392404603970eacb87dee2f3cea712cbd7a21b8",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/20 - Input Field with Scrollbar.unity",
+      "bytes": 62898,
+      "sha256": "97a7bfb9ec437c5931e288ba8a635f6838ad12b51ca04447fe8c40481fc7c6a2",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/21 - Script Example.unity",
+      "bytes": 6347,
+      "sha256": "237c42e7460f753dad428fc6a52a175c48e85a462acf7eec70e654840c57a46f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/22 - Basic Scripting Example.unity",
+      "bytes": 12075,
+      "sha256": "7a79a85bc46a80489a62838e70a80f7bf90086836f2a5c828b0b7ec47530693a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/23 - Animating Vertex Attributes.unity",
+      "bytes": 14217,
+      "sha256": "82254ebd51a288a14af09d5b15cdbf7150cdabc1938daead04a1cd4419bd0808",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example URP.unity",
+      "bytes": 84017,
+      "sha256": "b8d7e0f4c3e326d70ccacd8439804047961d5e5f31f0d6843691a3ddf86175c3",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/24 - Surface Shader Example.unity",
+      "bytes": 70666,
+      "sha256": "ab9a5656b3914249c0e806b2ca7f8349f38eb2b51e5910b182148e0effc4376d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/25 - Sunny Days Example.unity",
+      "bytes": 16835,
+      "sha256": "2d79de75b0f4ffe3e0475337d140c52c24451ba2d7d23b2142daff275e781f4e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/26 - Dropdown Placeholder Example.unity",
+      "bytes": 97009,
+      "sha256": "ee4ae9adad47b9f739e13e939febdb9f7e43b558c2d7227cb17375e410a314e2",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/27 - Double Pass Shader Example.unity",
+      "bytes": 14948,
+      "sha256": "101246bb9c509c6a08f4228e4e9ba07496089762fbc3ad0af67a293f84e0a1eb",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example.unity",
+      "bytes": 60267,
+      "sha256": "fa4aa2c8b01d52d0fcbe52a6877397782444efdcf682404c835645e7b6322674",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/28 - HDRP Shader Example/Sky and Fog Volume Profile.asset",
+      "bytes": 1423,
+      "sha256": "c0d29be6c47019ad7fa082e4a441bbbf9727048ceae3648f5bdb48d7bb26f197",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scenes/Benchmark (Floating Text).unity",
+      "bytes": 11380,
+      "sha256": "fcb878e08ccd7df8361b9cb1a0c86fcf9d72547c3904b1d9247bd6bc9d5243d1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark01.cs",
+      "bytes": 4439,
+      "sha256": "998dea76bd30266335175f6abe4130c82adb8a6c4457d180a0ec410d55d4b3d6",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark01_UGUI.cs",
+      "bytes": 4708,
+      "sha256": "0ad01c7d86c6103f9977d859549af2af1379e572d2ec6d58f9471b7b0f1de5a3",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark02.cs",
+      "bytes": 3707,
+      "sha256": "1c0baed620b2f6c8725f112fa5f2252044eaa95effe99038aebd64de74673963",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark03.cs",
+      "bytes": 3788,
+      "sha256": "a56cc95f9203f642d07c72026491043b49f31fab89420cd3a4e34652dfa47a8c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark04.cs",
+      "bytes": 3153,
+      "sha256": "d3ede5e806ea23d1bd68b077b0d5c57667f04d630095e12befa20c5d4c758531",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/CameraController.cs",
+      "bytes": 10928,
+      "sha256": "907922faeb2a8889662e779b4a3be0044a13d6485a0c49c007c5d6f693f6fd8d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/ChatController.cs",
+      "bytes": 1383,
+      "sha256": "9aff51d0bf3dc3a31a30a738667818f98b18d76683e2544c152dcc73bd0c7ba3",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/DropdownSample.cs",
+      "bytes": 526,
+      "sha256": "89f7702e409ef6cd795fab824b24bd48b98401e9f74240c13e06a95ccc08158f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/EnvMapAnimator.cs",
+      "bytes": 1160,
+      "sha256": "5e1a229404d5a5ed0fbe6b7481f0337f2fc1fe8352a1cb70477de2c0af81fffa",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/ObjectSpin.cs",
+      "bytes": 2410,
+      "sha256": "8232ee2ec26ad598481e65b616722fcf126aa394fea35cfb5fb2d6574c7f3586",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/ShaderPropAnimator.cs",
+      "bytes": 1404,
+      "sha256": "7258b6c0032cbf8294200681873dfb0cc3cdf3077f9413e911f076e98cfaa110",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/SimpleScript.cs",
+      "bytes": 1873,
+      "sha256": "9c933e22d1fda885ab05b43c8732cf66d1a15cfe3cb695e29c62e809f925171a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/SkewTextExample.cs",
+      "bytes": 6995,
+      "sha256": "bba0def6229dc39be9abf191e58851cc00bbca046dfd5d2cf112fec3789d3ec2",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_DigitValidator.cs",
+      "bytes": 753,
+      "sha256": "9c62de4076d80230fa9b37af89c51cc5c1432e0868ce22db50101bbc7c61e520",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_ExampleScript_01.cs",
+      "bytes": 2186,
+      "sha256": "4adf8032f66749939a2d1b35758854ca8185f3e045a9172da31e1b3496d6125d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_FrameRateCounter.cs",
+      "bytes": 5297,
+      "sha256": "408f5639575385ac9c209bd87967f44f8e31f920a6c9afa524331bcc58416e76",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_PhoneNumberValidator.cs",
+      "bytes": 3626,
+      "sha256": "f100ed955a203117cfd33c8513e55c0d78cfd04e38e701906701edf08b4230c4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextEventCheck.cs",
+      "bytes": 2737,
+      "sha256": "adcf5eef17e10547976e9570985e600cea831643e6125b626631582e4e547f3b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextEventHandler.cs",
+      "bytes": 9931,
+      "sha256": "3e036670c0141a3ec67f4259698e34f32228ddc96763065da5f8f7bdeebf8546",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextInfoDebugTool.cs",
+      "bytes": 31463,
+      "sha256": "0617870c1b903820eefeeef09a951dc56d9b16bfd75793fd0643891ee5fdd11d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextSelector_A.cs",
+      "bytes": 6982,
+      "sha256": "b0da872056634d738957e518bbaeeab7349aed638e6790bb3ef7a93adf082944",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_TextSelector_B.cs",
+      "bytes": 25137,
+      "sha256": "90bbb06adceaa66e8123c633326e6682397009156fe997ef17d3a340164fc029",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMP_UiFrameRateCounter.cs",
+      "bytes": 5018,
+      "sha256": "8859e500f2e3ad42d9d453d2162ea73642fabd09f8062e60475c50fa2341e752",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TMPro_InstructionOverlay.cs",
+      "bytes": 3413,
+      "sha256": "80b7dfd7560715caaaeca1b449634cce4b7487c39c71a58b63e18be4994cf6c8",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TeleType.cs",
+      "bytes": 2916,
+      "sha256": "d96105cd1cca75a14cdd95833627ee0c8fed6b9b09cd4037a7571a230076915e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TextConsoleSimulator.cs",
+      "bytes": 3902,
+      "sha256": "391a52b353f2aeff13bf4da77bf07a217b4af0c213f0fdce006b054d13497213",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TextMeshProFloatingText.cs",
+      "bytes": 9345,
+      "sha256": "441b685176c8c6489e236da5a591f26f73492395b3c2a8c2986f97ba434d44ec",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/TextMeshSpawner.cs",
+      "bytes": 2859,
+      "sha256": "b868c62f876e92818c8b6f0a215abf8162059a509661ffaa609f580c23f99211",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexColorCycler.cs",
+      "bytes": 3211,
+      "sha256": "fd8c8af9f8982cb3507800e70f8497b5a081a70c8391c066d6c6bb3c612f33da",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexJitter.cs",
+      "bytes": 7287,
+      "sha256": "945ccb91d2eb3042d235ce0c5ce49250cc2a4f70c45fdfdfbbacddb63e4d4f13",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexShakeA.cs",
+      "bytes": 7006,
+      "sha256": "e7c100c9a978359968d1e22f192bdf49741fd87c2f3f46195e86f9413998f995",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexShakeB.cs",
+      "bytes": 8908,
+      "sha256": "9d884e810c94a4824b78b3da58801df126e748f51bbb906b103f7e60b9e69cb6",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/VertexZoom.cs",
+      "bytes": 8724,
+      "sha256": "9678f251636b802d553192773550b2383b83ae196638a904b7eeec065a9fbd5f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Scripts/WarpTextExample.cs",
+      "bytes": 6143,
+      "sha256": "89cca285cff0a515721dcf257dcfc9c5c508547724a470e79a1b8828ae7c2f4c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Sprites/Default Sprites.png",
+      "bytes": 178491,
+      "sha256": "f0ed23200980b5dfc4115a3ea99d26706d06a00f4946e4ccc01b83950456201b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Sprites/DropCap Numbers.psd",
+      "bytes": 482546,
+      "sha256": "a8da6e26a9dd8789a9d55d80636e4955ddd2c8ce5388cb0344eef52029eca106",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Brushed Metal 3.jpg",
+      "bytes": 28175,
+      "sha256": "7d21ed4aeaed1db486303adb34f3687f2ec9bdac1167cbb1d4cb9bc0974cfdb8",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Floor Cement.jpg",
+      "bytes": 71537,
+      "sha256": "d9c5332cbdaeacae60a48e31ebdd565cb93545605193ba7d5aa4e2f5ac92d6d5",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Floor Tiles 1 - diffuse.jpg",
+      "bytes": 155648,
+      "sha256": "17cac82ba5118e5f057461eb8f5c85126c57a7186a41f62c95cca6203ff4d245",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Fruit Jelly (B&W).jpg",
+      "bytes": 150089,
+      "sha256": "dcdb715f73dda61219860185eccc1a6bd81fbeacc171d7bf2a5f766f8eea8e0c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Gradient Diagonal (Color).jpg",
+      "bytes": 11688,
+      "sha256": "51735b2a99f9d6baae14b01cf2e01fa1aeef69c9a95553b73bdea5a8957a19a7",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Gradient Horizontal (Color).jpg",
+      "bytes": 11341,
+      "sha256": "b2099f0fd08520b82fefb8e4e37dfdaefd283cf4aedb074d11dcfdd9841f24f1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Gradient Vertical (Color).jpg",
+      "bytes": 11336,
+      "sha256": "d9d7ab2c8d016b29574b13607e0579983d13b3377a6a3a330b945c5f07adc059",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Mask Zig-n-Zag.psd",
+      "bytes": 38488,
+      "sha256": "62c198307c982df2e7fecc53cfb5d932ffad8f1056f046448619c6f314dac249",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_diffuse.jpg",
+      "bytes": 95326,
+      "sha256": "79d17105e2a4ba39880b0092d6792d985c380789047fd0459e1af099ccf8521d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_normal.jpg",
+      "bytes": 126976,
+      "sha256": "432295d5fef530c8927b80cfb1b33ee58d1b6060237df82a0cc460e784074460",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Sunny Days - Seamless.jpg",
+      "bytes": 273488,
+      "sha256": "ab6536daf74188dfc075d65f5d85aca9efeaead7f03b905514e53076d854f365",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Text Overflow - Linked Text Image 1.png",
+      "bytes": 26169,
+      "sha256": "a1cee03c0ad0d42b302819e32c87651c946583a1f9c755b421a6a438f593bb67",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Text Overflow - Linked Text UI Screenshot.png",
+      "bytes": 49290,
+      "sha256": "6085a191a9981df78a26f7218bc051fd113430674b545f0889dd757e87df0941",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Circle.psd",
+      "bytes": 32696,
+      "sha256": "9146c89277cda5a0a4c5b00e7c9ff089b3486af113c09a5a3bfaefd103ed7e01",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Diagonal.psd",
+      "bytes": 33064,
+      "sha256": "9dd31b2053ce4f178d014a87e70ad1d829229aaf486aa9607c7ba8370b1f631e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Radial Double.psd",
+      "bytes": 33155,
+      "sha256": "6cdbce6a3732ce075694a0b18630847b9df8c96ce73cbbbe7154a5dfb2660f23",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Examples & Extras/Textures/Wipe Pattern - Radial Quad.psd",
+      "bytes": 34433,
+      "sha256": "e014157602c4e690f54c01f221b15d2c428f8131dce86ce0fc21ba5c6ad9495d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt",
+      "bytes": 4514,
+      "sha256": "a130e89b7b2326b599c4b2bbd873eaae63feda407541a2899cb8acb306723de6",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Fonts/LiberationSans.ttf",
+      "bytes": 350200,
+      "sha256": "e5b0af421ea2bfbc1ac8d251d647268087ae82786234c57f757d1f0b90fa8b49",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Drop Shadow.mat",
+      "bytes": 3081,
+      "sha256": "73f941d7702c761483bb184fad6e262648032969f0f310344155758b8fad764f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+      "bytes": 9365,
+      "sha256": "e2d77876f2b90d98ba2424f6fc32b1403ea701de8fd24a8fe8e571ecc3cdc10a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat",
+      "bytes": 2993,
+      "sha256": "4a07f16fcfa697f984d78b7acc005985fe45a256b4bf8b7907faea08075b4961",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+      "bytes": 2256862,
+      "sha256": "c3ff50e3133d989180b187748ffc67903f1fede099a5b85b4fcbd8cb6e8be958",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/LineBreaking Following Characters.txt",
+      "bytes": 269,
+      "sha256": "3a73e5ffe2510756dd3c2e982fdc1218b4be82c6e21abde88070d6860e1bc8e6",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/LineBreaking Leading Characters.txt",
+      "bytes": 95,
+      "sha256": "62d3f4d5f64aaf885692d2d13a8313f6918e6e4c5aeb3990a43f614652bfd89c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/Style Sheets/Default Style Sheet.asset",
+      "bytes": 5539,
+      "sha256": "93e073cdb91b7e3d2fa31e2dd13626d7b9d2f327904ba8c3c2b97a3eecfbabac",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Resources/TMP Settings.asset",
+      "bytes": 1852,
+      "sha256": "e6223443ea9affab7cd2e50f4e123966eff396b83ee83143db820d4b904652cc",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/SDFFunctions.hlsl",
+      "bytes": 6199,
+      "sha256": "aa8b32660f8bfd9c1166d94539034437bb0332db6062122d074cd8645fbb98f4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_Bitmap-Custom-Atlas.shader",
+      "bytes": 3981,
+      "sha256": "4fde41f9b01df2f31d54c5ddfa7703ca63ec89bba6615ea439c63e76f84f7b4b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_Bitmap-Mobile.shader",
+      "bytes": 4226,
+      "sha256": "d90e395a82303e7c048fe708f8cc76d2c4b304d723c942e8c1c85c30a28acdff",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_Bitmap.shader",
+      "bytes": 3984,
+      "sha256": "1d88cbc0fd9f6d1189e6883b6a41433397a8d7fa2c6c267664af89f87687f050",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF Overlay.shader",
+      "bytes": 11380,
+      "sha256": "09602d3dd3834e7495fa233ee09a32c0af2e072db6f832b882c2b72014c56d6d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF SSD.shader",
+      "bytes": 12759,
+      "sha256": "02651d722125000a33ef3eedb32773038f878f6d8563b3e2b45af1e38859cdf4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP LIT.shadergraph",
+      "bytes": 299501,
+      "sha256": "5d6bc7a7e8c31cf498e54c9828435815f18e044b898139eb9b491f08461f80a1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-HDRP UNLIT.shadergraph",
+      "bytes": 291668,
+      "sha256": "2506122540a83f3fbd7fecc073ca4eb6ed43a58a9d8b59caa135e66580b0c956",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Masking.shader",
+      "bytes": 8531,
+      "sha256": "b3eae5be517f376299ed9152d78fbd6879e2c9a8f35a4b9a133b65bb9254ce18",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile Overlay.shader",
+      "bytes": 8333,
+      "sha256": "2ab40b8067e36d4b6f262bb3485203788b6b0e9c7521bae69cc47b2a05fb2b0a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile SSD.shader",
+      "bytes": 3170,
+      "sha256": "c8de13a7886eddfc4f6994ea40b4042721f1238eee89a0ff4c29e32d33faefa2",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile-2-Pass.shader",
+      "bytes": 12184,
+      "sha256": "58f1ba5a662fc0f432e4bcdea9e1656a80352c5613f3339d4a8d3dab0003aeb8",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+      "bytes": 8324,
+      "sha256": "ea5bb3f5540de2fba59704d7f31382cf884595980e0b99c05a083873b9e26e3b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Surface-Mobile.shader",
+      "bytes": 3662,
+      "sha256": "0c2db2ea36e79e533e52ab847bc39bebab06285246955a4b2ff6ea546ee7a1b3",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Surface.shader",
+      "bytes": 4512,
+      "sha256": "f10ece0fce4433a45f601fd84b79b74ae82b275910be8d9aa7c09390aa58a668",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-URP Lit.shadergraph",
+      "bytes": 295798,
+      "sha256": "d7816ac9c8e4c6bfb579b3101c1826c46f333279c96f69f5734160fc8f68e80a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF-URP Unlit.shadergraph",
+      "bytes": 288641,
+      "sha256": "73c1cc198de82cb5b7522618d29ffc47a307f0dfb5cb34ab9c86bf9a84d26e4d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader",
+      "bytes": 11353,
+      "sha256": "142c6e313f6731976cad18cfb5b283b3942cce97dd6345ac4fe5a7cf572e7fd5",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMP_Sprite.shader",
+      "bytes": 3577,
+      "sha256": "b8606378647fc693029a0ad8ea7c3d162e1bfe1ff54f2f53f4ab158c9ddb6199",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMPro.cginc",
+      "bytes": 2361,
+      "sha256": "7b5e42e957e80ddac2c42cd49d15dc48c50b97a0e263248be8a074d1b3c79543",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMPro_Mobile.cginc",
+      "bytes": 5618,
+      "sha256": "e3d42e5e7c32dad5b41ffb4f03d4e7d9382924aff35d470f46e31d291230385a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMPro_Properties.cginc",
+      "bytes": 2787,
+      "sha256": "18d4fa11c9b205459b6bc217b703c5fdea9875d7a022f6394a0dd18ac3cd0be4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TextMesh Pro/Shaders/TMPro_Surface.cginc",
+      "bytes": 3614,
+      "sha256": "3441f62bfb1f6f186118296f5cfd73e84f84776d0551b5195f18542e459b8f4b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Textures/SeasonPlaceholders/Season_Autumn_Placeholder.png",
+      "bytes": 540713,
+      "sha256": "7c4c581b0c45a918716af3fa59f1deb20dce5b0cebc49459a822527b4c098442",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Textures/SeasonPlaceholders/Season_Spring_Placeholder.png",
+      "bytes": 581424,
+      "sha256": "91b8223bc9c1845d74e4816ca86d29fa5b88f3af71607799fd3ab5bd92bc58af",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Textures/SeasonPlaceholders/Season_Summer_Placeholder.png",
+      "bytes": 612270,
+      "sha256": "2cebae1dfc1e477dba893e262e0678c1a5aef6cbdcefd7199721affe0b6d0474",
+      "tracked": true
+    },
+    {
+      "path": "Assets/Textures/SeasonPlaceholders/Season_Winter_Placeholder.png",
+      "bytes": 467068,
+      "sha256": "e530bef4b4618c2fcfb66d846df36593a46801bdb278778702fb590948073d9d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TutorialInfo/Icons/URP.png",
+      "bytes": 24069,
+      "sha256": "1d17a9ff3537859abe2c008603d29d90cf43191ae77aa386167cc65e53ba03d9",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TutorialInfo/Layout.wlt",
+      "bytes": 16133,
+      "sha256": "30d232879ca5c0c7377f245c9601feaf77053e5d70c222419ef25782e3272d2c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TutorialInfo/Scripts/Editor/ReadmeEditor.cs",
+      "bytes": 6919,
+      "sha256": "b1b509be41113e31b8ee3c30ca0a00aaf006fdcae69aac749899eed2c4cc4a7d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/TutorialInfo/Scripts/Readme.cs",
+      "bytes": 318,
+      "sha256": "baa133f5baae44c1217e10c64061f8fb7d56878477339d746470502165d35019",
+      "tracked": true
+    },
+    {
+      "path": "Assets/XR/Loaders/ARCoreLoader.asset",
+      "bytes": 452,
+      "sha256": "a5e605f0ecc9d6d8b3ae02363eced9c226c2d3383759a246a75b260849daa3fb",
+      "tracked": true
+    },
+    {
+      "path": "Assets/XR/Loaders/SimulationLoader.asset",
+      "bytes": 468,
+      "sha256": "f2ba21266323a7535f0ff53d6ca6eacf13524a39d5899e924bccd18f1bd69e09",
+      "tracked": true
+    },
+    {
+      "path": "Assets/XR/Resources/ARCoreRuntimeSettings.asset",
+      "bytes": 534,
+      "sha256": "eb37e0167571f8cf5afb13d4f5c6f1e523f41a6f7bbf9f312e1bc867942b0636",
+      "tracked": true
+    },
+    {
+      "path": "Assets/XR/Settings/ARCoreSettings.asset",
+      "bytes": 522,
+      "sha256": "3b1672784381ccd378903a74b8e2e33ebd92d1edd572f8b63b59994c8549e1d3",
+      "tracked": true
+    },
+    {
+      "path": "Assets/XR/Settings/XRSimulationSettings.asset",
+      "bytes": 483,
+      "sha256": "6752e6711c9ce08e84f68ad23a527c5308030e4c1a304e69fb67e2d78923dbd8",
+      "tracked": true
+    },
+    {
+      "path": "Assets/XR/Temp/XRSimulationPreferences.asset",
+      "bytes": 1159,
+      "sha256": "d60ab84506a30e4296011af0cd34e207220b63790b76928c95ef60d3a6e5411f",
+      "tracked": false
+    },
+    {
+      "path": "Assets/XR/Temp/XRSimulationRuntimeSettings.asset",
+      "bytes": 1920,
+      "sha256": "b5d862588e148e5370808d52abc0f8ec584ec8549a436dddc7044fb14faea9d5",
+      "tracked": false
+    },
+    {
+      "path": "Assets/XR/UserSimulationSettings/SimulationEnvironmentAssetsManager.asset",
+      "bytes": 569,
+      "sha256": "8f8a2a16b400995761ace338f27be8ada34ae44f21b3010492724f3fa6ad59ae",
+      "tracked": true
+    },
+    {
+      "path": "Assets/XR/XRGeneralSettingsPerBuildTarget.asset",
+      "bytes": 3895,
+      "sha256": "c7a864bc3b6aabaa89409c5736d8455df08dd6a6f721c3f3205e5a11ac40dc5e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/YOLO_Box_Instance.prefab",
+      "bytes": 6344,
+      "sha256": "7ff523d21d9a2be8c862abfdca4d5cea386a9cf7eda32d6c988f35be0bc7f83c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/_Recovery/0 (1).unity",
+      "bytes": 285009,
+      "sha256": "23196c40600f8b41b0dee485fc0d7d7dd3d5afae219d9f939bdb276572cbc0a5",
+      "tracked": true
+    },
+    {
+      "path": "Assets/_Recovery/0 (2).unity",
+      "bytes": 302467,
+      "sha256": "a7021c95e4b0af49cf9b3411d33c28d52490c6d824540ee96f228c6ee751deb1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/_Recovery/0 (3).unity",
+      "bytes": 289201,
+      "sha256": "bda56fc3031b9828d85485f358eaacccbbb30916720857f56fc6a6a905859e4c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/_Recovery/0 (4).unity",
+      "bytes": 289201,
+      "sha256": "bda56fc3031b9828d85485f358eaacccbbb30916720857f56fc6a6a905859e4c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/_Recovery/0 (5).unity",
+      "bytes": 3539,
+      "sha256": "2dab5017419a2ee28505c5594da8f22a492895f3ae30dd8afc70a6a0c52ddc1a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/_Recovery/0.unity",
+      "bytes": 285011,
+      "sha256": "373269219ad043f034ab46adc4b3a6cfb43dfa8625db91e02fdd8fc6ec2e4a8f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/best.onnx",
+      "bytes": 12268422,
+      "sha256": "9638bbbf3a5845a73d7503be10f343af5ac93eb8179ab7c13d34a6636e3c5f77",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/ARFrameProvider.cs",
+      "bytes": 5743,
+      "sha256": "4c55ce38e859e1fd514aab773bae10585d691b54926f534f83d47172a05962b6",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/ARPlacementController.cs",
+      "bytes": 7328,
+      "sha256": "411cc0ca7ba362a161775103590ea94e70de58ee63411bb14572e81941b82a6d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/AppScreenFlow.cs",
+      "bytes": 5749,
+      "sha256": "550523b7cdc4c1a4e98d31375a5f3f3b6a4bac737b481826c0263f5ff25639d5",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/AppStartupController.cs",
+      "bytes": 10900,
+      "sha256": "26a56f77ec2cc56820ba9a6205f63c9c674b1df627f2c4aaaae2cb5d2d504198",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/BottomNavVisibilityManager.cs",
+      "bytes": 3022,
+      "sha256": "a6dc7103eb685688532578417aa860172e0b27e4c67f062b0c7c12554f7a2fb1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/CharacterARPresenter.cs",
+      "bytes": 13774,
+      "sha256": "ebb27bb350900b7da723e92fda071fd141ad2a2d2db46db4ad7bb7cb541e7bba",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/CharacterChatController.cs",
+      "bytes": 34274,
+      "sha256": "376db30923d7d61a7057e6a456c5ac15928745e5759a14e788b90dbadaf50be2",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/CharacterDirector.cs",
+      "bytes": 26487,
+      "sha256": "f021f63a75506d60dfc752057abc7270e8e30149bb434ea2a529ee670f47f066",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/CharacterEffectGraphic.cs",
+      "bytes": 5239,
+      "sha256": "fa4dd312bc79977613733eaf0de63831c2a4842b3bfe137b08fe57fc008c4e3c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/CharacterEmotionEffectController.cs",
+      "bytes": 3846,
+      "sha256": "77de2891abfd6abe62c042247d3b88ccdec61a0022639223430d4875767401c4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/CharacterMotionController.cs",
+      "bytes": 12046,
+      "sha256": "7d059dad9d2e2ab073e482ce6cdf50405af8c63e177a420928ce5c4ca2646e7b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/CharacterUiCanvas.cs",
+      "bytes": 2492,
+      "sha256": "c54d08b3c8d4550084fd70cc2ab9c71c87a54d33f7fc0c81205842615a8ab68b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/CharacterWorldMotionController.cs",
+      "bytes": 4176,
+      "sha256": "396c1c7412ddde4cd321272de00636bb3f787a6604f9a430657c7659fc60c4bf",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/DemoFeatureBootstrap.cs",
+      "bytes": 4558,
+      "sha256": "873a931e6bb08737aff886654f87f45b77a94b4d7f93ecbf23d3c0553a4c8f07",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/FlowerARDisplayManager.cs",
+      "bytes": 6162,
+      "sha256": "a2fc62dbd14d05a60cfe119027d2f9020f2a9ba9a9c0e5ab691190c9660fd8a9",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/FlutterBridge.cs",
+      "bytes": 1074,
+      "sha256": "8ca150ee34908cc66e151ec5e0fb8853cc5f7bcfe30091dac77406cda97b0de5",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/GalleryManager.cs",
+      "bytes": 9152,
+      "sha256": "718c9db1961fdd176eee7aa84dacb29095f680689e7bd03ffa7f747fdf7f2022",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/GeminiManager.cs",
+      "bytes": 52448,
+      "sha256": "647da17691c51e195f691d2d136ec2c06a4d5eadf00610f9ca54551fb26280a2",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/GeminiSpeechPolicy.cs",
+      "bytes": 6237,
+      "sha256": "91f65c0b047110785728758dffe1a5f465f0cbc39eea4af8f863302db6c0f53f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/GeminiSpeechProtocol.cs",
+      "bytes": 3300,
+      "sha256": "f3480113b29a19513810e0aba4f40aabbf5a97b51216b52a6eca5e3bbbce7af8",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/LocalDBManager.cs",
+      "bytes": 5658,
+      "sha256": "7f413a4c3a1b3eb8636a1059e1ef785ff4b12e1c35fcbc9a6a34b9905a030b93",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/MainScreenHudController.cs",
+      "bytes": 2293,
+      "sha256": "faca53aa74603582c4c16eb339db1a58010e4bbd05e206a51dc4fe3eaf617bd1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/NatureDetectionPolicy.cs",
+      "bytes": 4517,
+      "sha256": "44ebc276bf67dd4b44e883aacf366d7992dec36fa263451c9be5df59942261b2",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/NatureScreens.cs",
+      "bytes": 54906,
+      "sha256": "46ec0e266155787810a2faf4f6b64d180a779ed1ac70d7bd4c7c719dd6a79f17",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/NatureUiTheme.cs",
+      "bytes": 11075,
+      "sha256": "b30379d18515bd00cbe7470c6e9821d17a38e112ea3f33a0dfd18bca36bbd6ec",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/ObservationSession.cs",
+      "bytes": 45918,
+      "sha256": "168a4e204352f91e0af2380b43517913ff3837ccda25c1c9b4614783f40404e9",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/PlantCatalog.cs",
+      "bytes": 1363,
+      "sha256": "079b2b39076b8daa33f52708d3e12a7778eac6f9cb4d9e1d45bf410a34be0618",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/PlantCharacterResponse.cs",
+      "bytes": 12243,
+      "sha256": "bde196077c796858fe83cdfe500a6e3a39be506cb534e4fa3341bfb2b7e1238a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/PlantContext.cs",
+      "bytes": 7929,
+      "sha256": "8374b0c20e710bbb980e919d2fcd16f89f719d059ccda9be01ccb1df16433af4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/PlantData.cs",
+      "bytes": 2929,
+      "sha256": "f5bfd56df5bb7d5dda0009c22069f0424de9e1a6bef69353945cb6e16830dad6",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/PlantDetailCache.cs",
+      "bytes": 2595,
+      "sha256": "329b389dea7bb78242dfc532fc5194181f81d8e00935526602c270e2938cf277",
+      "tracked": false
+    },
+    {
+      "path": "Assets/script/PlantDetailContent.cs",
+      "bytes": 10279,
+      "sha256": "f88bc0768bc2f6498814061e1954eab7498898acd97c9f388a4edc5ec6f784ab",
+      "tracked": false
+    },
+    {
+      "path": "Assets/script/PlantDetailGalleryView.cs",
+      "bytes": 28166,
+      "sha256": "d8077955dd3fddb13d54de954aae7dc4681f9ec8dd247efa5c383b0c8eb3aa40",
+      "tracked": false
+    },
+    {
+      "path": "Assets/script/PlantDictionaryUI.cs",
+      "bytes": 4233,
+      "sha256": "d54d39841295a694621d888287b2820349e8d884ed0a6818549bf4a3d5d970cc",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/PlantImageHeader.cs",
+      "bytes": 2203,
+      "sha256": "66c18fd490a7ba15529a08a4eb01734e62af74944318d4f5ef8244f98712983f",
+      "tracked": false
+    },
+    {
+      "path": "Assets/script/PlantObservationContentService.cs",
+      "bytes": 4652,
+      "sha256": "7e19528a87f73ff9ba8340a67a3ced421b05dbfe2ef711c9fc489ccb025cedab",
+      "tracked": false
+    },
+    {
+      "path": "Assets/script/PlantObservationProtocol.cs",
+      "bytes": 8317,
+      "sha256": "59bfd8122dc013a657a22b5047883c30f205d92521c80dd2ae519be054f9832b",
+      "tracked": false
+    },
+    {
+      "path": "Assets/script/PlantReferencePhotoService.cs",
+      "bytes": 6454,
+      "sha256": "6a15c553cfbabaa717640ca6894f9000ce54dc7d295304b125328eaa51b4dd65",
+      "tracked": false
+    },
+    {
+      "path": "Assets/script/PlantSlotUI.cs",
+      "bytes": 5878,
+      "sha256": "b3be533d5d7c1a549dc7a9dca36b64481f5f13a09928b7ca8af28470489eab0b",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/QuickPlantAskManager.cs",
+      "bytes": 8467,
+      "sha256": "6ca52e003f20d3d165730a1742bd229c0964a87778b0d99a2dfc046905f5bb5c",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/STTManager.cs",
+      "bytes": 26941,
+      "sha256": "69cc7ce9eb022530b5845297c1f5e07f426f65a78754aef913f9ae86bbda42a1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/SceneObjectFinder.cs",
+      "bytes": 1622,
+      "sha256": "94a663bb63c4c3ad0cb4b019f906fb79c1693f3186154984207eb4a72fea6a1d",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/SimpleYOLLOInference.cs",
+      "bytes": 6912,
+      "sha256": "5a166d6aa95755239304f79a5e5b5b3a4801d97c514af00a5ccafcd4ab12cb1f",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/SpeechBubbleView.cs",
+      "bytes": 5013,
+      "sha256": "f0340731626fb17b41b8af0db383141acc663d19ddb2cd1e9ed25602000151ed",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/TTSManager.Gemini.cs",
+      "bytes": 9925,
+      "sha256": "fc09881f805f33e2d2bd20b7698663a3c660f46d008c5f4381c98dff1313c24e",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/TTSManager.cs",
+      "bytes": 24268,
+      "sha256": "a504390911ee8d7211c6ec9a2ad06548e0f8b1808a731d5389d9592fd3683822",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/TeacherProfilePanelManager.cs",
+      "bytes": 26101,
+      "sha256": "e605e879eb78d167ba4cb44da9f3c0d1884b61a85c729bd5f42ef84102968a28",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/TitleCharacterMotion.cs",
+      "bytes": 1866,
+      "sha256": "44756fefedfb25ee313cbb1a3b8343fcca6f0999556d8d6a28f659eaebb8e2c6",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/TitleScreenPolicy.cs",
+      "bytes": 5011,
+      "sha256": "d0b5b1a4b76031b211a481b6b29f988007fbf0e0b5302ba23d5a5a69dce372e4",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/TitleScreenView.cs",
+      "bytes": 11416,
+      "sha256": "6bfcdab4d639b284759c685be8bbe8caff2cb80ea97f7c62b1600c44a20fe29a",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/UIManager.cs",
+      "bytes": 5014,
+      "sha256": "3755cff4f2fad2994796a277d2c83be1d29572530600e29e224d6b67afefa603",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/UiButtonBinder.cs",
+      "bytes": 4483,
+      "sha256": "e7985a73536baac04271d7381120b366d8be9f8692822ecbbe9a9b7d64070ac1",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/YOLODataTypes.cs",
+      "bytes": 612,
+      "sha256": "b79a5b01a85643d226c012c447f333a1b3c5214b9d3da9e84db60670c0409364",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/YOLOOutputParser.cs",
+      "bytes": 2933,
+      "sha256": "00f89809df9cb5c0ef64cd2fdc18c112b2a3356932b5259df2fc225001efa4c0",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/YOLOVisualizer.cs",
+      "bytes": 19809,
+      "sha256": "9fc629ef7f081b05033dd07585f16766002274cdb300f07234a326d99f81f5bb",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/YoloAccuracyEvaluator.cs",
+      "bytes": 5365,
+      "sha256": "de8c70a465b26bcc099b2c7042fdcef59113bc19b10cc2746ee8cb012fb25745",
+      "tracked": true
+    },
+    {
+      "path": "Assets/script/YoloAccuracyReport.cs",
+      "bytes": 2102,
+      "sha256": "06f0b7fee04d4914fc7825e63c9d138c793cdd795600a6a3632a5e6ffa487246",
+      "tracked": true
+    },
+    {
+      "path": "Assets/yolov8n.onnx",
+      "bytes": 6435893,
+      "sha256": "341ad75c98ff88775c63e899e7cbbf497c13161e3393b95b620a6cab65052811",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/AudioManager.asset",
+      "bytes": 413,
+      "sha256": "aeedeb3243f07b61dbbe854aa08b5ef6f0b5274dd9852ad9f6129dde3e105a31",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/ClusterInputManager.asset",
+      "bytes": 114,
+      "sha256": "40e65dd214bf254955d2c8829ca8ce2130fd3510485560ce012e9a1ddd93e623",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/DynamicsManager.asset",
+      "bytes": 1254,
+      "sha256": "b7c9a9dc08b98990109d4346f68745e15e238de400f96c583e53e1c83c743a78",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/EditorBuildSettings.asset",
+      "bytes": 806,
+      "sha256": "ae1cf4e5129dd3bb25aad65d15780bf1f8f8b6ad811818f5eeab606e52f80ca2",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/EditorSettings.asset",
+      "bytes": 1642,
+      "sha256": "45cce17cc45872cb812e1284b16329ba2a76e791fbe8e3fc971c0cddccf634ed",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/GraphicsSettings.asset",
+      "bytes": 2615,
+      "sha256": "7fa8cab526fb3fd13db8594db44aa2fa445bcf8ec138c3b05039e5ea600fa333",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/InputManager.asset",
+      "bytes": 9731,
+      "sha256": "7a1bb836a1008d26d0860d143e9d9df7ca41731d30a72901b518063819c62df2",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/MemorySettings.asset",
+      "bytes": 1192,
+      "sha256": "1e8379a461b10ae09f3f696911088c16875d63e87ed5f2d95df9e1892703f9fd",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/MultiplayerManager.asset",
+      "bytes": 157,
+      "sha256": "aba89fd1a1ddad182727ad82727e536d27372e90328a8196da2a4560398983dd",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/NavMeshAreas.asset",
+      "bytes": 1308,
+      "sha256": "80106cfa7e6181a1928b142c075f3e510d527441e3d79bc83590e4ac91e7cd66",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/PackageManagerSettings.asset",
+      "bytes": 1003,
+      "sha256": "a7dabba589abe7fc2b45bd3d3fba3fe9be97043492703f716da2d9131c13a807",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/Packages/com.unity.ai.assistant/Settings.json",
+      "bytes": 340,
+      "sha256": "0458dd8377fcd691e99cb4392b6c3370666fb421948e867705dd604941d29b27",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/Physics2DSettings.asset",
+      "bytes": 2028,
+      "sha256": "e3cbdbf0be15244b7b67d2f07bdb8e8981911c11a8c7fe8035f5261272fec658",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/PresetManager.asset",
+      "bytes": 146,
+      "sha256": "29c125923fe6e29f90190d4fce1c82d660e7051546e2c9d02908d18c9cf2436c",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/ProjectSettings.asset",
+      "bytes": 25826,
+      "sha256": "8a1cd12ce9b8c2dbb0d4499aca98810c361c543c3b115e9381056c80f90721bf",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/ProjectVersion.txt",
+      "bytes": 85,
+      "sha256": "b1edf3997f5df08b99b97215d41f7da845bf69ec5be3d9c6a8fbcf0e66dcac85",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/QualitySettings.asset",
+      "bytes": 3723,
+      "sha256": "40b0167e3a5221a7fc9792a7840954befe14dce3e22216f9ffac021ec08fc57f",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/SceneTemplateSettings.json",
+      "bytes": 3655,
+      "sha256": "e0cbb98bd0aa9449840ce663a4b81751ab0828f5d8d2bd37923644fee7095e62",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/ShaderGraphSettings.asset",
+      "bytes": 556,
+      "sha256": "cdba1e5d65bcf6e3269d76ed3e60b6c21f98322002996642c9d74f1eb89f6b91",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/TagManager.asset",
+      "bytes": 657,
+      "sha256": "23fc56b484aa3d7edf5914cd3591f7a823ccef5e3f3496f8a51f30388ead63dc",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/TimeManager.asset",
+      "bytes": 202,
+      "sha256": "1a83e54adbbda7c9f4851103a0c6ab7f6448a3343d4ea5b7620452fa08416ecd",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/URPProjectSettings.asset",
+      "bytes": 461,
+      "sha256": "c317fe22b9488785c0611f0642429922e5d324430d929bffb41648130f30c218",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/UnityConnectSettings.asset",
+      "bytes": 1063,
+      "sha256": "98f142992d8a623501c99648e1b7363adca08b67bb50390b566df368d00bc9a0",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/VFXManager.asset",
+      "bytes": 308,
+      "sha256": "f066c6483919961332415ee64204f74fe52f38c02e82892eb02b7a5b2e381f0e",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/VersionControlSettings.asset",
+      "bytes": 188,
+      "sha256": "e7bda45bf7a394745fee1316e6c71fa676004d591ad1f3aa247fd3e4ceb86071",
+      "tracked": true
+    },
+    {
+      "path": "ProjectSettings/XRSettings.asset",
+      "bytes": 158,
+      "sha256": "edd2beb4a2e388312b4b7da241aa51070434005d82c59363f1237dd2e567585f",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/.gitignore",
+      "bytes": 33,
+      "sha256": "94ad1f78f6b63c2fb63f821a33c3a38666ca51ad19a5349efb69be9a8a51b125",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/ChatChecks.cs",
+      "bytes": 10884,
+      "sha256": "5c2ed3a83d135dcc82ae405ef57ff8e61f12db8fce07e5a21a6ae3d422400235",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/CodeOnlyChecks.csproj",
+      "bytes": 2534,
+      "sha256": "e5ec6b12bc8f0d9b28a58d8309b0c7ca5658f363591f32085eb18764428e00a7",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/DetectionChecks.cs",
+      "bytes": 6433,
+      "sha256": "65e2b11709d2e10679c3c739f0ebf361454dd4d640116609721cfbe4874e0441",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/EffectChecks.cs",
+      "bytes": 11464,
+      "sha256": "77d556cc104c9e93ab1724b29e25a3fd56140d559ed08815241943bb928bb6e2",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/ExploreUiChecks.cs",
+      "bytes": 17784,
+      "sha256": "f2f59a47703fe527eb8a8e4b67b9bce1e5d0cbe6a7a150a07f29c94d62535c55",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/GeminiSpeechChecks.cs",
+      "bytes": 15649,
+      "sha256": "b901c8f867a359ee4706ee52f11a828ea25547da9ad2b0f85851a87a01b2a6bf",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/GeminiSpeechProbe.cs",
+      "bytes": 3346,
+      "sha256": "1b852cefa0782c9ef83fb6d39efda7c52f48045fc9a994ef278548bf9c916463",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/IntegrationChecks.cs",
+      "bytes": 5240,
+      "sha256": "688bfc7083de4e1e215cb5ae73525716b078b2995287d21a6ffb36118aee70b5",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/PlanChecks.cs",
+      "bytes": 32689,
+      "sha256": "435112d1bb50df2c1614576ccbbd49dadbedc09fbd01376655cc4f12ff7129a9",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/PlantDetailChecks.cs",
+      "bytes": 24135,
+      "sha256": "bd7999a1f2490f783ba997e1109f33ece3a9c3a54e974f24b89f89c51bcefbf8",
+      "tracked": false
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/PlantDetailFlowChecks.cs",
+      "bytes": 9945,
+      "sha256": "ef8934eff7dfdf1781cdfd944e7c17530de6c77b3ef9cd24f913645dbd6b3d26",
+      "tracked": false
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/Program.cs",
+      "bytes": 8449,
+      "sha256": "8d820ac2019410515d4eed2da2218a5d2372288421b86a54c7bbcc88f59e53de",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/README.md",
+      "bytes": 7851,
+      "sha256": "ee2c2d33b6d353e930986528df66278297403130ee1d28bf7451cf7e42fe93cd",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/RefactorChecks.cs",
+      "bytes": 5942,
+      "sha256": "987415eb72a092255422a96b6b42ebf7d6a4364dde713f057ffc1c40283a1d9a",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/TitleScreenChecks.cs",
+      "bytes": 22408,
+      "sha256": "3eb2188467a704493d391a2d01cfccb3d1d99e56608678150e7ac47dbfd22a47",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/UI_AR_개편_검증결과.md",
+      "bytes": 18090,
+      "sha256": "b1789801a7b67e74da166b731be83f05ba7df58e754806dfbc0f1da12eecdab6",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/UiComponentChecks.cs",
+      "bytes": 2936,
+      "sha256": "cedbd1f8e4071befee9e93283d14fccc026c06fb1e1c3e5a69630a491ac8795c",
+      "tracked": true
+    },
+    {
+      "path": "Tools/CodeOnlyChecks/VoiceChecks.cs",
+      "bytes": 11712,
+      "sha256": "a09e1b7c5ce05a204a904656d5c6dc860cd242cdfc831fbdf313d30d19fdd480",
+      "tracked": true
+    }
+  ],
+  "verification": "CodeOnlyChecks passed before migration; Unity/device not executed"
+}
