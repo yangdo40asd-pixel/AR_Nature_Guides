@@ -12,8 +12,8 @@ internal static class UiComponentChecks
             if (condition) { passed++; Console.WriteLine("PASS [UI-source] " + message); }
             else { failures.Add(message); Console.WriteLine("FAIL [UI-source] " + message); }
         }
-        CompilationUnitSyntax Read(string path) => CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetCompilationUnitRoot();
-        var folder = Path.Combine(root, "Assets", "script");
+        CompilationUnitSyntax Read(string path) => CSharpSyntaxTree.ParseText(SourceFiles.ReadAllText(path)).GetCompilationUnitRoot();
+        var folder = Path.Combine(root, "Assets", "Scripts");
         var custom = Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
             .SelectMany(p => Read(p).DescendantNodes().OfType<ClassDeclarationSyntax>())
             .Where(c => c.BaseList?.Types.Any(b => b.Type.ToString() is "Graphic" or "MaskableGraphic") == true).ToArray();

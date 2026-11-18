@@ -1,0 +1,159 @@
+{
+  "photos": [
+    {
+      "id": "daisy-flower-v1",
+      "httpStatus": 200,
+      "bytes": 122733,
+      "dimensions": [
+        960,
+        960
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Bellis_perennis_closeup.jpg"
+    },
+    {
+      "id": "daisy-leaf-v1",
+      "httpStatus": 200,
+      "bytes": 196149,
+      "dimensions": [
+        960,
+        684
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Bellis_perennis_2017-09-03_3658.jpg"
+    },
+    {
+      "id": "daisy-whole-v1",
+      "httpStatus": 200,
+      "bytes": 97664,
+      "dimensions": [
+        960,
+        640
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Bellis_perennis_full_plant.jpg"
+    },
+    {
+      "id": "dandelion-flower-v1",
+      "httpStatus": 200,
+      "bytes": 166396,
+      "dimensions": [
+        960,
+        960
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:59_105_Dandelion_(150244425).jpeg"
+    },
+    {
+      "id": "dandelion-leaf-v1",
+      "httpStatus": 200,
+      "bytes": 185937,
+      "dimensions": [
+        960,
+        720
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Taraxacum_officinale_leaf2_(16189358420).jpg"
+    },
+    {
+      "id": "dandelion-whole-v1",
+      "httpStatus": 200,
+      "bytes": 323887,
+      "dimensions": [
+        960,
+        638
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Taraxacum_officinale_-_whole_plant%2C_flowers%2C_leaves_(18444028083).jpg"
+    },
+    {
+      "id": "rose-flower-v1",
+      "httpStatus": 200,
+      "bytes": 119344,
+      "dimensions": [
+        960,
+        720
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Rosa_'Ingrid_Bergman'_kz02.jpg"
+    },
+    {
+      "id": "rose-leaf-v1",
+      "httpStatus": 200,
+      "bytes": 258011,
+      "dimensions": [
+        960,
+        1320
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Rose_Leaf.jpg"
+    },
+    {
+      "id": "rose-whole-v1",
+      "httpStatus": 200,
+      "bytes": 394949,
+      "dimensions": [
+        960,
+        720
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:2023-09-29_15_30_17_Rose_bush_blooming_at_the_Mountain_View_Golf_Course_in_the_Mountainview_section_of_Ewing_Township%2C_Mercer_County%2C_New_Jersey.jpg"
+    },
+    {
+      "id": "sunflower-flower-v1",
+      "httpStatus": 200,
+      "bytes": 157197,
+      "dimensions": [
+        960,
+        714
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Helianthus_annuus_-_Jardin_universitaire_Roger-Van_den_Hende%2C_Quebec_22.jpg"
+    },
+    {
+      "id": "sunflower-leaf-v1",
+      "httpStatus": 200,
+      "bytes": 182945,
+      "dimensions": [
+        960,
+        720
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Helianthus_annuus_leaf2_-_Flickr_-_Macleay_Grass_Man.jpg"
+    },
+    {
+      "id": "sunflower-whole-v1",
+      "httpStatus": 200,
+      "bytes": 590781,
+      "dimensions": [
+        960,
+        1280
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Starr-080914-9893-Helianthus_annuus-flowering_habit-Makawao-Maui_(24807544532).jpg"
+    },
+    {
+      "id": "tulip-flower-v1",
+      "httpStatus": 200,
+      "bytes": 531562,
+      "dimensions": [
+        960,
+        1280
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tulipa_gesneriana_(cropped).jpg"
+    },
+    {
+      "id": "tulip-leaf-v1",
+      "httpStatus": 200,
+      "bytes": 477978,
+      "dimensions": [
+        960,
+        1280
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:A_leaf_of_green_(3429576832).jpg"
+    },
+    {
+      "id": "tulip-whole-v1",
+      "httpStatus": 200,
+      "bytes": 319226,
+      "dimensions": [
+        960,
+        720
+      ],
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Liliales_-_Tulipa_gesneriana_-_1.jpg"
+    }
+  ],
+  "count": 15,
+  "officialDocs": [
+    "https://www.mediawiki.org/wiki/API:Imageinfo",
+    "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia"
+  ]
+}

@@ -18,7 +18,7 @@ SyntaxNode Read(string file)
 {
     if (!trees.TryGetValue(file, out var node))
     {
-        var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, "Assets", "script", file + ".cs")),
+        var tree = CSharpSyntaxTree.ParseText(SourceFiles.Read(root, file),
             new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_ANDROID" }));
         if (tree.GetDiagnostics().Any(d => d.Severity == DiagnosticSeverity.Error))
             throw new InvalidOperationException("Syntax error: " + file);
@@ -87,3 +87,6 @@ EffectChecks.Run(root);
 IntegrationChecks.Run(root);
 DetectionChecks.Run(root);
 GeminiSpeechChecks.Run(root);
+PlantDetailChecks.Run(root);
+PlantDetailFlowChecks.Run(root);
+GeminiPromptChecks.Run();

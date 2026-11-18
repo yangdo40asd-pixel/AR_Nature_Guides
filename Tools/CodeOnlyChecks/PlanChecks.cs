@@ -12,12 +12,12 @@ internal static class PlanChecks
         int passed = 0;
         var failures = new List<string>();
         var cache = new Dictionary<string, SyntaxNode>();
-        string FileText(string file) => File.ReadAllText(Path.Combine(root, file));
+        string FileText(string file) => SourceFiles.ReadAllText(Path.Combine(root, file));
         SyntaxNode Tree(string file)
         {
             if (!cache.ContainsKey(file))
             {
-                var tree = CSharpSyntaxTree.ParseText(FileText("Assets/script/" + file + ".cs"),
+                var tree = CSharpSyntaxTree.ParseText(SourceFiles.Read(root, file),
                     new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_ANDROID" }));
                 if (tree.GetDiagnostics().Any(x => x.Severity == DiagnosticSeverity.Error)) throw new Exception("syntax " + file);
                 cache[file] = tree.GetRoot();
@@ -221,7 +221,7 @@ internal static class PlanChecks
             string scene=FileText("Assets/Scenes/SampleScene.unity");
             string guid=Regex.Match(scene,@"slotPrefab: \{fileID: \d+, guid: ([a-f0-9]+)").Groups[1].Value;
             E(guid.Length==32,"slot guid"); var meta=Directory.EnumerateFiles(Path.Combine(root,"Assets"),"*.prefab.meta",SearchOption.AllDirectories)
-                .Single(p=>File.ReadAllText(p).Contains("guid: "+guid));
+                .Single(p=>SourceFiles.ReadAllText(p).Contains("guid: "+guid));
             E(File.Exists(meta[..^5]),"prefab exists");
             E(Has("AppScreenFlow","RefreshOverlayUi","Plant_Dictionary_Panel","old.SetActive(false)"),"legacy hidden");
             E(Has("NatureScreens","PageBody","NatureUiTheme.Scroll") && !M("NatureScreens","BuildDictionary").Contains("05.21"),"new scroll/live dates"); });
@@ -238,7 +238,8 @@ internal static class PlanChecks
               b.winterInfo==NatureDetailPresentation.Text(null) && b.description==NatureDetailPresentation.Text(null),"defaults"); });
         Test("T06-03", "source", "all async image boundaries guarded and textures freed", () => {
             E(M("GeminiManager","SearchAndLoadSeasonImage").Split("generation != seasonImageGeneration").Length==4,"3 async guards");
-            E(Has("GeminiManager","ResetSeasonalImages","++seasonImageGeneration","Destroy(sprite.texture)","Destroy(sprite)"),"invalidation and release");
+            E(Has("GeminiManager","ResetSeasonalImages","seasonImageService?.Reset()") &&
+              Has("GeminiManager","Reset","++seasonImageGeneration","Destroy(sprite.texture)","Destroy(sprite)"),"delegated invalidation and release");
             E(Has("NatureScreens","Show","ResetSeasonalImages","seasonImages.Clear"),"selection invalidates"); });
         Test("T06-04", "logic+source", "manual speech is current detail, not last chat", () => {
             E(NatureDetailPresentation.Speech(Entry("튤립")).Contains("튤립-description"),"text");
@@ -251,7 +252,8 @@ internal static class PlanChecks
             E(Not("NatureScreens","BuildDetail","SaveExpandedPlant","SaveToDictionary") && Not("GeminiManager","LoadSeasonalImages","SaveToDictionary"),"no save paths"); });
         Test("T06-07", "source", "single full field view and no old academic-name label", () => {
             E(Has("NatureScreens","BuildDetail","NatureDetailPresentation.From","entry.plantName","entry.scientificName","entry.description","entry.ecologyInfo",
-                "entry.bloomSeason","entry.springInfo","entry.summerInfo","entry.autumnInfo","entry.winterInfo","capturedPhotoBase64","OpenChat"),"fields");
+                "entry.bloomSeason","entry.springInfo","entry.summerInfo","entry.autumnInfo","entry.winterInfo","PlantDetailGalleryView.Create","OpenChat") &&
+                Has("PlantDetailGalleryView","BuildPhoto","entry.capturedPhotoBase64"),"fields and owned gallery photo");
             E(Has("AppScreenFlow","RefreshOverlayUi","Plant_Info_Card_Panel") && Has("NatureScreens","PageBody","NatureUiTheme.Scroll"),"single active view"); });
 
         Test("T07-01", "logic+source", "profile count/title/next goal from shared progress", () => {

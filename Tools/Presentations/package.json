@@ -1,0 +1,24 @@
+{
+  "name": "ar-nature-guides-presentation-tools",
+  "version": "1.0.0",
+  "description": "Historical presentation generation tools; independent of the Unity app",
+  "scripts": {
+    "check": "node --check generate_pptx.js",
+    "build": "node generate_pptx.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yangdo40asd-pixel/AR_Nature_Guides.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/yangdo40asd-pixel/AR_Nature_Guides/issues"
+  },
+  "homepage": "https://github.com/yangdo40asd-pixel/AR_Nature_Guides#readme",
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  },
+  "private": true
+}

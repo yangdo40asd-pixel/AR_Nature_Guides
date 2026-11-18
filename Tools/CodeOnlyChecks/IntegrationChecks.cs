@@ -26,7 +26,7 @@ internal static class IntegrationChecks
         Check(chat.Plant==null&&effects.TryPlay(id,CharacterEffect.NotFound)&&NatureChatPolicy.Suggestions(chat)[0].Question.Contains("사진"),"failure directs photography without pretending old plant is present");
         chat.RecordQuestion("광합성은 어떻게 해?",NatureChatIntent.Deepen);chat.RecordAnswer("식물은 햇빛으로 광합성을 해.");
         Check(NatureChatPolicy.Suggestions(chat)[1].Question.Contains("밤"),"general inquiry continues after failed recognition");
-        string Method(string file,string method)=>CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root,"Assets/script",file+".cs"))).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single(x=>x.Identifier.ValueText==method).ToString();
+        string Method(string file,string method)=>CSharpSyntaxTree.ParseText(SourceFiles.Read(root, file)).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single(x=>x.Identifier.ValueText==method).ToString();
         Check(Method("AppScreenFlow","PauseInput").Contains("CancelPendingQuestion")&&Method("AppScreenFlow","PrepareScreenTransition").Contains("CharacterChatController.Instance?.Clear()"),"actual navigation cancels pending question and clears root context");
         Check(Method("CharacterDirector","ApplyCharacterResponse").Contains("AddGeminiAssistantMessage(LastDialogue)")&&Method("GeminiManager","HandleParsedResponse").Contains("GeminiRequestPolicy.ShouldSaveToDictionary"),"answer recording and discovery-only save policies connected");
         Check(Method("NatureScreens","Awake").Contains("NatureUiTheme.Rect(\"Saved_Leaves\", result)") &&

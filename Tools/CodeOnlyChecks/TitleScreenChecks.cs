@@ -9,8 +9,8 @@ internal static class TitleScreenChecks
     public static void Run(string root)
     {
         int passed = 0;
-        string FileText(string path) => File.ReadAllText(Path.Combine(root, path));
-        string Source(string file) => FileText("Assets/script/" + file + ".cs");
+        string FileText(string path) => SourceFiles.ReadAllText(Path.Combine(root, path));
+        string Source(string file) => SourceFiles.Read(root, file);
         string Method(string file, string name) => CSharpSyntaxTree.ParseText(Source(file),
             new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_ANDROID" })).GetRoot().DescendantNodes()
             .OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == name).ToString();

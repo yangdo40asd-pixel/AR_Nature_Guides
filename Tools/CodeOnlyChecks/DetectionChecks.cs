@@ -57,7 +57,7 @@ internal static class DetectionChecks
             !NatureDetectionPolicy.TryProject(first.rect,new Rect(0,0,0,100),out _), "off-image and unavailable photo do not draw");
         Check(!NatureDetectionPolicy.TryBadge(first.rect,new Rect(0,0,20,20),1,out _) &&
             !NatureDetectionPolicy.TryBadge(first.rect,first.rect,0,out _), "insufficient label space omitted safely");
-        string Method(string file,string name) => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root,"Assets/script",file+".cs")))
+        string Method(string file,string name) => CSharpSyntaxTree.ParseText(SourceFiles.Read(root, file))
             .GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single(m=>m.Identifier.ValueText==name).ToString();
         Check(Method("YOLOOutputParser","ParseOutputs").Contains("NatureDetectionPolicy.Suppress(predictions)"), "NMS on shared inference return path");
         Check(Method("YOLOVisualizer","TryGetPhotoBounds").Contains("TryGetPreviewScreenRect") &&

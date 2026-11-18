@@ -1,0 +1,7 @@
+{
+  "http_status": 200,
+  "accepted": true,
+  "point_count": 2,
+  "elapsed_seconds": 2.94,
+  "scope": "Production protocol over HTTP only. No Unity UI or device execution."
+}

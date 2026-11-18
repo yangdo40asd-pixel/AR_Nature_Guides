@@ -153,7 +153,7 @@ internal static class GeminiSpeechChecks
                 !GeminiSpeechProtocol.FailureNotice(status).Contains(status.ToString()) && !string.IsNullOrWhiteSpace(GeminiSpeechProtocol.FailureNotice(status)),
                 "failure notice omits technical status and remote payload");
 
-        string Method(string file, string name) => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(root, "Assets/script", file + ".cs")))
+        string Method(string file, string name) => CSharpSyntaxTree.ParseText(SourceFiles.Read(root, file))
             .GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == name).ToString();
         string stop = Method("TTSManager", "Stop"), complete = Method("TTSManager", "CompleteSpeech");
         Check(stop.Contains("CancelGeminiSpeech()") && stop.Contains("!string.IsNullOrEmpty(stoppedId)") && !complete.Contains("!IsSpeaking") &&
