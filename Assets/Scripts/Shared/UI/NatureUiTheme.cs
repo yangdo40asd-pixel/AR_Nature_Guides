@@ -85,10 +85,20 @@ public static class NatureUiTheme
     {
         for (int i = parent.childCount - 1; i >= 0; i--) { var child = parent.GetChild(i).gameObject; child.SetActive(false); Object.Destroy(child); }
     }
-    public static Image Photo(Transform parent, string base64, float height = 300)
+    public static Image Photo(Transform parent, string base64, float height = 300, bool squarePreview = false)
     {
-        var rect = Panel("PlantPhoto", parent, Pale); Height(rect, height);
-        var inner = Rect("Photo", rect); Stretch(inner, 8, 8, 8, 8);
+        var rect = Panel("PlantPhoto", parent, Pale);
+        if (squarePreview)
+        {
+            rect.GetComponent<Graphic>().raycastTarget = false;
+            var frame = rect.gameObject.AddComponent<AspectRatioFitter>();
+            frame.aspectRatio = 1;
+            frame.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+        }
+        else Height(rect, height);
+        var inner = Rect("Photo", rect);
+        float inset = squarePreview ? 0 : 8;
+        Stretch(inner, inset, inset, inset, inset);
         var image = inner.gameObject.AddComponent<Image>(); image.preserveAspect = true; image.raycastTarget = false;
         image.color = new Color(1, 1, 1, 0);
         if (!string.IsNullOrEmpty(base64))
@@ -107,6 +117,14 @@ public static class NatureUiTheme
         if (image.sprite == null)
         {
             var text = Text("NoPhoto", rect, "관찰 사진", 28, Muted); Stretch(text.rectTransform); text.alignment = TextAlignmentOptions.Center;
+        }
+        else if (squarePreview)
+        {
+            // Fill the rounded square by cropping the center, without stretching the photo.
+            rect.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var fitter = inner.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectRatio = image.sprite.rect.width / image.sprite.rect.height;
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
         }
         return image;
     }
